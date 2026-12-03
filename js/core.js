@@ -2,8 +2,17 @@
 (function(){
   'use strict';
 
-  var DB_NAME = 'chuanxun_db', DB_VER = 1, STORE = 'kv', STATE_KEY = 'state';
+  /* shiyi-db：version 逐次 +1；onupgradeneeded 里幂等 createObjectStore，以后加表只需 +1 */
+  var DB_NAME = 'shiyi-db', DB_VER = 1;
+  var LEGACY_DB = 'chuanxun_db', LEGACY_STORE = 'kv', LEGACY_KEY = 'state';
+  var STORE = 'state', STATE_KEY = 'doc';
   var OLD_KEY = 'chuanxun.modern.v3', MIRROR_KEY = 'chuanxun.mirror.v1';
+  var STORES = [
+    'profiles','contacts','chats','groups','moments','cards','stickers','media',
+    'music','calendar','notes','anniversaries','letters','market','wallet',
+    'steps','moods','photos','locations','settings','daily'
+  ];
+  var ROLE_INDEX = ['chats','moments','letters'];
   var MAX_PAGES = 8, PER_PAGE = 8, LONG_PRESS_MS = 1000;
   var $ = function(id){ return document.getElementById(id); };
   var screen = $('screen'), lockView = $('lockView'), homeView = $('homeView');
@@ -157,30 +166,50 @@
   (function(){
     var chat = ['在。','刚看到。','慢慢说，我不急。','嗯，我在听。','今天过得怎么样？','先歇会儿吧。','没事，我等你。','这句我记下了。','别熬太晚。','明天再聊也行。'];
     var pat = ['拍了拍你的肩膀','拍了拍你的头','轻轻拍了拍你','拍了拍你的手背','拍了拍你，没说话','拍了拍你的帽檐','拍了拍你一下又一下','拍了拍你，示意看这边','拍了拍你的背影','拍了拍你，说别走神'];
+    var mood = ['今天有点闷，但看到你就好些。','心里放晴了一点。','不想讲话，也不用你哄。','有点困，陪我坐一会儿。','刚刚莫名开心了一下。','别问，就是想安静待着。','风挺舒服的。','今天给自己放个假。','有点想你，不严重。','没事，就是想记一笔。'];
+    var jealousy = ['刚才是提到别人了吗？','嗯，我听见了。','那我呢。','不生气，就是记一下。','你夸谁呢。','我这边信号不太好，再说一遍？','好，我不追问。','这句话我先存着。','那我先安静一下。','没事，你继续说。'];
+    var append = ['还在吗？','刚那句没说完。','等你有空再回。','我又想补一句。','别急着划走。','刚才说到哪儿了。','算了，也没什么。','记得看消息。','慢慢来，我等。','就这一句。'];
+    var quiz = ['我们第一次说上话是哪天？','我最常说的是哪句？','你猜我现在在想什么？','下次见面先去哪儿？','我偏爱的天气是？','你记得我提过的那家店吗？','一起听的那首歌叫什么？','我说过最多次的字是？','你选左边还是右边？','默契这题算你赢。'];
+    var place = ['路口那家旧书店','还没一起看过的海','常去的那条河边','天台，风很大的那次','便利店门口','车站的长椅','公园第三张椅子','楼下拐角','那条有梧桐的路','还没命名的地方'];
     var faces = [[EYES.dot,MOUTH.smile],[EYES.line,MOUTH.flat],[EYES.wink,MOUTH.grin],[EYES.up,MOUTH.o],[EYES.dot,MOUTH.o],[EYES.line,MOUTH.smile],[EYES.wink,MOUTH.flat],[EYES.up,MOUTH.grin],[EYES.dot,MOUTH.sad],[EYES.line,MOUTH.o]];
     var voice = ['刚醒，声音还有点哑。','路上风挺大的，你听。','这句我录了三遍。','没什么事，就是想让你听听。','嗯，我在。','先不说了，晚点再聊。','刚路过那家店，还开着。','给你留了一句。','今天的云很好看。','别急，慢慢来。'];
-    chat.forEach(function(t,i){ BUILTIN.push({ id:'bi-chat-'+i, cat:'chat', text:t, builtin:true }); });
-    pat.forEach(function(t,i){ BUILTIN.push({ id:'bi-pat-'+i, cat:'pat', text:t, builtin:true }); });
-    faces.forEach(function(f,i){ BUILTIN.push({ id:'bi-sticker-'+i, cat:'sticker', text:'表情 '+(i+1), image:stickerSVG(f[0],f[1]), builtin:true }); });
+    function add(cat, arr){ arr.forEach(function(t,i){ BUILTIN.push({ id:'bi-'+cat+'-'+i, cat:cat, category:cat, text:t, builtin:true }); }); }
+    add('chat',chat); add('pat',pat); add('mood',mood); add('jealousy',jealousy);
+    add('append',append); add('quiz',quiz); add('place',place);
+    faces.forEach(function(f,i){ BUILTIN.push({ id:'bi-sticker-'+i, cat:'sticker', category:'sticker', text:'表情 '+(i+1), image:stickerSVG(f[0],f[1]), builtin:true }); });
     var wav = silentWav(1);
-    voice.forEach(function(t,i){ BUILTIN.push({ id:'bi-voice-'+i, cat:'voice', text:t, voiceText:t, audio:wav, dur:2 + (i%4), builtin:true }); });
+    voice.forEach(function(t,i){ BUILTIN.push({ id:'bi-voice-'+i, cat:'voice', category:'voice', text:t, voiceText:t, audio:wav, dur:2 + (i%4), builtin:true }); });
   })();
+  /* 地点分类只在地图 / 让 ta 发位置时使用，不参与聊天抽卡 */
   var BUILTIN_CATS = [
-    { id:'chat',    name:'聊天',   icon:'chat' },
-    { id:'pat',     name:'拍一拍', icon:'pat' },
-    { id:'sticker', name:'表情包', icon:'sticker' },
-    { id:'voice',   name:'语音',   icon:'voice' }
+    { id:'chat',     name:'聊天',     icon:'chat' },
+    { id:'pat',      name:'拍一拍',   icon:'pat' },
+    { id:'mood',     name:'情绪',     icon:'mood' },
+    { id:'sticker',  name:'表情包',   icon:'sticker' },
+    { id:'voice',    name:'语音',     icon:'voice' },
+    { id:'jealousy', name:'修罗场',   icon:'jealousy' },
+    { id:'append',   name:'追加',     icon:'append' },
+    { id:'quiz',     name:'默契问答', icon:'quiz' },
+    { id:'place',    name:'地点',     icon:'place', noPick:true }
   ];
+  var CAT_ALIAS = { emotion:'mood', feelings:'mood', '情绪':'mood', '修罗场':'jealousy', '追加':'append', '默契问答':'quiz', '地点':'place',
+                    '聊天':'chat', '拍一拍':'pat', '表情包':'sticker', '语音':'voice' };
 
   function defaultInteractions(){
-    // 回复默认 100%：发一条消息 → ta 显示「正在输入」→ 从聊天分类字卡里挑一句发过来
+    // settings = 新建角色的默认值；每位角色可在通讯录 ✎ 里单独覆盖概率
     return {
       pat:{ chance:0, text:'拍了拍你', randomType:true },
-      reply:{ chance:100 }, call:{ chance:0 }, recall:{ chance:0 },
+      reply:{ chance:100, minSec:1, maxSec:3, cardsMin:1, cardsMax:1 },
+      call:{ chance:0 }, recall:{ chance:0 },
+      expression:{ mood:0, patMe:0, sticker:0, voice:0, readNoReply:0, join:0, joinMin:1, joinMax:3 },
+      msgInteract:{ recallSelf:0, fav:0, jealousy:0 },
+      extra:{ quoteUser:85, cardAsk:0, voiceToText:1, inviteLocation:0 },
       chat:{ recall:0, del:0, split:0, multi:0, addCard:0, sticker:0 },
       proactive:{ idleMsg:0, pat:0, redpacket:0, survey:0, quote:0, sticker:0, recall:0, moments:0 }
     };
   }
+  function num(v, def){ var n = Number(v); return isFinite(n) ? n : def; }
+  function clampRange(v, lo, hi, def){ return Math.max(lo, Math.min(hi, Math.round(num(v, def)))); }
   function clampPct(v){
     var n = Number(v);
     if(!isFinite(n)) return 0;
@@ -194,9 +223,29 @@
     return {
       pat:    { chance:clampPct(it.pat && it.pat.chance), text:text,
                 randomType: it.pat ? it.pat.randomType !== false : true },
-      reply:  { chance:clampPct(it.reply && it.reply.chance) },
+      reply:  { chance:clampPct(it.reply && it.reply.chance),
+                minSec:clampRange(it.reply && it.reply.minSec, 0, 60, 1),
+                maxSec:clampRange(it.reply && it.reply.maxSec, 0, 120, 3),
+                cardsMin:clampRange(it.reply && it.reply.cardsMin, 1, 8, 1),
+                cardsMax:clampRange(it.reply && it.reply.cardsMax, 1, 8, 1) },
       call:   { chance:clampPct(it.call && it.call.chance) },
       recall: { chance:clampPct(it.recall && it.recall.chance) },
+      expression: (function(){
+        var e = (it.expression && typeof it.expression === 'object') ? it.expression : {};
+        return { mood:clampPct(e.mood), patMe:clampPct(e.patMe), sticker:clampPct(e.sticker), voice:clampPct(e.voice),
+                 readNoReply:clampPct(e.readNoReply), join:clampPct(e.join),
+                 joinMin:clampRange(e.joinMin,1,8,1), joinMax:clampRange(e.joinMax,1,8,3) };
+      })(),
+      msgInteract: (function(){
+        var e = (it.msgInteract && typeof it.msgInteract === 'object') ? it.msgInteract : {};
+        return { recallSelf:clampPct(e.recallSelf), fav:clampPct(e.fav), jealousy:clampPct(e.jealousy) };
+      })(),
+      extra: (function(){
+        var e = (it.extra && typeof it.extra === 'object') ? it.extra : {};
+        return { quoteUser:clampPct(e.quoteUser !== undefined ? e.quoteUser : 85),
+                 cardAsk:clampPct(e.cardAsk), voiceToText:e.voiceToText === 0 ? 0 : 1,
+                 inviteLocation:clampPct(e.inviteLocation) };
+      })(),
       chat: (function(){
         var c = (it.chat && typeof it.chat === 'object') ? it.chat : {};
         return {
@@ -214,35 +263,59 @@
       })()
     };
   }
+  function localDateKey(d){
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function catOf(c){ return CAT_ALIAS[c] || c || 'chat'; }
+  function wordsOf(s){
+    return String(s == null ? '' : s).split(/[\s,，、；;]+/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 12);
+  }
   function normalizeCard(c){
     if(!c || typeof c !== 'object') return null;
-    var cat = typeof c.cat === 'string' ? c.cat.slice(0, 40) : 'chat';
+    var cat = catOf(typeof c.category === 'string' ? c.category : (typeof c.cat === 'string' ? c.cat : 'chat')).slice(0, 40);
     var text = typeof c.text === 'string' ? c.text.slice(0, 1000) : '';
     var image = (typeof c.image === 'string' && c.image.indexOf('data:image/') === 0) ? c.image : null;
     var audio = (typeof c.audio === 'string' && c.audio.indexOf('data:audio/') === 0) ? c.audio : null;
     if(!text && !image && !audio) return null;
+    var tw = Array.isArray(c.triggerWords) ? c.triggerWords.filter(function(x){ return typeof x === 'string'; }).slice(0,12)
+                                          : wordsOf(c.trigger);
     return {
       id: c.id || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6)),
-      cat:cat, text:text, image:image, audio:audio,
+      cat:cat, category:cat, text:text, image:image, audio:audio,
       voiceText: typeof c.voiceText === 'string' ? c.voiceText.slice(0, 300) : null,
       dur: clampPct(c.dur) || 0,
-      trigger: typeof c.trigger === 'string' ? c.trigger.slice(0, 120) : '',
+      trigger: tw.join(' '), triggerWords: tw,
+      voiceMediaId: typeof c.voiceMediaId === 'string' ? c.voiceMediaId.slice(0,60) : null,
+      appendMode: c.appendMode === '未回复追问' ? '未回复追问' : '追发回复',
+      appendAfterSec: Math.max(1, Math.min(3600, Math.round(Number(c.appendAfterSec) || 30))),
       used: clampPct(c.used), t: typeof c.t === 'string' ? c.t : '',
       builtin: !!c.builtin
     };
   }
   function normalizeCustomCats(v){
     if(!Array.isArray(v)) return [];
-    return v.slice(0, 12).filter(function(x){ return x && typeof x.id === 'string' && typeof x.name === 'string'; })
+    return v.slice(0, 20).filter(function(x){ return x && typeof x.id === 'string' && typeof x.name === 'string'; })
       .map(function(x){ return { id:x.id.slice(0,40), name:x.name.slice(0,12) }; });
   }
+  var MSG_TYPES = ['text','card','image','sticker','voice','redpacket','questionnaire','market','letter','call','location','game','music'];
   function normalizeMessage(m){
     if(!m || typeof m.text !== 'string') return null;
     if(m.from !== 'me' && m.from !== 'them' && m.from !== 'sys') return null;
+    var kind = typeof m.kind === 'string' ? m.kind.slice(0, 24) : '';
+    var type = typeof m.type === 'string' ? m.type.slice(0, 24) : '';
+    if(MSG_TYPES.indexOf(type) < 0) type = ({ redpacket:'redpacket', survey:'questionnaire', questionnaire:'questionnaire',
+      image:'image', sticker:'sticker', voice:'voice', quote:'text', location:'location', call:'call',
+      market:'market', letter:'letter', game:'game', music:'music', card:'card' })[kind] || 'text';
     return {
-      from:m.from, text:m.text.slice(0, 2000),
-      t: typeof m.t === 'string' ? m.t : '',
-      kind: typeof m.kind === 'string' ? m.kind.slice(0, 20) : '',
+      id: m.id || ('m' + Date.now().toString(36) + Math.random().toString(36).slice(2,6)),
+      from:m.from, type:type, kind:kind, text:m.text.slice(0, 2000),
+      t: typeof m.t === 'string' ? m.t : '', ts: typeof m.ts === 'number' ? m.ts : Date.now(),
+      roleId: typeof m.roleId === 'string' ? m.roleId.slice(0,40) : '',
+      status: m.status === 'recalled' ? 'recalled' : 'normal',
+      quoteId: typeof m.quoteId === 'string' ? m.quoteId.slice(0,60) : '',
+      ask: !!m.ask,
+      sticker: (typeof m.sticker === 'string' && m.sticker.indexOf('data:image/') === 0) ? m.sticker : null,
       image: (typeof m.image === 'string' && m.image.indexOf('data:image/') === 0) ? m.image : null,
       audio: (typeof m.audio === 'string' && m.audio.indexOf('data:audio/') === 0) ? m.audio : null,
       voiceText: typeof m.voiceText === 'string' ? m.voiceText.slice(0, 300) : null,
@@ -250,14 +323,31 @@
       ref: typeof m.ref === 'string' ? m.ref.slice(0, 300) : '',
       amount: clampPct(m.amount) || 0,
       claimed: !!m.claimed,
-      opts: Array.isArray(m.opts) ? m.opts.filter(function(x){ return typeof x === 'string'; }).slice(0,6).map(function(x){ return x.slice(0,40); }) : [],
-      answer: typeof m.answer === 'string' ? m.answer.slice(0,40) : ''
+      opts: Array.isArray(m.opts) ? m.opts.filter(function(x){ return typeof x === 'string'; }).slice(0,8).map(function(x){ return x.slice(0,40); }) : [],
+      answer: typeof m.answer === 'string' ? m.answer.slice(0,40) : '',
+      cards: Array.isArray(m.cards) ? m.cards.filter(function(x){ return typeof x === 'string'; }).slice(0,8) : []
     };
   }
   function defaults(){
-    return { name:'ta', avatar:null, messages:[], cards:[], builtinOn:true, customCats:[],
-             layout:defaultLayout(), extras:{}, moments:{ cover:null, posts:[] },
-             interactions:defaultInteractions(), replyV2:true };
+    var inter = defaultInteractions();
+    return {
+      name:'ta', avatar:null, note:'', birthday:'',
+      currentRoleId:'ta', chats:{ ta:[] }, messages:[],
+      profiles:{ me:{ name:'我', avatar:null }, ta:{ name:'ta', avatar:null } },
+      contacts:[{ id:'ta', name:'ta', avatar:null, note:'', birthday:'', override:{} }],
+      cards:[], builtinOn:true, customCats:[],
+      layout:defaultLayout(), extras:{},
+      moments:{ cover:null, posts:[] }, letters:[], favorites:[], groups:[],
+      stickers:{ public:[], me:[], ta:[] }, media:{},
+      music:{ list:[], current:null, judged:{}, miniOpen:false, voiceToText:true },
+      calendar:{ marks:{}, todos:{}, lastStart:null },
+      notes:[], anniversaries:[], market:{ items:[], orders:[], wishes:[], recent:[] },
+      wallet:{ me:100, ta:100 }, steps:{ date:localDateKey(), me:0, ta:0, taSetting:0 },
+      moods:{}, photos:[], locations:{ me:{x:32,y:44}, ta:{x:68,y:56}, spots:[], safe:[], quick:['我到啦','你到哪了？'], shared:false },
+      settings:inter, interactions:inter, daily:{ date:localDateKey(), proactiveMsg:0, pat:0, inviteListen:0, questionnaire:0, letter:0 },
+      momentsCfg:{ likeChance:0, commentChance:0, postChance:0, maxPerDay:0, minGap:30, maxGap:180, cardsPerPost:1 },
+      replyV2:true, schema:2
+    };
   }
   function normalizeMoments(m, extras){
     var out = { cover:null, posts:[] };
@@ -271,6 +361,8 @@
             text: String(p.text).slice(0, 1000),
             images: Array.isArray(p.images) ? p.images.filter(function(x){ return typeof x === 'string' && x.indexOf('data:image/') === 0; }).slice(0,9) : [],
             created: typeof p.created === 'number' ? p.created : Date.now(),
+            roleId: typeof p.roleId === 'string' ? p.roleId.slice(0,40) : 'ta',
+            visibility: typeof p.visibility === 'string' ? p.visibility.slice(0,20) : 'all',
             likes: Array.isArray(p.likes) ? p.likes.filter(function(x){ return x === 'me' || x === 'them'; }) : [],
             comments: Array.isArray(p.comments) ? p.comments.filter(function(c){ return c && typeof c.text === 'string'; }).map(function(c){
               return { by:c.by === 'them' ? 'them' : 'me', text:String(c.text).slice(0,300), created: typeof c.created === 'number' ? c.created : Date.now() };
@@ -296,22 +388,72 @@
         if(Array.isArray(d.extras[k])) extras[k] = d.extras[k].filter(function(x){ return x && typeof x.text === 'string'; });
       });
     }
-    var interactions = normalizeInteractions(d.interactions);
+    var settings = normalizeInteractions(d.settings || d.interactions);
     // 旧存档里回复是 0%，升级后默认打开；升级过一次就不再覆盖用户自己的设置
-    if(!d.replyV2){ interactions.reply.chance = 100; }
-    return {
+    if(!d.replyV2){ settings.reply.chance = 100; }
+    var role = typeof d.currentRoleId === 'string' && d.currentRoleId ? d.currentRoleId.slice(0,40) : 'ta';
+    var chats = {};
+    if(d.chats && typeof d.chats === 'object'){
+      Object.keys(d.chats).slice(0, 40).forEach(function(k){
+        if(Array.isArray(d.chats[k])) chats[k.slice(0,40)] = d.chats[k].map(normalizeMessage).filter(Boolean);
+      });
+    }
+    var legacy = Array.isArray(d.messages) ? d.messages.map(normalizeMessage).filter(Boolean) : [];
+    if(legacy.length && !chats[role]) chats[role] = legacy;
+    if(!chats[role]) chats[role] = [];
+    var contacts = Array.isArray(d.contacts) && d.contacts.length ? d.contacts.slice(0, 40).filter(function(x){ return x && typeof x.id === 'string'; }).map(function(x){
+      return { id:x.id.slice(0,40), name:(typeof x.name === 'string' && x.name ? x.name.slice(0,20) : 'ta'),
+               avatar:null, note:typeof x.note === 'string' ? x.note.slice(0,100) : '',
+               birthday:typeof x.birthday === 'string' ? x.birthday.slice(0,20) : '',
+               override:(x.override && typeof x.override === 'object') ? x.override : {} };
+    }) : base.contacts.slice();
+    if(!contacts.some(function(c){ return c.id === role; })) contacts.unshift({ id:role, name:role, avatar:null, note:'', birthday:'', override:{} });
+    var daily = (d.daily && typeof d.daily === 'object') ? d.daily : {};
+    var today = localDateKey();
+    if(daily.date !== today) daily = { date:today, proactiveMsg:0, pat:0, inviteListen:0, questionnaire:0, letter:0 };
+    var out = {
       name: typeof d.name === 'string' && d.name ? d.name : base.name,
       avatar: (typeof d.avatar === 'string' && d.avatar.indexOf('data:image/') === 0) ? d.avatar : null,
-      messages: Array.isArray(d.messages) ? d.messages.map(normalizeMessage).filter(Boolean) : [],
+      note: typeof d.note === 'string' ? d.note.slice(0,200) : '',
+      birthday: typeof d.birthday === 'string' ? d.birthday.slice(0,20) : '',
+      currentRoleId: role,
+      chats: chats,
+      messages: chats[role],
+      profiles: (d.profiles && typeof d.profiles === 'object') ? d.profiles : base.profiles,
+      contacts: contacts,
       cards: Array.isArray(d.cards) ? d.cards.map(normalizeCard).filter(Boolean) : [],
       builtinOn: d.builtinOn !== false,
       customCats: normalizeCustomCats(d.customCats),
       layout: Array.isArray(d.layout) ? normalizeLayout(d.layout) : base.layout,
       extras: extras,
-      interactions: interactions,
-      replyV2: true,
-      moments: normalizeMoments(d.moments, extras)
+      settings: settings, interactions: settings,
+      replyV2: true, schema:2,
+      moments: normalizeMoments(d.moments, extras),
+      letters: Array.isArray(d.letters) ? d.letters.slice(0,300).filter(function(l){ return l && typeof l.text === 'string'; }).map(function(l){
+        return { id:l.id || ('l'+Math.random().toString(36).slice(2,8)), box:l.box === 'mine' ? 'mine' : (l.box === 'reply' ? 'reply' : 'his'),
+                 text:String(l.text).slice(0,2000), roleId:typeof l.roleId === 'string' ? l.roleId : 'ta',
+                 read:!!l.read, replyTo:typeof l.replyTo === 'string' ? l.replyTo : '', created:typeof l.created === 'number' ? l.created : Date.now() };
+      }) : [],
+      favorites: Array.isArray(d.favorites) ? d.favorites.slice(0,500) : [],
+      groups: Array.isArray(d.groups) ? d.groups.slice(0,30) : [],
+      stickers: (d.stickers && typeof d.stickers === 'object') ? { public:Array.isArray(d.stickers.public)?d.stickers.public:[], me:Array.isArray(d.stickers.me)?d.stickers.me:[], ta:Array.isArray(d.stickers.ta)?d.stickers.ta:[] } : base.stickers,
+      media: (d.media && typeof d.media === 'object') ? d.media : {},
+      music: (d.music && typeof d.music === 'object') ? Object.assign({}, base.music, d.music) : base.music,
+      calendar: (d.calendar && typeof d.calendar === 'object') ? Object.assign({}, base.calendar, d.calendar) : base.calendar,
+      notes: Array.isArray(d.notes) ? d.notes.slice(0,200) : [],
+      anniversaries: Array.isArray(d.anniversaries) ? d.anniversaries.slice(0,100) : [],
+      market: (d.market && typeof d.market === 'object') ? Object.assign({}, base.market, d.market) : base.market,
+      wallet: (d.wallet && typeof d.wallet === 'object') ? { me:Number(d.wallet.me)||0, ta:Number(d.wallet.ta)||0 } : base.wallet,
+      steps: (d.steps && typeof d.steps === 'object') ? Object.assign({}, base.steps, d.steps) : base.steps,
+      moods: (d.moods && typeof d.moods === 'object') ? d.moods : {},
+      photos: Array.isArray(d.photos) ? d.photos.slice(0,300) : [],
+      locations: (d.locations && typeof d.locations === 'object') ? Object.assign({}, base.locations, d.locations) : base.locations,
+      daily: daily,
+      momentsCfg: (d.momentsCfg && typeof d.momentsCfg === 'object') ? Object.assign({}, base.momentsCfg, d.momentsCfg) : base.momentsCfg
     };
+    if(out.moments.posts.length) out.moments.posts.forEach(function(p){ if(!p.roleId) p.roleId = 'ta'; });
+    if(out.letters.length) out.letters.forEach(function(l){ if(!l.roleId) l.roleId = 'ta'; });
+    return out;
   }
 
   /* ---------- IndexedDB：大容量 + 串行写队列（每次变更立即落盘，1 秒内必写入） ---------- */
@@ -325,41 +467,124 @@
       req.onupgradeneeded = function(){
         var db = req.result;
         if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath:'k' });
+        // 以后 DB_VER +1 时，这里只会补建缺失的表，不会动已有数据
+        STORES.forEach(function(name){
+          if(db.objectStoreNames.contains(name)) return;
+          var os = db.createObjectStore(name, { keyPath:'id' });
+          if(ROLE_INDEX.indexOf(name) >= 0) os.createIndex('roleId', 'roleId', { unique:false });
+          if(name === 'calendar' || name === 'moods' || name === 'steps') os.createIndex('dateKey', 'dateKey', { unique:false });
+          if(name === 'cards') os.createIndex('category', 'category', { unique:false });
+          if(name === 'chats' || name === 'letters') os.createIndex('ts', 'ts', { unique:false });
+        });
       };
       req.onsuccess = function(){ resolve(req.result); };
       req.onerror = function(){ reject(req.error || new Error('idb-open')); };
     });
     return dbPromise;
   }
-  function idbGet(){
+  function legacyGet(){
+    return new Promise(function(resolve){
+      if(!window.indexedDB){ resolve(null); return; }
+      var req;
+      try{ req = indexedDB.open(LEGACY_DB); }catch(e){ resolve(null); return; }
+      req.onsuccess = function(){
+        var db = req.result;
+        if(!db.objectStoreNames.contains(LEGACY_STORE)){ resolve(null); return; }
+        try{
+          var r = db.transaction(LEGACY_STORE,'readonly').objectStore(LEGACY_STORE).get(LEGACY_KEY);
+          r.onsuccess = function(){ resolve(r.result ? r.result.v : null); };
+          r.onerror = function(){ resolve(null); };
+        }catch(e){ resolve(null); }
+      };
+      req.onerror = function(){ resolve(null); };
+    });
+  }
+  function idbGetRaw(){
     return openDB().then(function(db){
       return new Promise(function(resolve, reject){
-        var tx = db.transaction(STORE, 'readonly');
-        var r = tx.objectStore(STORE).get(STATE_KEY);
+        var r = db.transaction(STORE, 'readonly').objectStore(STORE).get(STATE_KEY);
         r.onsuccess = function(){ resolve(r.result ? r.result.v : null); };
         r.onerror = function(){ reject(r.error); };
       });
     });
   }
+  /* 选内容最丰富的一份；带 schema:2 的新版 state 绝对优先，保证「恢复默认」不会被旧存档拉回 */
+  function richScore(v){
+    if(!v || typeof v !== 'object') return -1;
+    var n = 0;
+    if(Array.isArray(v.messages)) n += v.messages.length;
+    else if(v.chats && typeof v.chats === 'object') Object.keys(v.chats).forEach(function(k){ if(Array.isArray(v.chats[k])) n += v.chats[k].length; });
+    if(Array.isArray(v.cards)) n += v.cards.length;
+    if(v.moments && Array.isArray(v.moments.posts)) n += v.moments.posts.length;
+    if(v.name && v.name !== 'ta') n += 1;
+    return (v.schema >= 2 ? 100000 : 0) + n;
+  }
+  function loadBest(){
+    return Promise.all([
+      idbGetRaw().catch(function(){ return null; }),
+      legacyGet().catch(function(){ return null; }),
+      Promise.resolve(loadSyncRaw())
+    ]).then(function(arr){
+      var c = arr.filter(function(x){ return x && typeof x === 'object'; });
+      c.sort(function(a,b){ return richScore(b) - richScore(a); });
+      return c[0] || null;
+    });
+  }
+  /* 按角色写三张带 roleId 索引的表，其余 store 存各自子文档，方便后续按条件查询 */
   function idbPut(v){
     return openDB().then(function(db){
       return new Promise(function(resolve, reject){
-        var tx = db.transaction(STORE, 'readwrite');
+        var names = [STORE].concat(STORES);
+        var tx = db.transaction(names, 'readwrite');
         tx.objectStore(STORE).put({ k:STATE_KEY, v:v });
+        function put(name, obj){ try{ tx.objectStore(name).put(obj); }catch(e){} }
+        var role = v.currentRoleId || 'ta';
+        put('profiles', { id:'doc', roleId:role, name:v.name, avatar:v.avatar, note:v.note, birthday:v.birthday, currentRoleId:role, profiles:v.profiles });
+        put('contacts', { id:'doc', roleId:role, list:v.contacts });
+        Object.keys(v.chats || {}).forEach(function(k){
+          put('chats', { id:'chat-'+k, roleId:k, ts:Date.now(), list:v.chats[k] });
+        });
+        put('groups', { id:'doc', roleId:role, list:v.groups });
+        put('moments', { id:'doc-'+role, roleId:role, cover:v.moments.cover, posts:(v.moments.posts||[]).filter(function(p){ return p.roleId === role; }) });
+        put('cards', { id:'doc', category:'all', list:v.cards, builtinOn:v.builtinOn, customCats:v.customCats });
+        put('stickers', { id:'doc', value:v.stickers });
+        put('media', { id:'doc', value:v.media });
+        put('music', { id:'doc', value:v.music });
+        put('calendar', { id:'doc', dateKey:localDateKey(), value:v.calendar });
+        put('notes', { id:'doc', value:v.notes });
+        put('anniversaries', { id:'doc', value:v.anniversaries });
+        put('letters', { id:'doc-'+role, roleId:role, ts:Date.now(), list:(v.letters||[]).filter(function(l){ return l.roleId === role; }) });
+        put('market', { id:'doc', value:v.market });
+        put('wallet', { id:'doc', value:v.wallet });
+        put('steps', { id:'doc', dateKey:v.steps.date, value:v.steps });
+        put('moods', { id:'doc', dateKey:localDateKey(), value:v.moods });
+        put('photos', { id:'doc', value:v.photos });
+        put('locations', { id:'doc', value:v.locations });
+        put('settings', { id:'doc', value:v.settings, layout:v.layout, extras:v.extras, momentsCfg:v.momentsCfg });
+        put('daily', { id:'doc', dateKey:v.daily.date, value:v.daily });
         tx.oncomplete = function(){ resolve(); };
         tx.onerror = function(){ reject(tx.error); };
       });
     });
   }
-  function loadSync(){
+  function loadSyncRaw(){
     try{
       var raw = localStorage.getItem(MIRROR_KEY) || localStorage.getItem(OLD_KEY);
-      if(raw) return normalize(JSON.parse(raw));
+      if(raw) return JSON.parse(raw);
     }catch(e){}
-    return defaults();
+    return null;
+  }
+  function loadSync(){
+    var raw = loadSyncRaw();
+    return raw ? normalize(raw) : defaults();
   }
   var writeChain = Promise.resolve();
   function save(){
+    try{
+      var d = state.data;
+      if(d.chats) d.chats[d.currentRoleId || 'ta'] = d.messages;
+      if(d.daily && d.daily.date !== localDateKey()) d.daily = { date:localDateKey(), proactiveMsg:0, pat:0, inviteListen:0, questionnaire:0, letter:0 };
+    }catch(e){}
     var snap;
     try{ snap = JSON.parse(JSON.stringify(state.data)); }catch(e){ return writeChain; }
     // 轻量镜像：秒开用，大图与多图交给 IndexedDB
@@ -430,8 +655,11 @@
     aboutView:        { file:'settings',      z:46 },
     featureView:      { file:'features',      z:45 },
     momentsView:      { file:'moments',       z:45 },
-    toolboxView:      { file:'toolbox',       z:47 }
+    toolboxView:      { file:'toolbox',       z:47 },
+    systemView:       { file:'system',        z:45 }
   };
+  var SYSTEM_IDS = ['group','music','mail','mood','favorite','calendar','taphone','clock',
+                    'anniversary','memoir','notes','location','market','weather'];
   var views = {};
   var filePromises = {};
   function loadFile(name){
@@ -774,6 +1002,7 @@
     else if(a === 'photo') pickAvatar();
     else if(a === 'set') openApp('settingsView');
     else if(a === 'moments') openApp('momentsView');
+    else if(SYSTEM_IDS.indexOf(a) >= 0){ state.featureId = a; openApp('systemView', { id:a }); }
     else { state.featureId = a; openApp('featureView', { id:a }); }
   }
   homePager.addEventListener('click', function(e){
@@ -872,7 +1101,86 @@
     cardsOf:function(cat){ return ctx.allCards().filter(function(c){ return c.cat === cat; }); },
     pick:function(arr){ return arr.length ? arr[Math.floor(Math.random()*arr.length)] : null; },
     addSys:function(text){ ctx.pushMsg({ from:'sys', text:text }); },
+    roleId:function(){ return state.data.currentRoleId || 'ta'; },
+    roleName:function(){
+      var id = ctx.roleId(), c = state.data.contacts.filter(function(x){ return x.id === id; })[0];
+      return c ? c.name : (id === 'ta' ? state.data.name : id);
+    },
+    setRole:function(id){
+      var d = state.data;
+      if(!id || id === d.currentRoleId) return;
+      d.chats[d.currentRoleId] = d.messages;
+      d.currentRoleId = id;
+      if(!d.chats[id]) d.chats[id] = [];
+      d.messages = d.chats[id];
+      if(!d.contacts.some(function(c){ return c.id === id; })) d.contacts.push({ id:id, name:id, avatar:null, note:'', birthday:'', override:{} });
+      var c = d.contacts.filter(function(x){ return x.id === id; })[0];
+      d.name = c ? c.name : id;
+      save(); paintNames(); refreshMounted();
+    },
+    /* 取值：contacts[i].override ?? settings（settings 是新建角色的默认值） */
+    eff:function(path, def){
+      var d = state.data, id = d.currentRoleId || 'ta';
+      var c = d.contacts.filter(function(x){ return x.id === id; })[0];
+      var ov = c && c.override ? c.override[path] : undefined;
+      if(ov !== undefined && ov !== null && ov !== '') return Number(ov);
+      var parts = String(path).split('.'), cur = d.settings || {};
+      for(var i=0;i<parts.length;i++){ cur = cur && cur[parts[i]]; }
+      return (cur === undefined || cur === null) ? def : Number(cur);
+    },
+    setOverride:function(path, v){
+      var d = state.data, id = d.currentRoleId || 'ta';
+      var c = d.contacts.filter(function(x){ return x.id === id; })[0];
+      if(!c){ c = { id:id, name:id, avatar:null, note:'', birthday:'', override:{} }; d.contacts.push(c); }
+      if(!c.override) c.override = {};
+      if(v === null) delete c.override[path];
+      else c.override[path] = Math.max(0, Math.min(100, Math.round(Number(v)||0)));
+      save();
+    },
+    /* 每日计数器：每次动作前比对本地日期，不同就整组归零 */
+    daily:function(){
+      var d = state.data, k = localDateKey();
+      if(!d.daily || d.daily.date !== k){ d.daily = { date:k, proactiveMsg:0, pat:0, inviteListen:0, questionnaire:0, letter:0 }; save(); }
+      return d.daily;
+    },
+    bumpDaily:function(key, max){
+      var x = ctx.daily();
+      if(max !== undefined && x[key] >= max) return false;
+      x[key] = (Number(x[key]) || 0) + 1; save(); return true;
+    },
+    query:function(store, roleId){
+      return openDB().then(function(db){
+        return new Promise(function(resolve){
+          if(!db.objectStoreNames.contains(store) || ROLE_INDEX.indexOf(store) < 0){ resolve([]); return; }
+          var idx = db.transaction(store,'readonly').objectStore(store).index('roleId');
+          var r = idx.getAll(IDBKeyRange.only(roleId || ctx.roleId()));
+          r.onsuccess = function(){ resolve(r.result || []); };
+          r.onerror = function(){ resolve([]); };
+        });
+      }).catch(function(){ return []; });
+    },
+    /* 抽卡：触发词优先；地点分类不参与；否则随机 1~N 条 */
+    pickCard:function(category, userText, min, max){
+      var pool = ctx.allCards().filter(function(c){
+        var cc = c.category || c.cat;
+        return cc === category && cc !== 'place' && !c.image && !c.audio;
+      });
+      if(!pool.length) return [];
+      var txt = String(userText || '');
+      for(var i=0;i<pool.length;i++){
+        var w = pool[i].triggerWords || wordsOf(pool[i].trigger);
+        for(var j=0;j<w.length;j++) if(w[j] && txt.indexOf(w[j]) >= 0) return [pool[i]];
+      }
+      var lo = Math.max(1, Number(min)||1), hi = Math.max(lo, Number(max)||lo);
+      var n = lo + Math.floor(Math.random()*(hi-lo+1));
+      var arr = pool.slice();
+      for(var k=arr.length-1;k>0;k--){ var t=Math.floor(Math.random()*(k+1)), tmp=arr[k]; arr[k]=arr[t]; arr[t]=tmp; }
+      return arr.slice(0, Math.min(n, arr.length));
+    },
+    MSG_TYPES:MSG_TYPES, localDateKey:localDateKey, CAT_ALIAS:CAT_ALIAS,
     pushMsg:function(m){
+      if(!m.roleId) m.roleId = ctx.roleId();
+      if(!m.ts) m.ts = Date.now();
       var full = normalizeMessage(m);
       if(!full) return;
       state.data.messages.push(full);
@@ -893,16 +1201,29 @@
       state.data.cards.unshift(c); save(); refreshMounted();
       return true;
     },
-    postMoment:function(text){
+    postMoment:function(text, by, images){
       state.data.moments.posts.unshift({
         id:'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-        by:'them', text:text.slice(0,1000), images:[], created:Date.now(), likes:[], comments:[]
+        by:by === 'me' ? 'me' : 'them', roleId:ctx.roleId(), visibility:'all',
+        text:String(text).slice(0,300), images:Array.isArray(images)?images.slice(0,9):[],
+        created:Date.now(), likes:[], comments:[]
       });
       save(); refreshMounted();
     },
     chatText:function(){
       var c = ctx.pick(ctx.cardsOf('chat'));
       return c ? (c.text || '').trim() : ctx.pick(REPLY) || '在。';
+    },
+    addLetter:function(box, text, replyTo){
+      state.data.letters.unshift({ id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+        box:box, text:String(text).slice(0,2000), roleId:ctx.roleId(), read:false, replyTo:replyTo||'', created:Date.now() });
+      save(); refreshMounted();
+    },
+    toggleFav:function(item){
+      var f = state.data.favorites, i = f.findIndex(function(x){ return x.key === item.key; });
+      if(i >= 0){ f.splice(i,1); ctx.toast('已取消收藏'); }
+      else { f.unshift(Object.assign({ ts:Date.now(), roleId:ctx.roleId() }, item)); ctx.toast('已收藏'); }
+      save(); refreshMounted();
     },
     patText:function(){
       var c = ctx.pick(ctx.cardsOf('pat'));
@@ -926,8 +1247,8 @@
     renderHome(); refreshMounted();
   }
   refreshAll();
-  idbGet().then(function(v){
-    if(v){ state.data = normalize(v); state.page = 0; refreshAll(); }
+  loadBest().then(function(v){
+    if(v){ state.data = normalize(v); state.page = 0; refreshAll(); save(); }
     else { save(); }
   }).catch(function(){
     try{ localStorage.setItem(OLD_KEY, JSON.stringify(state.data)); }catch(e){}

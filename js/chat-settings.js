@@ -55,10 +55,18 @@
   function pct(ctx, key){ return Number(it(ctx)[key] && it(ctx)[key].chance) || 0; }
 
   var sub = null, closing = false, closeTimer = null, rerender = null;
+  function stepper(key, val, group){
+    var attr = group ? ' data-pkey="' + key + '"' : '';
+    return '<div class="ds-stepper">' +
+      '<button data-minus="5"' + attr + '>－5%</button>' +
+      '<input class="ds-num-input" type="number" min="0" max="100" step="1" value="' + val + '" data-pnum="' + key + '"' + attr + '>' +
+      '<button data-plus="5"' + attr + '>＋5%</button></div>';
+  }
   function pctRow(label, desc, val, dataKey, dataVal){
     return '<div class="ds-item"><div class="ds-item-head"><span>' + label + '</span><span class="di-val" data-num="' + dataKey + '">' + val + '%</span></div>' +
       '<div style="font-size:10px;color:#9a9a9a;margin-top:3px">' + desc + '</div>' +
       '<input class="ds-slider" type="range" min="0" max="100" step="1" value="' + val + '" data-pkey="' + dataKey + '" data-pval="' + dataVal + '">' +
+      stepper(dataKey, val, true) +
       '<div class="ds-presets" data-pgroup="' + dataKey + '">' + [0,25,50,75,100].map(function(p){ return '<button data-pp="' + p + '" data-pkey="' + dataKey + '" data-pval="' + dataVal + '">' + p + '</button>'; }).join('') + '</div></div>';
   }
   function subShell(ctx, key, body){
@@ -85,7 +93,7 @@
           '<div class="drawer-head"><div class="drawer-title">互动设置</div>' +
             '<div class="drawer-tag"><span class="dot"></span> 本机运行 · 改动即时保存</div></div>' +
           '<div class="drawer-grid">' + apps + '</div>' +
-          '<div class="drawer-tip">点上面的图标，进入对应设置里更改</div>' +
+          '<div class="drawer-tip">点上面的图标，进入对应设置里更改<br>这里是新建角色的默认值；每个角色可在通讯录 ✎ 单独改</div>' +
         '</div>' +
         '<div class="drawer-foot">' +
           '<button data-foot-reset><span class="df-ic">' + ICON.reset + '</span>重置</button>' +
@@ -109,7 +117,9 @@
       '<div class="ds-value"><span id="dsNum">' + v + '</span><small>%</small></div>' +
       '<input class="ds-slider" id="dsSlider" type="range" min="0" max="100" step="1" value="' + v + '">' +
       '<div class="ds-scale"><span>从不 · 0%</span><span>一半 · 50%</span><span>总是 · 100%</span></div>' +
-      '<div class="ds-presets">' + [0,25,50,75,100].map(function(p){ return '<button data-p="' + p + '">' + p + '%</button>'; }).join('') + '</div>' + extra;
+      stepper(key, v, false) +
+      '<div class="ds-presets">' + [0,25,50,75,100].map(function(p){ return '<button data-p="' + p + '">' + p + '%</button>'; }).join('') + '</div>' +
+      '<div class="ds-note" style="margin-top:14px">这里的数值是「新建角色的默认值」；每个角色仍可在通讯录 ✎ 里单独修改。</div>' + extra;
     return subShell(ctx, key, body);
   }
   function chatHTML(ctx){
@@ -171,13 +181,16 @@
         var num = el.querySelector('#dsNum'), s = el.querySelector('#dsSlider');
         if(num) num.textContent = n;
         if(s) s.value = n;
+        el.querySelectorAll('.ds-num-input[data-pnum="' + key + '"]').forEach(function(x){ if(x !== document.activeElement) x.value = n; });
       }
       function setGroup(path, v){
         var parts = path.split('.'), group = parts[0], key = parts[1];
+        if(!it(ctx)[group]) it(ctx)[group] = {};
         var n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
         it(ctx)[group][key] = n; ctx.save();
         el.querySelectorAll('[data-num="' + path + '"]').forEach(function(x){ x.textContent = n + '%'; });
         el.querySelectorAll('[data-pkey="' + path + '"]').forEach(function(x){ if(x.classList.contains('ds-slider')) x.value = n; });
+        el.querySelectorAll('.ds-num-input[data-pnum="' + path + '"]').forEach(function(x){ if(x !== document.activeElement) x.value = n; });
       }
 
       el.onclick = function(e){
@@ -188,7 +201,7 @@
         if(e.target.closest('[data-foot-help]')){ sub = 'help'; render(); return; }
         if(e.target.closest('[data-foot-reset]')){
           ctx.state.data.interactions = ctx.defaultInteractions();
-          ctx.save(); sub = null; render(); ctx.toast('已恢复默认（全部 0%）。');
+          ctx.save(); sub = null; render(); ctx.toast('已恢复默认值。');
           return;
         }
         if(e.target.closest('[data-toggle-random]')){
@@ -199,12 +212,31 @@
           ctx.toast(p.randomType !== false ? '双击头像将随机拍一拍。' : '双击头像会弹出字卡列表。');
           return;
         }
+        var stp = e.target.closest('[data-minus],[data-plus]');
+        if(stp){
+          var delta = (stp.hasAttribute('data-minus') ? -1 : 1) * 5;
+          var pk = stp.getAttribute('data-pkey');
+          if(pk){
+            var inp = el.querySelector('.ds-num-input[data-pnum="' + pk + '"]');
+            setGroup(pk, (Number(inp && inp.value) || 0) + delta);
+          }else if(sub && sub !== 'help' && sub !== 'chat' && sub !== 'other'){
+            setSingle(sub, pct(ctx, sub) + delta);
+          }
+          return;
+        }
         var pp = e.target.closest('[data-pp]');
         if(pp){ setGroup(pp.getAttribute('data-pkey'), pp.getAttribute('data-pp')); return; }
         var preset = e.target.closest('[data-p]');
         if(preset && sub && sub !== 'help' && sub !== 'chat' && sub !== 'other'){ setSingle(sub, preset.getAttribute('data-p')); return; }
       };
       el.oninput = function(e){
+        if(e.target.classList && e.target.classList.contains('ds-num-input')){
+          var n = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
+          var pk = e.target.getAttribute('data-pkey');
+          if(pk) setGroup(pk, n);
+          else if(sub && sub !== 'help' && sub !== 'chat' && sub !== 'other') setSingle(sub, n);
+          return;
+        }
         if(e.target.id === 'dsSlider' && sub && sub !== 'help' && sub !== 'chat' && sub !== 'other'){ setSingle(sub, e.target.value); return; }
         if(e.target.classList.contains('ds-slider') && e.target.dataset.pkey){ setGroup(e.target.dataset.pkey, e.target.value); return; }
         if(e.target.id === 'dsText' && sub === 'pat'){
