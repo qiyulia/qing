@@ -104,7 +104,7 @@
   }
   function showTyping(ctx, el){
     var t = el.querySelector('#typingStatus'); if(t) t.classList.add('show');
-    ctx.paintAvatars();
+    ctx.paintAvatars(); scrollBottom(el);
   }
   function hideTyping(el){
     var t = el.querySelector('#typingStatus'); if(t) t.classList.remove('show');
@@ -262,14 +262,14 @@
             '<div class="ce-sub" style="font-size:11px;color:#c0c0c0">点头像换图 · 双击头像拍一拍</div>' +
           '</div>' +
           '<div class="msg-inner" id="msgInner" data-count="0"></div>' +
-          '<div class="typing-status" id="typingStatus"><div class="avatar" data-avatar>' + ctx.DEFAULT_SVG + '</div>' +
-            '<span>' + ctx.esc(ctx.state.data.name) + ' 正在输入</span><span class="ts-dots"><i></i><i></i><i></i></span></div>' +
         '</div>' +
         '<div class="sticker-panel" id="stickerPanel"></div>' +
         '<div class="pending-bar" id="pendingBar">' +
           '<div class="pb-img" id="pendingImg"></div>' +
           '<div class="pb-body"><b>待发送图片</b>可以直接点发送，也可以先写一句再发</div>' +
           '<button class="pb-del" id="pendingDel">×</button></div>' +
+        '<div class="typing-status" id="typingStatus"><div class="avatar" data-avatar>' + ctx.DEFAULT_SVG + '</div>' +
+          '<span>' + ctx.esc(ctx.state.data.name) + ' 正在输入</span><span class="ts-dots"><i></i><i></i><i></i></span></div>' +
         '<div class="composer">' +
           '<button class="emoji-btn" id="stickerBtn" aria-label="表情包"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none"/></svg></button>' +
           '<button class="tool-btn" id="toolBtn" aria-label="工具箱"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>' +
