@@ -147,7 +147,6 @@
     var chat = I.chat || {}, pat = I.pat || {};
     clearTimers(el);
     var name = ctx.state.data.name;
-    var withTyping = false;
 
     // 立即阶段
     if(roll(pat.chance)) later(function(){
@@ -170,28 +169,25 @@
       if(src) push(ctx, { from:'them', text:'[表情包]', kind:'sticker', image:src, t:ctx.nowHM() });
     }, 940 + Math.random()*380);
 
-    // 回复阶段
-    var willReply = roll(I.reply && I.reply.chance);
-    if(willReply){
-      withTyping = true;
-      later(function(){ showTyping(ctx, el); }, 1100 + Math.random()*380);
-      later(function(){
-        hideTyping(el);
-        if(roll(I.recall && I.recall.chance) || roll(chat.recall)){
-          push(ctx, { from:'sys', text:name + ' 撤回了一条消息', t:ctx.nowHM() }); return;
-        }
-        if(roll(chat.split)){
-          var chars = ctx.chatText().replace(/\s/g,'').split('').slice(0, 10);
-          chars.forEach(function(ch, i){ later(function(){ push(ctx, { from:'them', text:ch, t:ctx.nowHM() }); }, i*260); });
-          return;
-        }
-        var n = roll(chat.multi) ? 2 + Math.floor(Math.random()*2) : 1;
-        for(var i=0;i<n;i++){
-          (function(k){ later(function(){ push(ctx, { from:'them', text:ctx.chatText(), t:ctx.nowHM() }); }, k*420); })(i);
-        }
-      }, 1900 + Math.random()*560);
-    }
-    if(!withTyping) hideTyping(el);
+    // 回复阶段：发消息后左下角必然出现「正在输入」，再从「聊天」分类字卡里挑一句发过来
+    // 想关掉的话，去互动设置 → 回复概率调到 0%
+    later(function(){ showTyping(ctx, el); }, 620);
+    later(function(){
+      hideTyping(el);
+      if(!roll(I.reply && I.reply.chance)) return;
+      if(roll(I.recall && I.recall.chance) || roll(chat.recall)){
+        push(ctx, { from:'sys', text:name + ' 撤回了一条消息', t:ctx.nowHM() }); return;
+      }
+      if(roll(chat.split)){
+        var chars = ctx.chatText().replace(/\s/g,'').split('').slice(0, 10);
+        chars.forEach(function(ch, i){ later(function(){ push(ctx, { from:'them', text:ch, t:ctx.nowHM() }); }, i*260); });
+        return;
+      }
+      var n = roll(chat.multi) ? 2 + Math.floor(Math.random()*2) : 1;
+      for(var i=0;i<n;i++){
+        (function(k){ later(function(){ push(ctx, { from:'them', text:ctx.chatText(), t:ctx.nowHM() }); }, k*420); })(i);
+      }
+    }, 1750 + Math.random()*420);
   }
 
   /* ---------- 空闲 5 分钟后的主动行为 ---------- */

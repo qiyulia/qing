@@ -173,10 +173,10 @@
   ];
 
   function defaultInteractions(){
-    // 默认全部 0%：对话保持干净；randomType 控制双击头像时随机取字卡还是弹窗选
+    // 回复默认 100%：发一条消息 → ta 显示「正在输入」→ 从聊天分类字卡里挑一句发过来
     return {
       pat:{ chance:0, text:'拍了拍你', randomType:true },
-      reply:{ chance:0 }, call:{ chance:0 }, recall:{ chance:0 },
+      reply:{ chance:100 }, call:{ chance:0 }, recall:{ chance:0 },
       chat:{ recall:0, del:0, split:0, multi:0, addCard:0, sticker:0 },
       proactive:{ idleMsg:0, pat:0, redpacket:0, survey:0, quote:0, sticker:0, recall:0, moments:0 }
     };
@@ -257,7 +257,7 @@
   function defaults(){
     return { name:'ta', avatar:null, messages:[], cards:[], builtinOn:true, customCats:[],
              layout:defaultLayout(), extras:{}, moments:{ cover:null, posts:[] },
-             interactions:defaultInteractions() };
+             interactions:defaultInteractions(), replyV2:true };
   }
   function normalizeMoments(m, extras){
     var out = { cover:null, posts:[] };
@@ -296,6 +296,9 @@
         if(Array.isArray(d.extras[k])) extras[k] = d.extras[k].filter(function(x){ return x && typeof x.text === 'string'; });
       });
     }
+    var interactions = normalizeInteractions(d.interactions);
+    // 旧存档里回复是 0%，升级后默认打开；升级过一次就不再覆盖用户自己的设置
+    if(!d.replyV2){ interactions.reply.chance = 100; }
     return {
       name: typeof d.name === 'string' && d.name ? d.name : base.name,
       avatar: (typeof d.avatar === 'string' && d.avatar.indexOf('data:image/') === 0) ? d.avatar : null,
@@ -305,7 +308,8 @@
       customCats: normalizeCustomCats(d.customCats),
       layout: Array.isArray(d.layout) ? normalizeLayout(d.layout) : base.layout,
       extras: extras,
-      interactions: normalizeInteractions(d.interactions),
+      interactions: interactions,
+      replyV2: true,
       moments: normalizeMoments(d.moments, extras)
     };
   }
