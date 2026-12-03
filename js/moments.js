@@ -1,4 +1,4 @@
-/* 传讯 · 朋友圈（微信式：封面 / 头像 / 图文动态 / 点赞 / 评论 / 删除） */
+/* 聊天 · 朋友圈（微信式：封面 / 头像 / 图文动态 / 点赞 / 评论 / 删除） */
 (function(){
   'use strict';
   var M = window.CX_MODULES = window.CX_MODULES || {};

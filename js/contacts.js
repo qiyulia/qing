@@ -1,4 +1,4 @@
-/* 传讯 · 通讯录 */
+/* 聊天 · 通讯录 */
 (function(){
   'use strict';
   var M = window.CX_MODULES = window.CX_MODULES || {};

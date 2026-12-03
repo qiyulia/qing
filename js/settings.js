@@ -1,4 +1,4 @@
-/* 传讯 · 设置 / 名称 / 关于 */
+/* 聊天 · 设置 / 名称 / 关于 */
 (function(){
   'use strict';
   var M = window.CX_MODULES = window.CX_MODULES || {};
@@ -25,10 +25,10 @@
           '<div class="group">' +
             '<div class="row" data-nav="name">名称 <span class="value" id="nameValue" data-name>' + ctx.esc(ctx.state.data.name) + '</span> <span class="arrow">›</span></div>' +
             '<div class="row" data-nav="avatar">更换头像 <span class="arrow">›</span></div>' +
-            '<div class="row" data-toggle="auto">自动回复 <span class="switch' + (ctx.state.data.autoReply ? ' on' : '') + '" id="autoSwitch"></span></div>' +
+            '<div class="row" data-nav="interactions">互动设置 <span class="arrow">›</span></div>' +
             '<div class="row danger" data-do="clear">清空聊天记录</div>' +
           '</div>' +
-          '<div class="settings-hint">点 ta 的头像即可从相册选图更换，图片会自动处理为黑白。<br>开启自动回复后，发送消息时会收到一条简短回复；默认关闭，对话保持干净。</div>' +
+          '<div class="settings-hint">点 ta 的头像即可从相册选图更换，图片会自动处理为黑白。<br>互动设置里可调拍一拍、回复概率、通话概率和撤回消息概率；默认全部为 0%，对话保持干净。</div>' +
           '<div class="group-title">主屏</div>' +
           '<div class="group">' +
             '<div class="row" data-do="resetLayout">重置图标布局 <span class="arrow">›</span></div>' +
@@ -59,13 +59,7 @@
           if(k === 'name'){ ctx.openApp('nameView'); }
           else if(k === 'avatar') ctx.pickAvatar();
           else if(k === 'about') ctx.openApp('aboutView');
-          return;
-        }
-        if(e.target.closest('[data-toggle]')){
-          ctx.state.data.autoReply = !ctx.state.data.autoReply;
-          ctx.save();
-          var sw = el.querySelector('#autoSwitch'); if(sw) sw.classList.toggle('on', ctx.state.data.autoReply);
-          ctx.toast(ctx.state.data.autoReply ? '自动回复已开启。' : '自动回复已关闭。');
+          else if(k === 'interactions') ctx.openApp('chatSettingsView');
           return;
         }
         if(e.target.closest('#storageRow')){ paintStorage(ctx, el); return; }
@@ -91,10 +85,7 @@
       paintStorage(ctx, el);
       ctx.paintNames(); ctx.paintAvatars();
     },
-    refresh: function(ctx, el){
-      var sw = el.querySelector('#autoSwitch'); if(sw) sw.classList.toggle('on', ctx.state.data.autoReply);
-      ctx.paintNames(); ctx.paintAvatars();
-    },
+    refresh: function(ctx){ ctx.paintNames(); ctx.paintAvatars(); },
     unmount: function(ctx, el){ el.onclick = null; el.innerHTML = ''; }
   };
 
@@ -108,7 +99,7 @@
         '<div class="settings-scroll">' +
           '<div class="group-title" style="padding-top:24px">对话名称</div>' +
           '<div class="group"><input class="name-input" id="nameInput" type="text" maxlength="20" placeholder="输入名称"></div>' +
-          '<div class="settings-hint">这个名字会显示在会话列表、通讯录、聊天顶部和朋友圈。</div>' +
+          '<div class="settings-hint">这个名字会显示在聊天顶部、通讯录、朋友圈，以及 ta 发来的系统提示里。</div>' +
         '</div>';
       var input = el.querySelector('#nameInput'); input.value = ctx.state.data.name;
       function saveName(){
