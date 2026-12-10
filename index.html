@@ -1057,10 +1057,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .row input.val{color:var(--ink);min-width:0;text-align:right}
   .row .mini-av{width:36px;height:36px;border-radius:4px;background:#c8c8cc center/cover no-repeat;margin-left:auto}
   .row .arrow{color:#c4c4c4;font-size:18px}
-  .switch{width:48px;height:28px;border-radius:16px;background:#d9d9d9;margin-left:auto;position:relative;transition:.2s;flex:0 0 48px}
+  .switch{width:48px;height:28px;border-radius:16px;background:#d9d9d9;margin-left:auto;position:relative;flex:0 0 48px;
+    transition:background-color .24s ease;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .switch.on{background:#07c160}
-  .switch i{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
-  .switch.on i{left:22px}
+  .switch i{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.2);pointer-events:none;will-change:transform;
+    transition:transform .26s cubic-bezier(.34,1.35,.64,1),box-shadow .2s ease}
+  .switch.on i{transform:translateX(20px)}
+  .switch:active i{box-shadow:0 1px 7px rgba(0,0,0,.3)}
+  @media (prefers-reduced-motion: reduce){ .switch,.switch i{transition-duration:.01ms} }
   .seg{display:flex;margin-left:auto;border:1px solid #d5d5d5;border-radius:6px;overflow:hidden}
   .seg button{padding:5px 11px;font-size:12px;color:var(--sub);border-right:1px solid #d5d5d5}
   .seg button:last-child{border-right:none}
@@ -1319,13 +1324,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </div>
     </section>
 
-    <!-- 设置（底部 Tab + 主界面 App 共用一个页面） -->
+    <!-- 我的设置（遇玖底部导航「设置」/ 主界面 App） -->
     <section class="view plain-view" id="settingsView" style="padding-bottom:18px">
       <div class="list-head">
         <button class="app-home-back" aria-label="返回主界面">‹</button>
         <h1 style="flex:1;text-align:center">设置</h1><span style="width:40px"></span>
       </div>
-      <div class="group-title">全局与当前会话的设置都在这里 · 聊天右上角 ··· 会跳到下方聊天设置</div>
+      <div class="group-title">我的设置 · 单个聊天的设置请点聊天右上角 ···</div>
       <div class="info-head" id="meHead">
         <div class="ih-av" id="meAvatar"></div>
         <div><div class="ih-name" id="meName">我</div><div class="ih-id">遇玖号 · yujiu_09</div></div>
@@ -1337,7 +1342,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </div>
       <div class="group-title">聊天</div>
       <div class="group" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
-        <div class="row"><span class="lab" style="flex:1">新建会话自动回字卡</span><span class="switch on" id="globalAutoSwitch"><i></i></span></div>
+        <div class="row"><span class="lab" style="flex:1">新建会话自动回字卡</span><span class="switch" id="globalAutoSwitch"><i></i></span></div>
         <div class="row" id="rowCards"><span class="lab" style="flex:1">字卡库</span><span class="val" id="cardCount"></span><span class="arrow">›</span></div>
         <div class="row"><span class="lab" style="flex:1">聊天背景</span><div class="bg-picks" id="bgPicks"></div></div>
         <div class="row"><span class="lab" style="flex:1">字体大小</span><div class="seg" id="fontSeg"><button data-f="0">小</button><button data-f="1" class="on">标准</button><button data-f="2">大</button></div></div>
@@ -1347,9 +1352,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="group" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
         <div class="row" id="rowRelocate"><span class="lab" style="flex:1">重新定位到所在城市</span><span class="arrow">›</span></div>
       </div>
-      <div class="group-title" id="settingsChatAnchor">聊天设置</div>
-      <div id="settingsChat"></div>
-      <div class="group-title">全部数据</div>
+      <div class="group-title">数据</div>
       <div class="group" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
         <div class="row danger" id="rowClearAll">清空所有聊天记录</div>
       </div>
@@ -1472,6 +1475,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </div>
       <div class="emoji-panel" id="emojiPanel"><div class="emoji-grid" id="emojiGrid"></div></div>
       <div class="plus-panel" id="plusPanel"><div class="plus-grid" id="plusGrid"></div></div>
+    </section>
+
+    <!-- 聊天设置（单聊 / 群聊共用，仅对当前会话生效） -->
+    <section class="view plain-view" id="infoView">
+      <div class="navbar">
+        <button class="nav-back" id="btnInfoBack"><span class="chev">‹</span><span>返回</span></button>
+        <div class="nav-title" id="infoTitle">聊天设置</div>
+      </div>
+      <div id="infoBody"></div>
     </section>
 
     <!-- 联系人资料 -->
@@ -1632,7 +1644,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   let callSeconds = 0, callTicker = null, callConnected = false, callType = 'voice';
   let camStream = null, viewerSrc = '';
   let modalAction = null, modalKind = 'input', modalSelected = [], modalAvatar = '';
-  let profileContactId = '', searchFrom = 'chat', profileFrom = 'contacts';
+  let profileContactId = '', searchFrom = 'chat', profileFrom = 'contacts', infoFrom = 'chat';
   let lastTap = {t:0,id:''}, lastPatTs = 0;
 
   /* ---------- IndexedDB 存储层（数据落盘，消息按会话懒加载） ---------- */
@@ -1897,6 +1909,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const a = document.createElement('a'); a.href = src; a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); toast('已保存到本机');
   }
+  /* 开关统一绑定：点击当下就切 .on，让 CSS 过渡完整播放；数据、提示、列表同步 */
+  function bindSwitch(sel, get, set, msgOn, msgOff, after){
+    const el = $(sel); if(!el) return;
+    el.classList.toggle('on', !!get());
+    el.onclick = () => {
+      const v = !get();
+      set(v);
+      el.classList.toggle('on', v);      // 关键：立即切换视觉状态
+      save();
+      if(after) after();
+      if(msgOn) toast(v ? msgOn : msgOff);
+    };
+  }
   function applyAppearance(){
     document.body.classList.toggle('dark', !!state.settings.dark);
     document.documentElement.style.setProperty('--fs', [13,15,17][state.settings.fontScale] + 'px');
@@ -2064,7 +2089,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return full;
   }
   const pushMessage = m => pushMessageTo(state.activeConvId, m);
-  function refresh(){ save(); renderAll(); renderMain(); if(currentView === 'settings') renderInfo(); }
+  function refresh(){ save(); renderAll(); renderMain(); if(currentView === 'info') renderInfo(); }
 
   /* ---------- 天气：我的实时天气 + 他的随机天气 ---------- */
   const FANTASY_NAMES = ['雾屿','南浦','旧港','云渡','长街','星野','晚山','拾光里','听雨巷','北坡','月台','芦洲'];
@@ -3128,12 +3153,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
     updateHeader(); setMyAvatars(); applyAppearance(); renderConvList();
     $('#cardCount').textContent = allCards().length + ' 张';
   }
-  const VIEWS = ['home','weather','map','calendar','cards','list','contacts','moments','settings','chat','profile','search'];
+  const VIEWS = ['home','weather','map','calendar','cards','list','contacts','moments','settings','chat','info','profile','search'];
   const TABS = ['list','contacts','moments','settings'];
   function showView(name){
     const prev = currentView;
-    if(name === 'search' && ['chat','settings'].indexOf(prev) >= 0) searchFrom = prev;
-    if(name === 'profile' && ['settings','contacts','chat'].indexOf(prev) >= 0) profileFrom = prev;
+    if(name === 'info' && ['chat','list','contacts'].indexOf(prev) >= 0) infoFrom = prev;
+    if(name === 'search' && ['chat','info'].indexOf(prev) >= 0) searchFrom = prev;
+    if(name === 'profile' && ['info','contacts','chat'].indexOf(prev) >= 0) profileFrom = prev;
     VIEWS.forEach(v => $('#'+v+'View').classList.toggle('active', v === name));
     currentView = name;
     $('#phone').classList.toggle('on-home', name === 'home');
@@ -3154,23 +3180,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(name === 'profile') renderProfile();
     if(name === 'contacts') renderContacts();
     if(name === 'moments') renderMoments();
-    if(name === 'settings'){ $('#myNameInput').value = state.settings.myName; renderInfo(); }
+    if(name === 'settings'){ $('#myNameInput').value = state.settings.myName; }
+    if(name === 'info') renderInfo();
     if(name === 'home'){ renderHome(); maybeRefreshWeather(); }
     if(name === 'weather'){ renderWeather(); maybeRefreshWeather(); }
     if(name === 'map'){ if(prev !== 'map') focusMyLocation(); syncMapModeUI(); if(state.map.mode === 'his') renderFantasy(); else renderMap(); }
     if(name === 'calendar'){ renderCalendar(); }
     if(name === 'cards'){ renderCards(); }
   }
-  function openChatSettings(){
-    showView('settings');
-    const v = $('#settingsView'), el = $('#settingsChatAnchor');
-    if(v && el) setTimeout(() => {
-      const delta = el.getBoundingClientRect().top - v.getBoundingClientRect().top;
-      v.scrollTop += delta - 10;
-    }, 40);
-  }
   function goBack(){
-    const map = {chat:'list', search:searchFrom,
+    const map = {chat:'list', info:infoFrom === 'list' ? 'list' : 'chat', search:searchFrom,
       profile:profileFrom, settings:'home', weather:'home', map:'home', calendar:'home',
       cards:cardFrom === 'chat' ? 'chat' : 'settings'};
     showView(map[currentView] || 'list');
@@ -3517,13 +3536,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
     save(); showView('chat'); toast('群聊「' + c.name + '」已创建');
   }
 
-  /* ---------- 当前会话设置（已搬进底部「设置」页） ---------- */
+  /* ---------- 当前会话设置（独立页，与「我的设置」分开） ---------- */
   function renderInfo(){
-    const box = $('#settingsChat'); if(!box) return;
-    const c = currentConv();
-    if(!c){ box.innerHTML = '<div class="group-title">还没有聊天，先在「消息」里打开一个会话</div>'; return; }
-    const isGroup = c.type === 'group';
-    let html = '<div class="group-title">' + (isGroup ? '群聊设置' : '聊天设置') + ' · 仅对「' + esc(convName(c)) + '」这个会话生效</div>';
+    const c = currentConv(); if(!c) return;
+    const box = $('#infoBody');
+    $('#infoTitle').textContent = c.type === 'group' ? '群聊设置' : '聊天设置';
+    let html = '<div class="group-title">仅对「' + esc(convName(c)) + '」这个会话生效 · 我的设置在遇玖底部导航「设置」</div>';
     if(c.type === 'group'){
       html += '<div class="group-title">群成员</div><div class="member-grid" id="memberGrid">' +
         c.members.map(id => { const k = contact(id); return '<div class="member" data-member="' + id + '"><div class="m-av" style="background-image:url(\'' + ((k && k.avatar) || DEFAULT_AVATAR) + '\')"></div>' + esc(k ? k.name : '?') + '</div>'; }).join('') +
@@ -3533,7 +3551,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
       html += '<div class="info-head"><div class="ih-av" id="infoTaAvatar"></div><div><div class="ih-name" id="infoTaName"></div><div class="ih-id">遇玖号 · ' + esc(k ? k.id : '') + '</div></div></div>';
     }
     html += '<div class="group-title">会话</div><div class="cells">' +
-      '<div class="row" id="rowBackToChat"><span class="lab" style="flex:1">返回这个聊天</span><span class="arrow">›</span></div>' +
       '<div class="row"><span class="lab">' + (c.type === 'group' ? '群名称' : '备注') + '</span><input class="val" id="infoNameInput" maxlength="16"></div>';
     if(c.type === 'single'){
       html += '<div class="row" id="rowTaAvatar"><span class="lab">头像</span><span class="val">从相册选择</span><span class="mini-av" id="setTaAvatar"></span><span class="arrow">›</span></div>';
@@ -3544,8 +3561,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
       '<div class="row"><span class="lab" style="flex:1">消息免打扰</span><span class="switch" id="muteSwitch"><i></i></span></div>' +
       '<div class="row"><span class="lab" style="flex:1">自动回一张字卡</span><span class="switch" id="autoSwitch"><i></i></span></div>' +
       '<div class="row" id="rowFindContent"><span class="lab" style="flex:1">查找聊天内容</span><span class="arrow">›</span></div></div>' +
-      '<div class="group-title">本会话数据</div><div class="cells"><div class="row danger" id="rowClear">清空本会话聊天记录</div>' +
-      (c.type === 'group' ? '<div class="row danger" id="rowExit">删除并退出群聊</div>' : '') + '</div>';
+      '<div class="group-title">数据</div><div class="cells"><div class="row danger" id="rowClear">清空本会话聊天记录</div>' +
+      (c.type === 'group' ? '<div class="row danger" id="rowExit">删除并退出群聊</div>' : '') + '</div>' +
+      '<div class="about">遇玖 · 每个联系人的聊天记录各自独立保存</div>';
     box.innerHTML = html;
     if(c.type === 'group'){
       $('#memberAdd').onclick = () => {
@@ -3579,13 +3597,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
       else { const k = contact(c.contactId); if(k) k.name = e.target.value; }
       save(); renderMain();
     };
-    $('#pinSwitch').classList.toggle('on', !!c.pinned);
-    $('#muteSwitch').classList.toggle('on', !!c.muted);
-    $('#autoSwitch').classList.toggle('on', !!c.autoReply);
-    $('#pinSwitch').onclick = () => { c.pinned = !c.pinned; save(); renderMain(); toast(c.pinned ? '已置顶聊天' : '已取消置顶'); };
-    $('#muteSwitch').onclick = () => { c.muted = !c.muted; save(); renderMain(); toast(c.muted ? '已开启消息免打扰' : '已关闭消息免打扰'); };
-    $('#autoSwitch').onclick = () => { c.autoReply = !c.autoReply; save(); renderMain(); toast(c.autoReply ? '对方会自动回一张字卡' : '只在点字卡时开口'); };
-    $('#rowBackToChat').onclick = () => showView('chat');
+    bindSwitch('#pinSwitch', () => !!c.pinned, v => { c.pinned = v; }, '已置顶聊天', '已取消置顶', renderMain);
+    bindSwitch('#muteSwitch', () => !!c.muted, v => { c.muted = v; }, '已开启消息免打扰', '已关闭消息免打扰', renderMain);
+    bindSwitch('#autoSwitch', () => !!c.autoReply, v => { c.autoReply = v; }, '对方会自动回一张字卡', '只在点字卡时开口', renderMain);
     $('#rowFindContent').onclick = () => showView('search');
     $('#rowClear').onclick = () => { if(!window.confirm('清空「' + convName(c) + '」的聊天记录？')) return;
       c.messages = []; c.lastMsg = null; msgClearConv(c.id).catch(()=>{}); refresh(); toast('聊天已清空'); };
@@ -3834,7 +3848,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#btnProfileBack').onclick = goBack;
     $('#btnSearchBack').onclick = goBack;
     $$('.app-home-back').forEach(b => b.onclick = () => showView('home'));
-    $('#btnMore').onclick = openChatSettings;
+    $('#btnInfoBack').onclick = goBack;
+    $('#btnMore').onclick = () => showView('info');
     $('#listPlus').onclick = () => showView('contacts');
     $('#convList').addEventListener('click', e => {
       const it = e.target.closest('.conv-item'); if(it) openConv(it.dataset.id);
@@ -3888,11 +3903,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#myNameInput').oninput = e => { state.settings.myName = e.target.value; save(); renderMain(); };
     $('#rowRelocate').onclick = () => { if(currentView !== 'map' && currentView !== 'weather') showView('weather'); locateWeather(true); };
     $('#rowMyAvatar').onclick = () => pickFile('myAvatar','image/*');
-    $('#globalAutoSwitch').onclick = () => { state.settings.autoReply = !state.settings.autoReply; save(); applyAppearance(); toast(state.settings.autoReply ? '新建会话会自动回字卡' : '新建会话默认不自动回字卡'); };
+    bindSwitch('#globalAutoSwitch', () => !!state.settings.autoReply, v => { state.settings.autoReply = v; }, '新建会话会自动回字卡', '新建会话默认不自动回字卡', applyAppearance);
     $('#rowCards').onclick = () => openCards('manage','settings');
     $('#bgPicks').onclick = e => { const b = e.target.closest('.bg-pick'); if(!b) return; state.settings.bg = +b.dataset.i; if(state.settings.dark) state.settings.dark = false; save(); applyAppearance(); };
     $('#fontSeg').onclick = e => { const b = e.target.closest('button'); if(!b) return; state.settings.fontScale = +b.dataset.f; save(); applyAppearance(); };
-    $('#darkSwitch').onclick = () => { state.settings.dark = !state.settings.dark; save(); applyAppearance(); };
+    bindSwitch('#darkSwitch', () => !!state.settings.dark, v => { state.settings.dark = v; }, '', '', applyAppearance);
     $('#rowClearAll').onclick = () => {
       if(!window.confirm('清空所有联系人的聊天记录？此操作不可撤销')) return;
       msgClearAll().catch(()=>{});
