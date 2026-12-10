@@ -2470,6 +2470,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
       ? (mine.name || '我在这儿')
       : '还没设定 · 点「定位」或双击地图';
   }
+  /* 白色底栏高度会随文字换行变化：把 Leaflet 版权 / 比例尺整体抬到它上面，避免被盖住半截 */
+  function fixLeafletBottom(){
+    if(!leafletMap) return;
+    const bar = $('#realBottom');
+    const hgt = (bar && bar.offsetHeight) ? bar.offsetHeight : 160;
+    leafletMap.getContainer().querySelectorAll('.leaflet-bottom').forEach(el => {
+      el.style.marginBottom = (hgt + 8) + 'px';
+    });
+  }
   function renderMap(){
     if(!window.L){ $('#mapErr').style.display='block'; $('#mapErr').textContent='地图引擎没加载出来，刷新页面试试'; return; }
     const hadCenter = !!(state.map.center && isFinite(state.map.center.lat) && isFinite(state.map.center.lon));
@@ -2518,6 +2527,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     drawMapMarkers();
     updateMapBottom();
+    fixLeafletBottom();
   }
   function setMapView(lat,lon,zoom){
     state.map.center = {lat:+lat.toFixed(5), lon:+lon.toFixed(5)};
@@ -2808,6 +2818,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#btnMapLocate').textContent = his ? '＋地点' : '定位';
     $('#mapSearch').placeholder = his ? '搜索他的地图里的地点名' : '搜索现实地点，移动地图';
     $('#mapResults').classList.remove('show'); $('#fanResults').classList.remove('show');
+    setTimeout(fixLeafletBottom, 0);
   }
   function setMapMode(m){
     normalizeMap(); state.map.mode = (m === 'his') ? 'his' : 'real'; save();
@@ -3868,7 +3879,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#camFlip').onclick = () => toast('遇玖只有一枚镜头');
     $('#camShot').onclick = shoot;
 
-    window.addEventListener('resize', () => { if(currentView === 'chat') scrollBottom(); });
+    window.addEventListener('resize', () => { if(currentView === 'chat') scrollBottom(); fixLeafletBottom(); });
   }
 
   /* ---------- 启动 ---------- */
