@@ -1247,7 +1247,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div class="wo-emo">📍</div>
           <h3>天气还没开启</h3>
           <p>点下方「定位」，获取当前位置的实时天气<br>开启后会一直保持，并每 10 分钟自动更新</p>
-          <button id="wvOffLocate">定位并开启</button>
+          <button id="wvOffLocate">精确定位并开启</button>
           <button id="wvOffCity" style="margin-top:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.3);color:#fff">定位失败？手动选城市</button>
         </div>
         <div id="wvReal" style="display:none">
@@ -1270,11 +1270,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <button class="wh-edit" id="whEditPlace">改地点名</button>
         </div>
         <div class="wv-controls off" id="wvControls">
-          <button id="wvLocate">重新定位</button>
+          <button id="wvLocate">精确定位</button>
           <button id="wvRefresh">刷新</button>
           <button id="wvCityPick">选城市</button>
         </div>
-        <div class="wv-src">我的天气：Open-Meteo（备用 wttr.in），需联网；定位不准时可用「选城市」<br>他的天气：虚拟地点 + 每天 00:00 随机刷新，仅作陪伴用 · 数据存本机</div>
+        <div class="wv-src">我的天气：Open-Meteo（备用 wttr.in），需联网；精确定位会连续收敛 GPS，不准时可用「选城市」<br>他的天气：虚拟地点 + 每天 00:00 随机刷新，仅作陪伴用 · 数据存本机</div>
       </div>
     </section>
 
@@ -1340,11 +1340,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="row"><span class="lab" style="flex:1">字体大小</span><div class="seg" id="fontSeg"><button data-f="0">小</button><button data-f="1" class="on">标准</button><button data-f="2">大</button></div></div>
         <div class="row"><span class="lab" style="flex:1">深色模式</span><span class="switch" id="darkSwitch"><i></i></span></div>
       </div>
+      <div class="group-title">精确定位 · 可选增强</div>
+      <div class="group" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+        <div class="row"><span class="lab">高德 Key</span><input class="val" id="amapKeyInput" placeholder="留空 = 只用浏览器 GPS" autocomplete="off" spellcheck="false"></div>
+        <div class="row" id="rowAmapHelp"><span class="lab" style="flex:1">怎么申请 / 定位没反应看这里</span><span class="val" id="amapState">未接入</span><span class="arrow">›</span></div>
+        <div class="row" id="rowAmapRetry"><span class="lab" style="flex:1">立即重新精确定位</span><span class="arrow">›</span></div>
+      </div>
       <div class="group-title">数据</div>
       <div class="group" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
         <div class="row danger" id="rowClearAll">清空所有聊天记录</div>
       </div>
-      <div class="about">遇玖 · 把想说的话，慢慢留在这儿<br>聊天记录按联系人分别保存在本机 IndexedDB，不会上传</div>
+      <div class="about">遇玖 · 把想说的话，慢慢留在这儿<br>位置与天气只存本机；高德 Key 也只留在你这台设备上</div>
     </section>
 
     <!-- 全屏字卡库 -->
@@ -1406,9 +1412,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="map-zoom"><button id="mapZoomIn">＋</button><button id="mapZoomOut">－</button></div>
         <div class="map-bottom" id="realBottom">
           <div class="mb-row">我的地点：<b id="mapMy">还没设定</b></div>
-          <div class="mb-row" style="font-size:11px">首次点「定位」记下现实位置并一直保留 · 单击无操作，双击换地点 · 单指拖、双指捏合缩放</div>
+          <div class="mb-row" style="font-size:11px">首次点「精确定位」记下现实位置并一直保留 · 单击无操作，双击换地点 · 单指拖、双指捏合缩放</div>
           <div class="mb-actions">
-            <button id="mapLocateBtn">定位到我这</button>
+            <button id="mapLocateBtn">精确定位</button>
             <button id="mapCityBtn">选城市</button>
             <button id="mapRenameMine">改名字</button>
           </div>
@@ -1578,7 +1584,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   const defaultSettings = () => ({
     myName:'我', myAvatar:'', autoReply:true, customCards:[], deletedCardIds:[],
-    dark:false, fontScale:1, bg:0, moments:[]
+    dark:false, fontScale:1, bg:0, moments:[], amapKey:''
   });
   const defaultGeo = () => ({enabled:false, lat:null, lon:null, city:'', ts:0});
   const defaultWeather = () => ({current:null, daily:[], updated:0});
@@ -2251,17 +2257,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#whDesc').textContent = wi[0] + ' · ' + hw.min + '° / ' + hw.max + '° · 湿度 ' + hw.humidity + '%';
   }
   let locating = false;
-  function applyRealLocation(lat, lon, fromMap, label){
+  function applyRealLocation(lat, lon, fromMap, label, accuracy){
     lat = +lat; lon = +lon;
     if(!isFinite(lat) || !isFinite(lon)) return false;
     const first = !state.geo.enabled;
-    state.geo = {enabled:true, lat:+lat.toFixed(4), lon:+lon.toFixed(4), city:label || '当前位置', ts:Date.now()};
+    /* 存的始终是 WGS-84 原始 GPS 坐标；画到高德底图时才用 toMap 转一次 GCJ-02，不重复加偏 */
+    state.geo = {enabled:true, lat:+lat.toFixed(6), lon:+lon.toFixed(6),
+      accuracy:(isFinite(accuracy) ? Math.round(accuracy) : null),
+      city:label || '当前位置', ts:Date.now()};
     normalizeMap();
     const updateMine = !!fromMap || !state.map.myLoc;
     if(updateMine){
       const oldName = state.map.myLoc && state.map.myLoc.name;
-      state.map.myLoc = {lat:lat, lon:lon, name:oldName || '我在这儿'};
-      state.map.center = {lat:lat, lon:lon}; state.map.zoom = 13;
+      state.map.myLoc = {lat:lat, lon:lon, name:oldName || '我在这儿', accuracy:state.geo.accuracy};
+      state.map.center = {lat:lat, lon:lon}; state.map.zoom = Math.max(state.map.zoom || 5, 16);
     }else if(!state.map.center){
       state.map.center = {lat:state.map.myLoc.lat, lon:state.map.myLoc.lon};
     }
@@ -2271,14 +2280,145 @@ svg.leaflet-image-layer.leaflet-interactive path {
     fetchWeather();
     return first;
   }
+  /* ---------- 可选增强：高德 Web 定位（需要用户在设置里填自己的 Key） ---------- */
+  let amapLoader = null, amapLoadedKey = '';
+  function loadAMap(key){
+    if(amapLoader && amapLoadedKey === key) return amapLoader;
+    amapLoader = new Promise((resolve, reject) => {
+      const old = document.getElementById('amap-jsapi');
+      if(old) old.remove();
+      if(key !== amapLoadedKey){ try{ delete window.AMap; }catch(e){} }
+      const s = document.createElement('script');
+      s.id = 'amap-jsapi';
+      s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(key) + '&plugin=AMap.Geolocation';
+      s.async = true;
+      const timer = setTimeout(() => reject(new Error('高德脚本加载超时')), 9000);
+      s.onload = () => { clearTimeout(timer); amapLoadedKey = key;
+        if(window.AMap && window.AMap.Geolocation) resolve(window.AMap);
+        else reject(new Error('高德 Key 无效或未配置域名白名单')); };
+      s.onerror = () => { clearTimeout(timer); reject(new Error('高德脚本没加载出来，检查网络')); };
+      document.head.appendChild(s);
+    });
+    return amapLoader;
+  }
+  function amapLocate(key, maxMs){
+    maxMs = maxMs || 12000;
+    return loadAMap(key).then(AMap => new Promise((resolve, reject) => {
+      let done = false;
+      const finish = (val, err) => { if(done) return; done = true; val ? resolve(val) : reject(err); };
+      const timer = setTimeout(() => finish(null, new Error('高德定位超时')), maxMs);
+      const run = () => {
+        try{
+          const geo = new AMap.Geolocation({enableHighAccuracy:true, timeout:maxMs,
+            needAddress:false, extensions:'base', showButton:false, showMarker:false, showCircle:false});
+          geo.getCurrentPosition((status, r) => {
+            clearTimeout(timer);
+            if(status === 'complete' && r && r.position && isFinite(+r.position.lat) && isFinite(+r.position.lng)){
+              /* 高德返回 GCJ-02，统一转成 WGS-84 存，画到高德底图时再 toMap 转回去，避免二次加偏 */
+              const w = gcj2wgs(+r.position.lat, +r.position.lng);
+              let acc = +r.accuracy;
+              if(!isFinite(acc) || acc <= 0){
+                acc = r.location_type === 'GPS' ? 10 : (r.location_type === 'ip' ? 3000 : 40);
+              }
+              finish({lat:w.lat, lon:w.lon, accuracy:acc, source:'amap', label:'当前位置'});
+            }else finish(null, new Error((r && r.message) || '高德没拿到位置'));
+          });
+        }catch(e){ clearTimeout(timer); finish(null, e); }
+      };
+      /* 脚本 onload 后插件偶尔晚一帧才挂上 */
+      if(AMap.Geolocation) run(); else setTimeout(() => { if(!done && window.AMap && window.AMap.Geolocation) run(); else { clearTimeout(timer); finish(null, new Error('高德定位插件没就绪')); } }, 400);
+    }));
+  }
+  /* 高德 + 浏览器原生 GPS 同时跑，谁先锁定高精度就用谁 */
+  function locateBest(key, maxMs){
+    maxMs = maxMs || 16000;
+    return new Promise(resolve => {
+      let best = null, settled = false, pending = 0;
+      const finish = () => { if(settled) return; settled = true; resolve(best); };
+      const take = (s, tag) => {
+        if(!s || !isFinite(s.lat) || !isFinite(s.lon)) return;
+        s.source = tag; s.accuracy = isFinite(s.accuracy) ? s.accuracy : 9999;
+        if(!best || s.accuracy < best.accuracy) best = s;
+        if(best.accuracy <= 15) finish();       // GPS 已锁定，直接收工
+      };
+      const add = pr => { pending++; pr.then(s => take(s,'amap')).catch(()=>{}).then(() => { pending--; if(pending === 0) finish(); }); };
+      if(key) add(amapLocate(key, 11000));
+      precisionGPS(maxMs).then(s => take(s,'gps')).catch(()=>{}).then(() => { pending--; if(pending === 0) finish(); });
+      pending++;
+      setTimeout(finish, maxMs + 1200);
+    });
+  }
+  function readPos(p){
+    const c = (p && p.coords) || {};
+    const acc = (typeof c.accuracy === 'number' && isFinite(c.accuracy) && c.accuracy > 0) ? c.accuracy : 9999;
+    return {lat:+c.latitude, lon:+c.longitude, accuracy:acc, ts:(p && p.timestamp) || Date.now()};
+  }
   function geoOnce(high, timeout){
     return new Promise((res, rej) => {
       if(!navigator.geolocation || !navigator.geolocation.getCurrentPosition) return rej({code:0, message:'不支持定位'});
       navigator.geolocation.getCurrentPosition(
-        pos => res({lat:pos.coords.latitude, lon:pos.coords.longitude}),
+        pos => { const s = readPos(pos); if(!isFinite(s.lat) || !isFinite(s.lon)) return rej({code:2}); res(s); },
         err => rej(err || {code:2}),
-        {enableHighAccuracy:!!high, timeout:timeout, maximumAge:high ? 0 : 300000}
+        {enableHighAccuracy:!!high, timeout:timeout, maximumAge:0}
       );
+    });
+  }
+  /* GPS 连续采样：按精度收敛，只取最好的一组点做加权平均，压掉基站粗定位和 GPS 抖动 */
+  function refineSamples(samples){
+    const sorted = samples.filter(s => isFinite(s.lat) && isFinite(s.lon))
+      .sort((a,b) => a.accuracy - b.accuracy || b.ts - a.ts);
+    if(!sorted.length) return null;
+    const best = sorted[0];
+    /* 只合并与最优精度接近的点，避免把几百米的基站点拉进来 */
+    const pool = sorted.filter(s => s.accuracy <= Math.max(best.accuracy*1.6, best.accuracy+8));
+    let w=0, la=0, lo=0;
+    pool.forEach(s => { const k = 1/((s.accuracy+5)*(s.accuracy+5)); w += k; la += s.lat*k; lo += s.lon*k; });
+    return {lat: w ? la/w : best.lat, lon: w ? lo/w : best.lon,
+      accuracy:best.accuracy, source:'gps', samples:samples.length};
+  }
+  function precisionGPS(maxMs){
+    maxMs = maxMs || 16000;
+    return new Promise((resolve, reject) => {
+      const geo = navigator.geolocation;
+      if(!geo || !geo.watchPosition) return reject({code:0, message:'不支持连续定位'});
+      const TARGET = 12;           // 12 米内视为 GPS 已锁定
+      const samples = [];
+      let wid = null, timer = null, settled = false, lastErr = null, shownAcc = Infinity;
+      const best = () => samples.length ? samples.slice().sort((a,b)=>a.accuracy-b.accuracy||b.ts-a.ts)[0] : null;
+      const stop = (val, err) => {
+        if(settled) return; settled = true;
+        if(wid != null){ try{ geo.clearWatch(wid); }catch(e){} }
+        if(timer) clearTimeout(timer);
+        if(val) resolve(val); else reject(err || lastErr || {code:3, message:'定位超时'});
+      };
+      try{
+        wid = geo.watchPosition(p => {
+          const s = readPos(p);
+          if(!isFinite(s.lat) || !isFinite(s.lon)) return;
+          samples.push(s);
+          const b = best();
+          if(b && b.accuracy < shownAcc*0.8){
+            shownAcc = b.accuracy;
+            toast('GPS 收敛中 · 目前 ±' + Math.round(b.accuracy) + ' 米');
+          }
+          if(b.accuracy <= TARGET || (samples.length >= 6 && b.accuracy <= 30)) stop(refineSamples(samples));
+        }, e => {
+          lastErr = e || {code:2};
+          if(lastErr.code === 1){ stop(null, lastErr); return; }   // 权限被拒，别再等超时
+          if(samples.length) stop(refineSamples(samples)); else stop(null, lastErr);
+        }, {enableHighAccuracy:true, timeout:maxMs, maximumAge:0});
+      }catch(e){ stop(null, e); return; }
+      /* 并行保障：有些浏览器 watchPosition 不回调，但 getCurrentPosition 能返回 */
+      geoOnce(true, maxMs).then(s => {
+        if(settled) return;
+        samples.push(s);
+        const b = best();
+        if(b.accuracy <= TARGET) stop(refineSamples(samples));
+      }).catch(()=>{});
+      timer = setTimeout(() => {
+        if(samples.length) stop(refineSamples(samples));
+        else stop(null, {code:3, message:'定位超时'});
+      }, maxMs);
     });
   }
   /* 浏览器拿不到 GPS 时，用网络出口地址做城市级兜底 */
@@ -2295,46 +2435,79 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     return null;
   }
-  /* 定位失败 / 拒绝权限时的手动兜底 */
+  /* 定位失败时给能照着做的检查清单，而不是一句「再试一次」 */
+  function geoDiag(e){
+    const https = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const bits = [];
+    if(!navigator.geolocation) bits.push('这个浏览器没有定位能力，请用 Safari / Chrome 等系统浏览器打开。');
+    if(!https) bits.push('当前不是 https 页面，浏览器会禁用定位；请改用线上 https 网址打开。');
+    const c = e && e.code;
+    if(c === 1) bits.push('定位权限被拒：iPhone 到「设置 → 隐私与安全性 → 定位服务 → 浏览器」选「使用期间」并打开「精确位置」；安卓给浏览器开位置权限；在微信里请点右上角「在浏览器打开」。');
+    else if(c === 2) bits.push('设备暂时拿不到位置：打开系统定位服务、连上 Wi‑Fi，到窗边或室外再试。');
+    else if(c === 3) bits.push('GPS 锁定超时：到室外多等十几秒再试，室内通常只能拿到基站级位置。');
+    if(!bits.length) bits.push('定位没成功，可以按下面任选一种方式继续。');
+    return bits.join('');
+  }
+  function openLocateHelp(e){
+    openModal({title:'定位没成功', desc:geoDiag(e), kind:'options',
+      list:[{name:'再试一次精确定位'},{name:'手动选城市'},{name:'去地图上自己点一下更准'}], onOk:i => {
+        if(i === 0) setTimeout(() => locateWeather(true), 180);
+        else if(i === 1) openCityPicker();
+        else {
+          if(currentView !== 'map') showView('map');
+          setMapMode('real');
+          toast('双击地图任意位置，就能把「我的地点」设到那儿');
+        }
+      }});
+  }
   function openCityPicker(){
     openModal({title:'选一个城市', desc:'定位不成功时，手动设置我的地点和天气', kind:'options',
       list:CITY_INDEX.map(x => ({name:x.name})), onOk:i => {
         const c = CITY_INDEX[i]; if(!c) return;
-        applyRealLocation(c.lat, c.lon, true, c.name);
+        applyRealLocation(c.lat, c.lon, true, c.name, 3000);
         toast('已设为「' + c.name + '」');
       }});
+  }
+  function openAmapHelp(){
+    openModal({title:'让定位真的准起来', desc:'不填 Key 也能用浏览器自带 GPS：请用 https 网址、在系统浏览器（Safari/Chrome）打开，并开启系统的「精确位置」。国内室内或微信内置窗口常拿不到，这时可免费接高德。', kind:'options',
+      list:[
+        {name:'① 打开 lbs.amap.com 并登录'},
+        {name:'② 控制台 → 应用管理 → 创建新应用'},
+        {name:'③ 添加 Key，服务平台选「Web端(JS API)」'},
+        {name:'④ 域名白名单填 qiyulia.github.io'},
+        {name:'⑤ 把 Key 粘到上面的输入框即可'},
+        {name:'先看定位失败的具体原因'}
+      ], onOk:i => { if(i === 5) openLocateHelp({code:0}); }});
   }
   async function locateWeather(fromMap){
     if(locating) return;
     locating = true;
-    toast('正在定位…');
-    let pos = null;
-    try{
-      /* 先走 Wi-Fi / 基站，多数手机几秒就返回 */
-      pos = await geoOnce(false, 12000);
-    }catch(e){
-      if(e && e.code === 1){
-        locating = false;
-        toast('定位权限没开，可以选城市手动设置');
-        openCityPicker();
-        return;
-      }
-      try{
-        toast('正在尝试精确定位…');
-        pos = await geoOnce(true, 20000);
-      }catch(e2){
-        toast('正在用网络地址定位…');
-        pos = await ipLocate();
-      }
+    const key = (state.settings.amapKey || '').trim();
+    toast(key ? '高德 + GPS 正在同时定位…' : '正在精确定位…');
+    let pos = null, err = null;
+    pos = await locateBest(key, 16000);
+    /* 极少数浏览器 watchPosition 完全不回调，再补一次系统定位 */
+    if(!pos){
+      try{ const s = await geoOnce(true, 10000); s.source = 'cell'; pos = s; }
+      catch(e){ err = e; }
+    }
+    if(!pos && err && err.code === 1){ locating = false; openLocateHelp(err); return; }
+    if(!pos){
+      toast('GPS 没拿到，试试网络地址定位…');
+      pos = await ipLocate();
+      if(pos){ pos.accuracy = 3000; pos.source = 'ip'; }
     }
     locating = false;
-    if(!pos){
-      toast('没定位成功，选个城市也能用');
-      openCityPicker();
-      return;
-    }
-    const first = applyRealLocation(pos.lat, pos.lon, fromMap, pos.label);
-    toast(first ? '天气已开启，会一直保持' : '已定位到现实位置');
+    if(!pos){ openLocateHelp(err); return; }
+    const first = applyRealLocation(pos.lat, pos.lon, fromMap, pos.label, pos.accuracy);
+    const a = Math.round(pos.accuracy);
+    let accTxt;
+    if(pos.source === 'ip') accTxt = '只定位到城市级，可再试精确定位';
+    else if(pos.source === 'amap') accTxt = '高德定位 ±' + a + ' 米';
+    else if(pos.source === 'cell') accTxt = '定位到 ±' + a + ' 米';
+    else if(a <= 20) accTxt = 'GPS 已精确到 ±' + a + ' 米';
+    else accTxt = 'GPS 定位到 ±' + a + ' 米';
+    toast(first ? '天气已开启 · ' + accTxt : accTxt);
   }
 
   /* ---------- 地图：Leaflet + 真实在线底图 ---------- */
@@ -2983,7 +3156,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(name === 'profile') renderProfile();
     if(name === 'contacts') renderContacts();
     if(name === 'moments') renderMoments();
-    if(name === 'settings'){ $('#myNameInput').value = state.settings.myName; }
+    if(name === 'settings'){ $('#myNameInput').value = state.settings.myName; $('#amapKeyInput').value = state.settings.amapKey || ''; $('#amapState').textContent = (state.settings.amapKey || '').trim() ? '已接入' : '未接入'; }
     if(name === 'home'){ renderHome(); maybeRefreshWeather(); }
     if(name === 'weather'){ renderWeather(); maybeRefreshWeather(); }
     if(name === 'map'){ if(prev !== 'map') focusMyLocation(); syncMapModeUI(); if(state.map.mode === 'his') renderFantasy(); else renderMap(); }
@@ -3707,6 +3880,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
     // 设置
     $('#meHead').onclick = () => $('#myNameInput').focus();
     $('#myNameInput').oninput = e => { state.settings.myName = e.target.value; save(); renderMain(); };
+    $('#amapKeyInput').oninput = e => {
+      state.settings.amapKey = e.target.value.trim();
+      amapLoader = null; amapLoadedKey = '';
+      $('#amapState').textContent = state.settings.amapKey ? '已接入' : '未接入';
+      save();
+    };
+    $('#amapKeyInput').onblur = () => { if(state.settings.amapKey) toast('Key 已保存，点「精确定位」试试'); };
+    $('#rowAmapRetry').onclick = () => { if(currentView !== 'map' && currentView !== 'weather') showView('weather'); locateWeather(true); };
+    $('#rowAmapHelp').onclick = openAmapHelp;
     $('#rowMyAvatar').onclick = () => pickFile('myAvatar','image/*');
     $('#globalAutoSwitch').onclick = () => { state.settings.autoReply = !state.settings.autoReply; save(); applyAppearance(); toast(state.settings.autoReply ? '新建会话会自动回字卡' : '新建会话默认不自动回字卡'); };
     $('#rowCards').onclick = () => openCards('manage','settings');
