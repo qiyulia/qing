@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>遇玖</title>
 <style>
 /* ===== Leaflet 1.9.4（内联，单文件离线可用真实地图引擎） ===== */
@@ -679,11 +682,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     --bg:#191919; --nav:#202020; --green:#3eb575; --ink:#e8e8e8;
     --sub:#8e8e8e; --panel:#202020; --line:#303030; --card:#2a2a2a;
   }
-  html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink)}
+  html,body{height:100%;height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink)}
   body{background:radial-gradient(1200px 700px at 50% 10%,#3a4048,#171a1f 70%);display:flex;align-items:center;justify-content:center;overflow:hidden}
   button,input,textarea,select{font:inherit;color:inherit;outline:none;border:none;background:none}
   button{cursor:pointer}
-  .stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  .stage{width:100%;height:100%;height:100dvh;display:flex;align-items:center;justify-content:center}
   .phone{
     position:relative;width:390px;height:844px;max-height:96vh;background:var(--bg);
     border:9px solid #101216;border-radius:44px;overflow:hidden;
@@ -708,7 +711,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .nav-title{position:absolute;left:50%;transform:translateX(-50%);max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:17px;font-weight:600;pointer-events:none;z-index:2}
   .nav-more{margin-left:auto;font-size:22px;letter-spacing:1px;line-height:1;padding:4px 4px 4px 10px;position:relative;z-index:3}
   .nav-more.txt{font-size:14px;letter-spacing:0;color:var(--blue)}
-  .tabbar{height:56px;flex:0 0 56px;background:var(--panel);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);position:relative;z-index:3}
+  .tabbar{height:56px;flex:0 0 56px;background:var(--panel);border-top:1px solid var(--line);display:flex;position:relative;z-index:3}
   .tabbar.hide{display:none}
   .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#7a7a7a;position:relative}
   .tab .ti{font-size:20px;line-height:1}
@@ -816,7 +819,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .card-cat{font-size:10px;color:#a99f90;border:1px solid #e4ded3;border-radius:4px;padding:2px 5px;white-space:nowrap}
   .card-x{width:26px;height:26px;flex:0 0 26px;border-radius:50%;color:#bbb;font-size:17px;display:flex;align-items:center;justify-content:center}
   .card-x:active{background:rgba(0,0,0,.06);color:#e64340}
-  .card-add{flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none}
+  .card-add{flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);padding:10px 12px;display:none}
   .card-add.show{display:block}
   .ca-quick{width:100%;background:rgba(0,0,0,.05);border-radius:8px;padding:9px 10px;font-size:14px;color:var(--ink)}
   .ca-tip{font-size:10.5px;color:var(--sub);margin:6px 2px 8px;line-height:1.6}
@@ -844,7 +847,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .map-layerbar button.on{background:#07c160;color:#fff}
   .map-zoom{position:absolute;right:12px;top:12px;z-index:1200;display:flex;flex-direction:column;gap:6px}
   .map-zoom button{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.94);font-size:19px;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-  .map-bottom{position:absolute;left:0;right:0;bottom:0;z-index:1200;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .map-bottom{position:absolute;left:0;right:0;bottom:0;z-index:1200;background:var(--card);border-top:1px solid var(--line);padding:10px 12px 10px}
   .mb-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);line-height:1.6}
   .mb-row b{color:var(--ink);font-weight:500}
   .mb-actions{display:flex;gap:8px;margin-top:9px}
@@ -1019,7 +1022,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .quote-bar.show{display:flex}
   .qb-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:2px solid #b9b9b9;padding-left:7px}
   .quote-bar button{font-size:17px;color:#999}
-  .inputbar{flex:0 0 auto;min-height:52px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:flex-end;gap:8px;padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
+  .inputbar{flex:0 0 auto;min-height:52px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:flex-end;gap:8px;padding:7px 8px}
   .ibtn{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:center;margin-bottom:3px;color:var(--ink)}
   .ibtn svg{width:24px;height:24px}
   #textInput{flex:1;min-width:0;background:var(--card);border-radius:5px;padding:8px 10px;font-size:var(--fs);line-height:1.4;max-height:96px;resize:none;overflow-y:auto;border:1px solid var(--line)}
@@ -1100,9 +1103,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .res-time{font-size:10px;color:#bbb;white-space:nowrap}
 
   /* 遮罩与抽屉 */
-  .mask{position:absolute;inset:0;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:.22s;z-index:20}
+  .mask{position:absolute;inset:0;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:.22s;z-index:1400}
   .mask.show{opacity:1;pointer-events:auto}
-  .sheet{position:absolute;left:0;right:0;bottom:0;height:72%;max-height:600px;background:#f6f5f2;border-radius:18px 18px 0 0;z-index:21;transform:translateY(102%);visibility:hidden;pointer-events:none;transition:transform .26s cubic-bezier(.22,.8,.3,1),visibility .26s;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.12)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;height:72%;max-height:600px;background:#f6f5f2;border-radius:18px 18px 0 0;z-index:1410;transform:translateY(102%);visibility:hidden;pointer-events:none;transition:transform .26s cubic-bezier(.22,.8,.3,1),visibility .26s;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.12)}
   body.dark .sheet{background:#242424}
   .sheet.show{transform:translateY(0);visibility:visible;pointer-events:auto}
   .sheet-grip{width:36px;height:4px;border-radius:3px;background:#d5d2cc;margin:9px auto 2px}
@@ -1121,7 +1124,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .wc-cat{font-size:10.5px;color:#b3a99a;margin-top:8px;letter-spacing:.5px}
   .card-del{position:absolute;top:5px;right:6px;width:20px;height:20px;line-height:18px;text-align:center;color:#c9c2b7;font-size:16px;border-radius:50%}
   .card-del:active{background:#f0ece5}
-  .sheet-foot{flex:0 0 auto;border-top:1px solid #e8e4dc;background:var(--card);padding:11px 16px calc(12px + env(safe-area-inset-bottom))}
+  .sheet-foot{flex:0 0 auto;border-top:1px solid #e8e4dc;background:var(--card);padding:11px 16px 12px}
   .foot-tip{font-size:11px;color:#a6a096;text-align:center;margin-bottom:9px}
   .add-btn{width:100%;height:38px;border-radius:8px;background:#3b3a37;color:#fff;font-size:13.5px;letter-spacing:1px}
   .add-form{display:none;padding:4px 0 6px}
@@ -1137,14 +1140,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .simple-item .si-check{width:20px;height:20px;border:1.5px solid #c8c8cc;border-radius:50%;flex:0 0 20px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
   .simple-item.on .si-check{background:#07c160;border-color:#07c160}
 
-  .action-menu{position:absolute;z-index:32;background:#3a3a3c;border-radius:8px;padding:4px 0;display:none;min-width:126px;box-shadow:0 6px 22px rgba(0,0,0,.3)}
+  .action-menu{position:absolute;z-index:1420;background:#3a3a3c;border-radius:8px;padding:4px 0;display:none;min-width:126px;box-shadow:0 6px 22px rgba(0,0,0,.3)}
   .action-menu.show{display:block}
   .action-menu button{display:block;width:100%;text-align:left;padding:9px 14px;color:#fff;font-size:13px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.09)}
   .action-menu button:last-child{border-bottom:none}
   .action-menu button:active{background:#555}
   .action-menu button.danger{color:#ff7b72}
 
-  .modal{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%) scale(.92);background:var(--card);border-radius:14px;z-index:33;padding:20px 18px 16px;opacity:0;visibility:hidden;pointer-events:none;transition:.2s;text-align:center;max-height:76%;display:flex;flex-direction:column}
+  .modal{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%) scale(.92);background:var(--card);border-radius:14px;z-index:1430;padding:20px 18px 16px;opacity:0;visibility:hidden;pointer-events:none;transition:.2s;text-align:center;max-height:76%;display:flex;flex-direction:column}
   .modal.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%) scale(1)}
   .modal h3{font-size:16px;margin-bottom:6px}
   .modal p{font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:12px}
@@ -1162,12 +1165,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .modal-btns button{flex:1;height:38px;border-radius:8px;background:rgba(0,0,0,.06);font-size:14px}
   .modal-btns button.primary{background:#07c160;color:#fff}
 
-  .viewer{position:absolute;inset:0;background:#000;z-index:35;display:none;align-items:center;justify-content:center;flex-direction:column}
+  .viewer{position:absolute;inset:0;background:#000;z-index:1450;display:none;align-items:center;justify-content:center;flex-direction:column}
   .viewer.show{display:flex}
   .viewer img{max-width:100%;max-height:82%;object-fit:contain}
   .viewer .v-close{position:absolute;top:16px;right:18px;color:#fff;font-size:28px}
   .viewer .v-save{position:absolute;bottom:26px;color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:7px 18px}
-  .call{position:absolute;inset:0;z-index:34;background:linear-gradient(165deg,#39434c,#171b20 70%);display:none;flex-direction:column;align-items:center;color:#fff}
+  .call{position:absolute;inset:0;z-index:1440;background:linear-gradient(165deg,#39434c,#171b20 70%);display:none;flex-direction:column;align-items:center;color:#fff}
   .call.show{display:flex}
   .call.video{background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.12),transparent 55%),linear-gradient(165deg,#46525d,#171b20 72%)}
   .c-self{display:none;position:absolute;right:16px;top:78px;width:62px;height:84px;border-radius:8px;background:#c8c8cc center/cover no-repeat;border:1px solid rgba(255,255,255,.5);z-index:2}
@@ -1180,18 +1183,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .c-mini{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;opacity:.85}
   .c-mini span{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:21px}
   .c-hangup{width:66px;height:66px;border-radius:50%;background:#f0544f;display:flex;align-items:center;justify-content:center;font-size:25px;margin:0 auto 54px}
-  .camera{position:absolute;inset:0;z-index:34;background:#000;display:none;flex-direction:column;align-items:center}
+  .camera{position:absolute;inset:0;z-index:1440;background:#000;display:none;flex-direction:column;align-items:center}
   .camera.show{display:flex}
   .camera video{flex:1;width:100%;object-fit:cover;min-height:0}
   .cam-bar{height:96px;display:flex;align-items:center;justify-content:center;gap:26px;background:#111;width:100%}
   .cam-shot{width:64px;height:64px;border-radius:50%;background:#fff;border:4px solid #888}
   .cam-close{color:#fff;font-size:14px}
 
-  .toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);background:rgba(30,30,30,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:80%;text-align:center}
+  .toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);background:rgba(30,30,30,.88);color:#fff;font-size:13px;padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:1500;max-width:80%;text-align:center}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (max-width:480px){
     body{background:var(--bg)}
-    .phone{width:100%;height:100%;max-height:none;border:none;border-radius:0;box-shadow:none}
+    .phone{width:100%;height:100%;height:100dvh;max-height:none;border:none;border-radius:0;box-shadow:none;padding-bottom:env(safe-area-inset-bottom)}
     .statusbar{padding-top:env(safe-area-inset-top);height:calc(38px + env(safe-area-inset-top));flex-basis:calc(38px + env(safe-area-inset-top))}
   }
 </style>
@@ -1245,6 +1248,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <h3>天气还没开启</h3>
           <p>点下方「定位」，获取当前位置的实时天气<br>开启后会一直保持，并每 10 分钟自动更新</p>
           <button id="wvOffLocate">定位并开启</button>
+          <button id="wvOffCity" style="margin-top:10px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.3);color:#fff">定位失败？手动选城市</button>
         </div>
         <div id="wvReal" style="display:none">
           <div class="wv-city" id="wvCity">当前位置 · 实时天气</div>
@@ -1268,8 +1272,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="wv-controls off" id="wvControls">
           <button id="wvLocate">重新定位</button>
           <button id="wvRefresh">刷新</button>
+          <button id="wvCityPick">选城市</button>
         </div>
-        <div class="wv-src">我的天气：Open-Meteo（备用 wttr.in），需联网与定位权限<br>他的天气：虚拟地点 + 每天 00:00 随机刷新，仅作陪伴用 · 数据存本机</div>
+        <div class="wv-src">我的天气：Open-Meteo（备用 wttr.in），需联网；定位不准时可用「选城市」<br>他的天气：虚拟地点 + 每天 00:00 随机刷新，仅作陪伴用 · 数据存本机</div>
       </div>
     </section>
 
@@ -1404,8 +1409,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div class="mb-row" style="font-size:11px">首次点「定位」记下现实位置并一直保留 · 单击无操作，双击换地点 · 单指拖、双指捏合缩放</div>
           <div class="mb-actions">
             <button id="mapLocateBtn">定位到我这</button>
+            <button id="mapCityBtn">选城市</button>
             <button id="mapRenameMine">改名字</button>
-            <button class="primary" id="mapGoHis">去他的地图</button>
           </div>
         </div>
         <div class="map-bottom" id="fantasyBottom" style="display:none">
@@ -2122,9 +2127,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(currentView === 'weather') renderWeather();
     try{
       let d;
-      try{ d = await fetchJSON(weatherURL(), 8000); }
+      try{ d = await fetchJSON(weatherURL(), 12000); }
       catch(e){
-        const w = await fetchJSON('https://wttr.in/' + state.geo.lat + ',' + state.geo.lon + '?format=j1', 8000);
+        const w = await fetchJSON('https://wttr.in/' + state.geo.lat + ',' + state.geo.lon + '?format=j1', 10000);
         d = normalizeWttr(w);
       }
       if(!d.current || isNaN(d.current.temperature_2m)) throw new Error('bad data');
@@ -2208,7 +2213,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#wvReal').style.display = on ? 'block' : 'none';
     $('#wvControls').classList.toggle('off', !on);
     if(on){
-      $('#wvCity').textContent = '当前位置 · 实时天气';
+      $('#wvCity').textContent = (state.geo.city && state.geo.city !== '当前位置' ? state.geo.city : '当前位置') + ' · 实时天气';
       if(cur){
         const info = wmoInfo(cur.weather_code), today = state.weather.daily[0] || {};
         $('#wvTemp').textContent = weatherRound(cur.temperature_2m) + '°';
@@ -2245,28 +2250,91 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#whTemp').textContent = hw.temp + '°';
     $('#whDesc').textContent = wi[0] + ' · ' + hw.min + '° / ' + hw.max + '° · 湿度 ' + hw.humidity + '%';
   }
-  function locateWeather(fromMap){
-    if(!navigator.geolocation){ toast('这个浏览器不支持定位'); return; }
+  let locating = false;
+  function applyRealLocation(lat, lon, fromMap, label){
+    lat = +lat; lon = +lon;
+    if(!isFinite(lat) || !isFinite(lon)) return false;
+    const first = !state.geo.enabled;
+    state.geo = {enabled:true, lat:+lat.toFixed(4), lon:+lon.toFixed(4), city:label || '当前位置', ts:Date.now()};
+    normalizeMap();
+    const updateMine = !!fromMap || !state.map.myLoc;
+    if(updateMine){
+      const oldName = state.map.myLoc && state.map.myLoc.name;
+      state.map.myLoc = {lat:lat, lon:lon, name:oldName || '我在这儿'};
+      state.map.center = {lat:lat, lon:lon}; state.map.zoom = 13;
+    }else if(!state.map.center){
+      state.map.center = {lat:state.map.myLoc.lat, lon:state.map.myLoc.lon};
+    }
+    if(first) state.weather = defaultWeather();
+    saveNow();
+    if(currentView === 'map' && state.map.mode !== 'his') renderMap();
+    fetchWeather();
+    return first;
+  }
+  function geoOnce(high, timeout){
+    return new Promise((res, rej) => {
+      if(!navigator.geolocation || !navigator.geolocation.getCurrentPosition) return rej({code:0, message:'不支持定位'});
+      navigator.geolocation.getCurrentPosition(
+        pos => res({lat:pos.coords.latitude, lon:pos.coords.longitude}),
+        err => rej(err || {code:2}),
+        {enableHighAccuracy:!!high, timeout:timeout, maximumAge:high ? 0 : 300000}
+      );
+    });
+  }
+  /* 浏览器拿不到 GPS 时，用网络出口地址做城市级兜底 */
+  async function ipLocate(){
+    const urls = ['https://ipwho.is/', 'https://ipapi.co/json/'];
+    for(const u of urls){
+      try{
+        const d = await fetchJSON(u, 7000);
+        const la = +(d.latitude != null ? d.latitude : d.lat);
+        const lo = +(d.longitude != null ? d.longitude : d.lon);
+        if(isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180)
+          return {lat:la, lon:lo, label:d.city || '当前位置'};
+      }catch(e){}
+    }
+    return null;
+  }
+  /* 定位失败 / 拒绝权限时的手动兜底 */
+  function openCityPicker(){
+    openModal({title:'选一个城市', desc:'定位不成功时，手动设置我的地点和天气', kind:'options',
+      list:CITY_INDEX.map(x => ({name:x.name})), onOk:i => {
+        const c = CITY_INDEX[i]; if(!c) return;
+        applyRealLocation(c.lat, c.lon, true, c.name);
+        toast('已设为「' + c.name + '」');
+      }});
+  }
+  async function locateWeather(fromMap){
+    if(locating) return;
+    locating = true;
     toast('正在定位…');
-    navigator.geolocation.getCurrentPosition(pos => {
-      const lat = +pos.coords.latitude.toFixed(4), lon = +pos.coords.longitude.toFixed(4);
-      const first = !state.geo.enabled;
-      state.geo = {enabled:true, lat:lat, lon:lon, city:'当前位置', ts:Date.now()};
-      normalizeMap();
-      const updateMine = !!fromMap || !state.map.myLoc;
-      if(updateMine){
-        const oldName = state.map.myLoc && state.map.myLoc.name;
-        state.map.myLoc = {lat:lat, lon:lon, name:oldName || '我在这儿'};
-        state.map.center = {lat:lat, lon:lon}; state.map.zoom = 13;
-      }else if(!state.map.center){
-        state.map.center = {lat:state.map.myLoc.lat, lon:state.map.myLoc.lon};
+    let pos = null;
+    try{
+      /* 先走 Wi-Fi / 基站，多数手机几秒就返回 */
+      pos = await geoOnce(false, 12000);
+    }catch(e){
+      if(e && e.code === 1){
+        locating = false;
+        toast('定位权限没开，可以选城市手动设置');
+        openCityPicker();
+        return;
       }
-      if(first) state.weather = defaultWeather();
-      saveNow();
-      if(currentView === 'map' && state.map.mode !== 'his') renderMap();
-      fetchWeather();
-      toast(first ? '天气已开启，会一直保持' : (updateMine ? '已定位到现实位置' : '天气已更新，我的地点保持不变'));
-    }, () => toast('定位失败，再点一次试试'), {timeout:8000, maximumAge:600000});
+      try{
+        toast('正在尝试精确定位…');
+        pos = await geoOnce(true, 20000);
+      }catch(e2){
+        toast('正在用网络地址定位…');
+        pos = await ipLocate();
+      }
+    }
+    locating = false;
+    if(!pos){
+      toast('没定位成功，选个城市也能用');
+      openCityPicker();
+      return;
+    }
+    const first = applyRealLocation(pos.lat, pos.lon, fromMap, pos.label);
+    toast(first ? '天气已开启，会一直保持' : '已定位到现实位置');
   }
 
   /* ---------- 地图：Leaflet + 真实在线底图 ---------- */
@@ -3516,6 +3584,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#btnWeatherRefresh').onclick = () => { if(!state.geo.enabled) toast('先点「定位」开启天气'); else fetchWeather(); };
     $('#wvRefresh').onclick = () => fetchWeather();
     $('#wvLocate').onclick = () => locateWeather();
+    $('#wvOffCity').onclick = openCityPicker;
+    $('#wvCityPick').onclick = openCityPicker;
     $('#wvOffLocate').onclick = () => locateWeather();
     $('#whEditPlace').onclick = () => {
       state.map.mode = 'his'; save(); showView('map');
@@ -3540,7 +3610,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     });
     $('#mapLocateBtn').onclick = () => locateWeather(true);
     $('#mapRenameMine').onclick = renameMyLocation;
-    $('#mapGoHis').onclick = () => setMapMode('his');
+    $('#mapCityBtn').onclick = openCityPicker;
     $('#mapAddPlace').onclick = startAddPlace;
     $('#mapRenamePlace').onclick = () => { const f = fantasy(); const pl = f.places.find(x => x.id === f.activeId); if(pl) promptPlaceName(pl.id, false); };
     $('#mapSetActive').onclick = () => {
