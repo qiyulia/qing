@@ -2132,9 +2132,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(currentView === 'weather') renderWeather();
     try{
       let d;
-      try{ d = await fetchJSON(weatherURL(), 12000); }
+      try{ d = await fetchJSON(weatherURL(), 8000); }
       catch(e){
-        const w = await fetchJSON('https://wttr.in/' + state.geo.lat + ',' + state.geo.lon + '?format=j1', 10000);
+        const w = await fetchJSON('https://wttr.in/' + state.geo.lat + ',' + state.geo.lon + '?format=j1', 6000);
         d = normalizeWttr(w);
       }
       if(!d.current || isNaN(d.current.temperature_2m)) throw new Error('bad data');
@@ -2295,11 +2295,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
       CITY_INDEX.find(c => name.indexOf(c.name) >= 0 || c.name.indexOf(name) >= 0) || null;
   }
   /* 城市名 → 市中心坐标：先用内置表，表外城市用 Open-Meteo 免费地理编码（同样无需 Key） */
-  async function cityCenter(name){
+  async function cityCenter(name, ms){
     const hit = matchCity(name);
     if(hit) return {lat:hit.lat, lon:hit.lon, name:hit.name + '市'};
     try{
-      const d = await fetchJSON('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=1&language=zh&format=json', 7000);
+      const d = await fetchJSON('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=1&language=zh&format=json', ms || 4000);
       const r = d.results && d.results[0];
       if(r && isFinite(+r.latitude) && isFinite(+r.longitude))
         return {lat:+r.latitude, lon:+r.longitude, name:(r.name || name) + '市'};
@@ -2338,18 +2338,43 @@ svg.leaflet-image-layer.leaflet-interactive path {
       return await r.text();
     }).finally(() => clearTimeout(timer));
   }
-  /* 多个免 Key 的 IP 城市接口并行，谁先给城市名就用谁 */
-  async function ipCity(){
+  /* 首个成功的 Promise 立刻胜出（不依赖 Promise.any，兼容老 Safari） */
+  function firstFulfilled(list){
+    return new Promise((resolve, reject) => {
+      let left = list.length, errs = [];
+      if(!left) return reject(errs);
+      list.forEach((pr, i) => Promise.resolve(pr).then(
+        v => resolve(v),
+        e => { errs[i] = e; if(--left === 0) reject(errs); }
+      ));
+    });
+  }
+  function wait(ms){ return new Promise(r => setTimeout(r, ms)); }
+  /* 6 个免 Key 的 IP 城市接口同时发，谁先给有效城市名就立刻返回，不等慢的 */
+  function ipCity(){
     const jobs = [
-      (async () => { const d = await fetchJSON('https://ipwho.is/', 6500); return {name:cleanCityName(d.city), lat:+d.latitude, lon:+d.longitude}; })(),
-      (async () => { const d = await fetchJSON('https://ipapi.co/json/', 6500); return {name:cleanCityName(d.city), lat:+d.latitude, lon:+d.longitude}; })(),
-      (async () => { const d = await fetchJSON('https://freeipapi.com/api/v1/records', 6500); return {name:cleanCityName(d.cityName), lat:+d.latitude, lon:+d.longitude}; })(),
-      (async () => { const d = await fetchJSON('https://api.vvhan.com/api/ipInfo', 6500); return {name:cleanCityName((d.info && d.info.city) || d.city), lat:0, lon:0}; })(),
-      (async () => { const t = await fetchText('https://whois.pconline.com.cn/ipJson.jsp?json=true', 6500, 'gbk'); const d = JSON.parse(t); return {name:cleanCityName(d.city), lat:0, lon:0}; })(),
-      (async () => { const t = await fetchText('https://pv.sohu.com/cityjson?ie=utf-8', 6500); const m = t.match(/"cname"\s*:\s*"([^"]+)"/); return {name:cleanCityName(m ? m[1] : ''), lat:0, lon:0}; })()
-    ].map(pr => pr.catch(() => null));
-    const got = await Promise.all(jobs);
-    return got.find(v => v && v.name) || null;
+      (async () => { const d = await fetchJSON('https://ipwho.is/', 3000); return {name:cleanCityName(d.city), lat:+d.latitude, lon:+d.longitude}; })(),
+      (async () => { const d = await fetchJSON('https://ipapi.co/json/', 3000); return {name:cleanCityName(d.city), lat:+d.latitude, lon:+d.longitude}; })(),
+      (async () => { const d = await fetchJSON('https://freeipapi.com/api/v1/records', 3000); return {name:cleanCityName(d.cityName), lat:+d.latitude, lon:+d.longitude}; })(),
+      (async () => { const d = await fetchJSON('https://api.vvhan.com/api/ipInfo', 3000); return {name:cleanCityName((d.info && d.info.city) || d.city), lat:0, lon:0}; })(),
+      (async () => { const t = await fetchText('https://whois.pconline.com.cn/ipJson.jsp?json=true', 3000, 'gbk'); const d = JSON.parse(t); return {name:cleanCityName(d.city), lat:0, lon:0}; })(),
+      (async () => { const t = await fetchText('https://pv.sohu.com/cityjson?ie=utf-8', 3000); const m = t.match(/"cname"\s*:\s*"([^"]+)"/); return {name:cleanCityName(m ? m[1] : ''), lat:0, lon:0}; })()
+    ];
+    return new Promise((resolve, reject) => {
+      let left = jobs.length, done = false;
+      jobs.forEach(pr => pr.then(v => {
+        if(v && v.name && !done){ done = true; resolve(v); }
+      }).catch(()=>{}).then(() => { if(--left === 0 && !done) reject(new Error('no ip city')); }));
+    });
+  }
+  /* IP 结果 → 市中心：命中内置表或自带坐标时完全同步，不产生额外网络等待 */
+  function cityFromIp(v){
+    if(!v || !v.name) return Promise.reject(new Error('bad ip'));
+    const hit = matchCity(v.name);
+    if(hit) return Promise.resolve({lat:hit.lat, lon:hit.lon, name:hit.name + '市'});
+    if(isFinite(v.lat) && v.lat && isFinite(v.lon) && v.lon)
+      return Promise.resolve({lat:v.lat, lon:v.lon, name:v.name + '市'});
+    return cityCenter(v.name, 4000).then(c => c || {name:v.name + '市', lat:0, lon:0, bad:true});
   }
   function geoDiag(e){
     const https = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -2381,25 +2406,32 @@ svg.leaflet-image-layer.leaflet-interactive path {
         toast('已设为「' + c.name + '市」');
       }});
   }
-  /* 主链路：IP 城市 + 浏览器粗坐标并行 → 吸附到市中心 → 天气与地图同点 */
+  /* 主链路：IP 城市 / 浏览器粗坐标 两条通道同时跑，谁先出结果就立刻落地，绝不串行等待 */
   async function locateWeather(fromMap){
     if(locating) return;
     locating = true;
     toast('正在定位到所在城市…');
-    const ipP = ipCity().catch(() => null);
-    let coarse = null, coarseErr = null;
-    try{ coarse = await geoOnce(10000); }catch(e){ coarseErr = e; }
-    const ip = await ipP;
-    let city = null;
-    if(ip && ip.name){
-      city = await cityCenter(ip.name);
-      if(!city && isFinite(ip.lat) && ip.lat) city = {lat:ip.lat, lon:ip.lon, name:ip.name + '市'};
-    }
-    if(!city && coarse){
-      city = nearestCity(coarse.lat, coarse.lon) || {lat:coarse.lat, lon:coarse.lon, name:'当前位置'};
+    let geoErr = null;
+    const ipP = ipCity().then(cityFromIp).catch(() => null);
+    const geoP = geoOnce(5500).then(v => nearestCity(v.lat, v.lon))
+      .catch(e => { geoErr = e; return Promise.reject(e); });
+
+    let city = null, fromGeo = false;
+    try{
+      const win = await firstFulfilled([
+        ipP.then(c => c && !c.bad ? {c:c, src:'ip'} : Promise.reject(new Error('ip unusable'))),
+        geoP.then(c => c ? {c:c, src:'geo'} : Promise.reject(new Error('geo unusable')))
+      ]);
+      city = win.c; fromGeo = win.src === 'geo';
+    }catch(e){}
+
+    /* 若是粗坐标先赢，只给 IP 通道 0.8 秒的补票窗口（IP 更准），超时就用粗坐标 */
+    if(fromGeo && city){
+      const late = await Promise.race([ipP, wait(800).then(() => null)]);
+      if(late && !late.bad) city = late;
     }
     locating = false;
-    if(!city){ openLocateHelp(coarseErr); return; }
+    if(!city){ toast('没能自动认出城市，选一种方式继续'); openLocateHelp(geoErr); return; }
     const first = applyRealLocation(city.lat, city.lon, fromMap, city.name);
     toast(first ? '已定位到「' + city.name + '」· 天气已开启' : '已定位到「' + city.name + '」');
   }
