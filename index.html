@@ -2397,8 +2397,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function updateMapBottom(){
     normalizeMap();
     const mine = state.map.myLoc;
+    /* 坐标只存在本机数据里，界面上不显示任何经纬度数字 */
     $('#mapMy').textContent = mine
-      ? (mine.name || '我在这儿') + ' · ' + (+mine.lat).toFixed(3) + ', ' + (+mine.lon).toFixed(3)
+      ? (mine.name || '我在这儿')
       : '还没设定 · 点「定位」或双击地图';
   }
   function renderMap(){
