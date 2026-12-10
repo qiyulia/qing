@@ -915,6 +915,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   /* 通用列表 */
   .list-head{height:52px;flex:0 0 52px;background:var(--nav);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+  .app-home-back{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:flex-start;font-size:30px;line-height:1;font-weight:300;color:var(--ink);margin-left:-8px;padding:0}
+  .app-home-back:active{opacity:.45}
+  .lh-actions{min-width:40px;justify-content:flex-end}
   .list-head h1{font-size:21px;font-weight:600;letter-spacing:2px}
   .lh-actions{display:flex;gap:18px;font-size:19px;color:var(--ink)}
   .scroll{flex:1;min-height:0;overflow-y:auto;background:var(--panel)}
@@ -1280,13 +1283,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     <!-- 消息列表 -->
     <section class="view" id="listView">
-      <div class="list-head"><h1>遇玖</h1><div class="lh-actions"><span id="listPlus">⊕</span></div></div>
+      <div class="list-head"><button class="app-home-back" aria-label="返回主界面">‹</button><h1 style="flex:1">遇玖</h1><div class="lh-actions"><span id="listPlus">⊕</span></div></div>
       <div class="scroll" id="convList" style="background:var(--card)"></div>
     </section>
 
     <!-- 通讯录 -->
     <section class="view" id="contactsView">
-      <div class="list-head"><h1 style="flex:1;text-align:center">通讯录</h1><div class="lh-actions" id="contactPlus">⊕</div></div>
+      <div class="list-head"><button class="app-home-back" aria-label="返回主界面">‹</button><h1 style="flex:1;text-align:center">通讯录</h1><div class="lh-actions" id="contactPlus">⊕</div></div>
       <div class="scroll">
         <div class="searchbar"><span>⌕</span><input id="contactSearch" placeholder="搜索联系人"></div>
         <div class="cells">
@@ -1303,7 +1306,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <!-- 朋友圈 -->
     <section class="view" id="momentsView">
       <div class="navbar">
-        <button class="nav-back" id="btnMomentsBack"><span class="chev">‹</span><span>消息</span></button>
+        <button class="app-home-back" aria-label="返回主界面" style="margin-left:0">‹</button>
         <div class="nav-title">朋友圈</div>
         <button class="nav-more" id="btnMomentAdd" style="font-size:20px">⌾</button>
       </div>
@@ -1316,13 +1319,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </div>
     </section>
 
-    <!-- 全局设置（主界面独立 App） -->
-    <section class="view plain-view" id="settingsView">
+    <!-- 设置（底部 Tab + 主界面 App 共用一个页面） -->
+    <section class="view plain-view" id="settingsView" style="padding-bottom:18px">
       <div class="list-head">
-        <button class="nav-back" id="btnSettingsBack" style="min-width:74px"><span class="chev">‹</span><span>主界面</span></button>
-        <h1 style="flex:1;text-align:center">设置</h1><span style="width:74px"></span>
+        <button class="app-home-back" aria-label="返回主界面">‹</button>
+        <h1 style="flex:1;text-align:center">设置</h1><span style="width:40px"></span>
       </div>
-      <div class="group-title">全局设置 · 单个聊天的设置请点聊天右上角 ···</div>
+      <div class="group-title">全局与当前会话的设置都在这里 · 聊天右上角 ··· 会跳到下方聊天设置</div>
       <div class="info-head" id="meHead">
         <div class="ih-av" id="meAvatar"></div>
         <div><div class="ih-name" id="meName">我</div><div class="ih-id">遇玖号 · yujiu_09</div></div>
@@ -1344,7 +1347,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="group" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
         <div class="row" id="rowRelocate"><span class="lab" style="flex:1">重新定位到所在城市</span><span class="arrow">›</span></div>
       </div>
-      <div class="group-title">数据</div>
+      <div class="group-title" id="settingsChatAnchor">聊天设置</div>
+      <div id="settingsChat"></div>
+      <div class="group-title">全部数据</div>
       <div class="group" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
         <div class="row danger" id="rowClearAll">清空所有聊天记录</div>
       </div>
@@ -1469,15 +1474,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="plus-panel" id="plusPanel"><div class="plus-grid" id="plusGrid"></div></div>
     </section>
 
-    <!-- 聊天信息（单聊 / 群聊共用） -->
-    <section class="view plain-view" id="infoView">
-      <div class="navbar">
-        <button class="nav-back" id="btnInfoBack"><span class="chev">‹</span><span>返回</span></button>
-        <div class="nav-title" id="infoTitle">聊天设置</div>
-      </div>
-      <div id="infoBody"></div>
-    </section>
-
     <!-- 联系人资料 -->
     <section class="view plain-view" id="profileView">
       <div class="navbar">
@@ -1502,7 +1498,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="tab on" data-tab="list"><span class="ti">💬</span>消息<span class="badge" id="tabBadge" style="display:none"></span></div>
       <div class="tab" data-tab="contacts"><span class="ti">👤</span>通讯录</div>
       <div class="tab" data-tab="moments"><span class="ti">◎</span>朋友圈</div>
-      <div class="tab" data-tab="home"><span class="ti">⌂</span>主页</div>
+      <div class="tab" data-tab="settings"><span class="ti">⚙</span>设置</div>
     </div>
 
     <!-- 遮罩 / 抽屉 / 弹层 -->
@@ -1636,7 +1632,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   let callSeconds = 0, callTicker = null, callConnected = false, callType = 'voice';
   let camStream = null, viewerSrc = '';
   let modalAction = null, modalKind = 'input', modalSelected = [], modalAvatar = '';
-  let profileContactId = '', searchFrom = 'chat', infoFrom = 'chat';
+  let profileContactId = '', searchFrom = 'chat', profileFrom = 'contacts';
   let lastTap = {t:0,id:''}, lastPatTs = 0;
 
   /* ---------- IndexedDB 存储层（数据落盘，消息按会话懒加载） ---------- */
@@ -2068,7 +2064,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return full;
   }
   const pushMessage = m => pushMessageTo(state.activeConvId, m);
-  function refresh(){ save(); renderAll(); renderMain(); }
+  function refresh(){ save(); renderAll(); renderMain(); if(currentView === 'settings') renderInfo(); }
 
   /* ---------- 天气：我的实时天气 + 他的随机天气 ---------- */
   const FANTASY_NAMES = ['雾屿','南浦','旧港','云渡','长街','星野','晚山','拾光里','听雨巷','北坡','月台','芦洲'];
@@ -3132,12 +3128,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
     updateHeader(); setMyAvatars(); applyAppearance(); renderConvList();
     $('#cardCount').textContent = allCards().length + ' 张';
   }
-  const VIEWS = ['home','weather','map','calendar','cards','list','contacts','moments','settings','chat','info','profile','search'];
-  const TABS = ['list','contacts','moments'];
+  const VIEWS = ['home','weather','map','calendar','cards','list','contacts','moments','settings','chat','profile','search'];
+  const TABS = ['list','contacts','moments','settings'];
   function showView(name){
     const prev = currentView;
-    if(name === 'info' && ['chat','list','contacts'].indexOf(prev) >= 0) infoFrom = prev;
-    if(name === 'search' && ['chat','info'].indexOf(prev) >= 0) searchFrom = prev;
+    if(name === 'search' && ['chat','settings'].indexOf(prev) >= 0) searchFrom = prev;
+    if(name === 'profile' && ['settings','contacts','chat'].indexOf(prev) >= 0) profileFrom = prev;
     VIEWS.forEach(v => $('#'+v+'View').classList.toggle('active', v === name));
     currentView = name;
     $('#phone').classList.toggle('on-home', name === 'home');
@@ -3154,21 +3150,28 @@ svg.leaflet-image-layer.leaflet-interactive path {
         if(currentView === 'chat' && currentConv() === c) renderAll();
       }); }
     }
-    if(name === 'info') renderInfo();
     if(name === 'search') renderSearch('');
     if(name === 'profile') renderProfile();
     if(name === 'contacts') renderContacts();
     if(name === 'moments') renderMoments();
-    if(name === 'settings'){ $('#myNameInput').value = state.settings.myName; }
+    if(name === 'settings'){ $('#myNameInput').value = state.settings.myName; renderInfo(); }
     if(name === 'home'){ renderHome(); maybeRefreshWeather(); }
     if(name === 'weather'){ renderWeather(); maybeRefreshWeather(); }
     if(name === 'map'){ if(prev !== 'map') focusMyLocation(); syncMapModeUI(); if(state.map.mode === 'his') renderFantasy(); else renderMap(); }
     if(name === 'calendar'){ renderCalendar(); }
     if(name === 'cards'){ renderCards(); }
   }
+  function openChatSettings(){
+    showView('settings');
+    const v = $('#settingsView'), el = $('#settingsChatAnchor');
+    if(v && el) setTimeout(() => {
+      const delta = el.getBoundingClientRect().top - v.getBoundingClientRect().top;
+      v.scrollTop += delta - 10;
+    }, 40);
+  }
   function goBack(){
-    const map = {chat:'list', info:infoFrom === 'list' ? 'list' : 'chat', search:searchFrom,
-      profile:'contacts', settings:'home', weather:'home', map:'home', calendar:'home',
+    const map = {chat:'list', search:searchFrom,
+      profile:profileFrom, settings:'home', weather:'home', map:'home', calendar:'home',
       cards:cardFrom === 'chat' ? 'chat' : 'settings'};
     showView(map[currentView] || 'list');
   }
@@ -3514,12 +3517,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
     save(); showView('chat'); toast('群聊「' + c.name + '」已创建');
   }
 
-  /* ---------- 当前会话设置（与全局设置分开） ---------- */
+  /* ---------- 当前会话设置（已搬进底部「设置」页） ---------- */
   function renderInfo(){
-    const c = currentConv(); if(!c) return;
-    const box = $('#infoBody');
-    $('#infoTitle').textContent = c.type === 'group' ? '群聊设置' : '聊天设置';
-    let html = '<div class="group-title">仅对「' + esc(convName(c)) + '」这个会话生效 · 全局设置在主界面的「设置」</div>';
+    const box = $('#settingsChat'); if(!box) return;
+    const c = currentConv();
+    if(!c){ box.innerHTML = '<div class="group-title">还没有聊天，先在「消息」里打开一个会话</div>'; return; }
+    const isGroup = c.type === 'group';
+    let html = '<div class="group-title">' + (isGroup ? '群聊设置' : '聊天设置') + ' · 仅对「' + esc(convName(c)) + '」这个会话生效</div>';
     if(c.type === 'group'){
       html += '<div class="group-title">群成员</div><div class="member-grid" id="memberGrid">' +
         c.members.map(id => { const k = contact(id); return '<div class="member" data-member="' + id + '"><div class="m-av" style="background-image:url(\'' + ((k && k.avatar) || DEFAULT_AVATAR) + '\')"></div>' + esc(k ? k.name : '?') + '</div>'; }).join('') +
@@ -3529,6 +3533,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       html += '<div class="info-head"><div class="ih-av" id="infoTaAvatar"></div><div><div class="ih-name" id="infoTaName"></div><div class="ih-id">遇玖号 · ' + esc(k ? k.id : '') + '</div></div></div>';
     }
     html += '<div class="group-title">会话</div><div class="cells">' +
+      '<div class="row" id="rowBackToChat"><span class="lab" style="flex:1">返回这个聊天</span><span class="arrow">›</span></div>' +
       '<div class="row"><span class="lab">' + (c.type === 'group' ? '群名称' : '备注') + '</span><input class="val" id="infoNameInput" maxlength="16"></div>';
     if(c.type === 'single'){
       html += '<div class="row" id="rowTaAvatar"><span class="lab">头像</span><span class="val">从相册选择</span><span class="mini-av" id="setTaAvatar"></span><span class="arrow">›</span></div>';
@@ -3539,9 +3544,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       '<div class="row"><span class="lab" style="flex:1">消息免打扰</span><span class="switch" id="muteSwitch"><i></i></span></div>' +
       '<div class="row"><span class="lab" style="flex:1">自动回一张字卡</span><span class="switch" id="autoSwitch"><i></i></span></div>' +
       '<div class="row" id="rowFindContent"><span class="lab" style="flex:1">查找聊天内容</span><span class="arrow">›</span></div></div>' +
-      '<div class="group-title">数据</div><div class="cells"><div class="row danger" id="rowClear">清空本会话聊天记录</div>' +
-      (c.type === 'group' ? '<div class="row danger" id="rowExit">删除并退出群聊</div>' : '') + '</div>' +
-      '<div class="about">遇玖 · 每个联系人的聊天记录各自独立保存</div>';
+      '<div class="group-title">本会话数据</div><div class="cells"><div class="row danger" id="rowClear">清空本会话聊天记录</div>' +
+      (c.type === 'group' ? '<div class="row danger" id="rowExit">删除并退出群聊</div>' : '') + '</div>';
     box.innerHTML = html;
     if(c.type === 'group'){
       $('#memberAdd').onclick = () => {
@@ -3581,6 +3585,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#pinSwitch').onclick = () => { c.pinned = !c.pinned; save(); renderMain(); toast(c.pinned ? '已置顶聊天' : '已取消置顶'); };
     $('#muteSwitch').onclick = () => { c.muted = !c.muted; save(); renderMain(); toast(c.muted ? '已开启消息免打扰' : '已关闭消息免打扰'); };
     $('#autoSwitch').onclick = () => { c.autoReply = !c.autoReply; save(); renderMain(); toast(c.autoReply ? '对方会自动回一张字卡' : '只在点字卡时开口'); };
+    $('#rowBackToChat').onclick = () => showView('chat');
     $('#rowFindContent').onclick = () => showView('search');
     $('#rowClear').onclick = () => { if(!window.confirm('清空「' + convName(c) + '」的聊天记录？')) return;
       c.messages = []; c.lastMsg = null; msgClearConv(c.id).catch(()=>{}); refresh(); toast('聊天已清空'); };
@@ -3765,7 +3770,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#appCalendar').onclick = () => showView('calendar');
     $('#appSettings').onclick = () => showView('settings');
     $('#btnWeatherBack').onclick = () => showView('home');
-    $('#btnSettingsBack').onclick = () => showView('home');
     $('#btnMapBack').onclick = () => showView('home');
     $('#btnCalBack').onclick = () => showView('home');
     $('#btnWeatherRefresh').onclick = () => { if(!state.geo.enabled) toast('先点「定位」开启天气'); else fetchWeather(); };
@@ -3827,11 +3831,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     // Tab / 导航
     $$('.tab').forEach(t => t.onclick = () => showView(t.dataset.tab));
     $('#btnBack').onclick = goBack;
-    $('#btnInfoBack').onclick = goBack;
     $('#btnProfileBack').onclick = goBack;
     $('#btnSearchBack').onclick = goBack;
-    $('#btnMomentsBack').onclick = () => showView('list');
-    $('#btnMore').onclick = () => showView('info');
+    $$('.app-home-back').forEach(b => b.onclick = () => showView('home'));
+    $('#btnMore').onclick = openChatSettings;
     $('#listPlus').onclick = () => showView('contacts');
     $('#convList').addEventListener('click', e => {
       const it = e.target.closest('.conv-item'); if(it) openConv(it.dataset.id);
