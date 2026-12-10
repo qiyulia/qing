@@ -936,7 +936,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .cal-dot.ovu{background:#d5cdf2;color:#6450a8}
   .cal-dot.pred{background:transparent;color:#d07a8a;border:1px dashed #e6aeb8}
   .cal-dot.pred.ovu{color:#7c6bb8;border-color:#bcb1e2}
-  .cal-legend{display:flex;gap:12px;flex-wrap:wrap;padding:10px 16px;font-size:11px;color:var(--sub);background:var(--panel)}
+  .cal-legend{display:flex;gap:14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px 16px;font-size:11px;color:var(--sub);background:var(--panel);white-space:nowrap}
+  .cal-legend::-webkit-scrollbar{display:none}
   .cal-legend span{display:flex;align-items:center;gap:4px}
   .cal-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
   .cal-card{background:var(--card);border-radius:12px;margin:0 12px 12px;padding:14px 16px;font-size:13px;line-height:1.9}
@@ -1009,8 +1010,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .chat-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#b3b3b3;font-size:12.5px;line-height:1.9;text-align:center;padding:0 40px}
   .chat-empty .ce-mark{font-size:28px;color:#cfcfcf;letter-spacing:4px}
   .time-sep{text-align:center;color:#9b9b9b;font-size:11.5px;margin:14px 0 6px}
-  .sys-tip{max-width:84%;margin:12px auto;padding:7px 12px;text-align:center;font-size:12px;line-height:1.6;color:#8d8d8d;background:rgba(0,0,0,.045);border-radius:6px}
-  .sys-tip.pat{background:none;color:#9a9a9a}
+  .sys-tip{width:fit-content;max-width:70%;margin:10px auto;padding:5px 14px;text-align:center;font-size:11.5px;line-height:1.5;
+    color:#8d8d8d;background:rgba(0,0,0,.045);border-radius:999px}
+  .sys-tip.pat{background:rgba(0,0,0,.05);color:#9a9a9a;border-radius:999px}
   .sys-tip .link{color:var(--blue);margin-left:6px}
   .msg-row{display:flex;align-items:flex-start;gap:9px;margin:14px 12px;position:relative}
   .msg-row.me{flex-direction:row-reverse}
@@ -1180,8 +1182,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .sheet-head h2{font-size:18px;letter-spacing:2px}
   .sheet-head span{font-size:11px;color:#a09b93}
   .sheet-close{font-size:22px;color:#999;line-height:1;padding:0 2px}
-  .cats{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px;flex:0 0 auto;scrollbar-width:none}
-  .cats::-webkit-scrollbar{display:none}
+  /* 所有分类统一为横向可滑动的分类条 */
+  .card-groups,.cats,.info-cats{display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .card-groups::-webkit-scrollbar,.cats::-webkit-scrollbar,.info-cats::-webkit-scrollbar{display:none}
+  .card-groups{padding:10px 16px 4px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .card-groups button{flex:0 0 auto;padding:7px 20px;border:none;border-radius:18px;background:var(--card);color:var(--sub);font-size:13.5px;font-weight:600;cursor:pointer;transition:.18s;white-space:nowrap}
+  .card-groups button.on{background:#07c160;color:#fff;box-shadow:0 2px 8px rgba(7,193,96,.28)}
+  .cats{padding:8px 16px 12px;background:var(--panel)}
+  .card-add .add-cats{padding:0 0 8px;background:transparent;gap:6px}
+  .card-add .add-cats .cat{padding:5px 11px;font-size:12px}
   .cat{white-space:nowrap;padding:6px 13px;border-radius:20px;background:var(--card);color:var(--sub);font-size:12.5px;border:1px solid #eae6df}
   .cat.on{background:#3b3a37;color:#fff;border-color:#3b3a37}
   .card-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 12px;align-content:start}
@@ -1472,14 +1481,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <button class="ct-btn primary" id="btnCardAddShow">＋ 新增</button>
         <span class="ct-count" id="cardsCount"></span>
       </div>
+      <div class="card-groups" id="cardGroups"></div>
       <div class="cats" id="cats"></div>
       <div class="card-list" id="cardList"></div>
       <div class="card-add" id="cardAdd">
         <input class="ca-quick" id="cardQuick" placeholder="写一张，按空格或回车收进库，接着写下一条">
-        <div class="ca-tip">一行一张；只含空格的行会跳过，继续收下一行</div>
+        <div class="ca-tip" id="caTip">一行一张；只含空格的行会跳过，继续收下一行</div>
         <textarea class="ca-batch" id="cardBatch" placeholder="批量新增：一行一张字卡"></textarea>
         <div class="ca-row">
-          <select id="cardCatSelect"><option>自定义</option><option>问候</option><option>想念</option><option>日常</option><option>安慰</option><option>晚安</option><option>短句</option></select>
+          <div class="cats add-cats" id="cardAddCats"></div>
           <button class="ghost" id="cardAddClose">收起</button>
           <button id="cardBatchSave">批量收进</button>
         </div>
@@ -1679,6 +1689,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
     {id:'b23',cat:'短句',text:'在。'},{id:'b24',cat:'短句',text:'收到。'},
     {id:'b25',cat:'短句',text:'哈哈。'},{id:'b26',cat:'短句',text:'我一直都在。'}
   ];
+  const CARD_GROUPS = [{id:'chat',name:'聊天'},{id:'pat',name:'拍一拍'}];
+  const PAT_CATS = ['全部','轻拍','想念','安慰','晚安','自定义'];
+  /* 拍一拍分类：里面的条目专门用来双方拍一拍，text 是动作短语 */
+  const PAT_CARDS = [
+    {id:'p1',cat:'轻拍',text:'肩膀'},{id:'p2',cat:'轻拍',text:'脑袋'},{id:'p3',cat:'轻拍',text:'手背'},
+    {id:'p4',cat:'轻拍',text:'后背'},{id:'p5',cat:'轻拍',text:'帽檐'},
+    {id:'p6',cat:'想念',text:'肩膀，说好久不见'},{id:'p7',cat:'想念',text:'头像，想看看你'},{id:'p8',cat:'想念',text:'肩膀，说在呢吗'},
+    {id:'p9',cat:'安慰',text:'肩膀，说慢慢来'},{id:'p10',cat:'安慰',text:'手背，说别着急'},{id:'p11',cat:'安慰',text:'脑袋，说辛苦了'},
+    {id:'p12',cat:'晚安',text:'肩膀，说该睡了'},{id:'p13',cat:'晚安',text:'被子，说晚安'},{id:'p14',cat:'晚安',text:'脑袋，说梦里见'}
+  ];
   const CATS = ['全部','问候','想念','日常','安慰','晚安','短句','自定义'];
   const EMOJIS = ['😊','🥺','🌙','☁️','🍵','🫶','💭','✨','🌧️','🕯️','📮','🍃','❤️','🙂','😴','🌿'];
   const PLUS_ITEMS = [
@@ -1761,7 +1781,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function desktopChanged(){ save(); applyDesktop(); renderDesktopSettings(); }
 
   const defaultSettings = () => ({
-    myName:'我', myAvatar:'', autoReply:true, redpacketChance:30, customCards:[], deletedCardIds:[],
+    myName:'我', myAvatar:'', autoReply:true, redpacketChance:30, customCards:[], deletedCardIds:[], patCards:[], deletedPatIds:[],
     dark:false, fontScale:1, bg:0, moments:[]
   });
   const defaultGeo = () => ({enabled:false, lat:null, lon:null, city:'', ts:0});
@@ -1808,7 +1828,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     geo:defaultGeo(), weather:defaultWeather(), hisWeather:null,
     map:defaultMap(), calendar:defaultCalendar(), desktop:defaultDesktop()
   };
-  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, activeCat = '全部', infoCat = 'session';
+  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, activeCat = '全部', activeGroup = 'chat', cardAddCat = '自定义', infoCat = 'session';
   let cardMode = 'manage', cardFrom = 'settings', cardSelected = new Set(), cardAddOpen = false;
   let pendingFile = null, quoteTarget = null, toastTimer = null;
   let currentView = 'list', currentTab = 'list';
@@ -1934,7 +1954,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           {id:uid(), from:'sys', type:'tip', text:'这里只有你和 ta。写下想说的话，或轻点「⊕」里的字卡，让 ta 开口。', ts:t},
           {id:uid(), from:k1, type:'card', cat:'问候', text:'我在这儿。', ts:t+1000}
         ],
-        pinned:false, muted:false, unread:0, hidden:false, autoReply:true, notice:'', minDelay:10, maxDelay:30
+        pinned:false, muted:false, unread:0, hidden:false, autoReply:true, notice:'', minDelay:10, maxDelay:30, patChance:20
       }],
       activeConvId:'c1'
     };
@@ -1960,7 +1980,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     try{ snap = await kvGet('state'); }catch(e){}
     if(snap && Array.isArray(snap.convs)){
       state.settings = Object.assign(defaultSettings(), snap.settings || {});
-      ['customCards','moments','deletedCardIds'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
+      ['customCards','moments','deletedCardIds','patCards','deletedPatIds'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
       state.contacts = Array.isArray(snap.contacts) ? snap.contacts : [];
       state.convs = (snap.convs || []).map(c => toMeta(c, null));
       state.activeConvId = snap.activeConvId || '';
@@ -1977,7 +1997,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if(!legacy){ try{ const old = JSON.parse(localStorage.getItem(LS_OLD) || 'null'); if(old) legacy = migrateOld(old); }catch(e){} }
       if(!legacy) legacy = freshData();
       state.settings = Object.assign(defaultSettings(), legacy.settings || {});
-      ['customCards','moments','deletedCardIds'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
+      ['customCards','moments','deletedCardIds','patCards','deletedPatIds'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
       state.desktop = Object.assign(defaultDesktop(), legacy.desktop || {});
       state.contacts = Array.isArray(legacy.contacts) ? legacy.contacts : [];
       const seed = [];
@@ -2003,6 +2023,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     state.convs.forEach(c => {
       if(!isFinite(+c.minDelay) || +c.minDelay < 0) c.minDelay = 10;
       if(!isFinite(+c.maxDelay) || +c.maxDelay < +c.minDelay) c.maxDelay = Math.max(30, +c.minDelay);
+      if(!isFinite(+c.patChance)) c.patChance = 20;
+      c.patChance = Math.max(0, Math.min(100, Math.floor(+c.patChance)));
     });
     if(!isFinite(+state.settings.redpacketChance)) state.settings.redpacketChance = 30;
     if(!state.convs.some(c => c.id === state.activeConvId)) state.activeConvId = state.convs[0].id;
@@ -2012,6 +2034,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* ---------- 会话 / 联系人工具 ---------- */
   const allCards = () => BUILTIN_CARDS.filter(c => (state.settings.deletedCardIds || []).indexOf(c.id) < 0)
     .concat(Array.isArray(state.settings.customCards) ? state.settings.customCards : []);
+  const isPatGroup = g => (g || activeGroup) === 'pat';
+  function cardsInGroup(g){
+    const pat = isPatGroup(g);
+    const builtin = pat ? PAT_CARDS : BUILTIN_CARDS;
+    const deleted = pat ? (state.settings.deletedPatIds || []) : (state.settings.deletedCardIds || []);
+    const custom = pat ? (state.settings.patCards || []) : (state.settings.customCards || []);
+    return builtin.filter(c => deleted.indexOf(c.id) < 0).concat(custom);
+  }
+  const allPatCards = () => cardsInGroup('pat');
+  const subCats = g => (isPatGroup(g) ? PAT_CATS : CATS);
+
+
   const myName = () => (state.settings.myName || '').trim() || '我';
   const contact = id => state.contacts.find(k => k.id === id);
   const conv = id => state.convs.find(c => c.id === id);
@@ -3440,6 +3474,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const c = conv(ctx.convId); if(!c) return;
     if(ctx.action === 'reply') taAutoMessage(c);
     else if(ctx.action === 'rpDecision') taDecideRedpacket(c, ctx.payload || {});
+    else if(ctx.action === 'pat') taReplyPat(c);
     if(currentView === 'info') updateProbDue();
   }
   function randomCard(c){
@@ -3448,8 +3483,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
     lastTaText = card.text;
     return {from:randomSender(c), type:'card', text:card.text, cat:card.cat};
   }
-  /* ta 开口：按全局百分比决定发红包还是字卡 */
+  /* ta 开口：先按会话概率拍一拍，再按全局概率发红包，其余发字卡 */
+  function patChance(c){ return Math.max(0, Math.min(100, +c.patChance || 0)); }
+  function taPat(c){
+    const pool = allPatCards();
+    const phrase = pool.length ? pool[Math.floor(Math.random()*pool.length)].text : '肩膀';
+    const k = contact(randomSender(c));
+    const name = k ? k.name : convName(c);
+    pushMessageTo(c.id, {from:'sys', type:'pat', text:'「' + name + '」拍了拍你的' + phrase});
+  }
+  function taReplyPat(c){
+    if(Math.random() * 100 < patChance(c)) taPat(c);
+    else if(c.autoReply) pushMessageTo(c.id, randomCard(c));
+  }
   function taAutoMessage(c){
+    if(Math.random() * 100 < patChance(c)){ taPat(c); return; }
     const chance = Math.max(0, Math.min(100, +state.settings.redpacketChance || 0));
     if(Math.random() * 100 < chance){
       pushMessageTo(c.id, {from:randomSender(c), type:'redpacket',
@@ -3549,12 +3597,25 @@ svg.leaflet-image-layer.leaflet-interactive path {
     showView('cards');
   }
   function renderCats(){
+    const g = $('#cardGroups'); g.innerHTML = '';
+    CARD_GROUPS.forEach(gr => {
+      const b = document.createElement('button');
+      b.className = gr.id === activeGroup ? 'on' : '';
+      b.textContent = gr.name; b.dataset.group = gr.id; g.appendChild(b);
+    });
     const box = $('#cats'); box.innerHTML = '';
-    CATS.forEach(c => {
+    subCats().forEach(c => {
       const b = document.createElement('button');
       b.className = 'cat' + (c === activeCat ? ' on' : '');
       b.textContent = c; b.dataset.cat = c; box.appendChild(b);
     });
+    const add = $('#cardAddCats');
+    if(add){
+      const list = subCats().filter(c => c !== '全部');
+      if(list.indexOf(cardAddCat) < 0) cardAddCat = list[0];
+      add.innerHTML = list.map(c => '<button class="cat' + (c === cardAddCat ? ' on' : '') +
+        '" data-addcat="' + esc(c) + '">' + esc(c) + '</button>').join('');
+    }
   }
   function renderCards(){
     renderCats();
@@ -3562,20 +3623,25 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#cardsToolbar').style.display = cardMode === 'manage' ? 'flex' : 'none';
     $('#btnCardsEdit').textContent = cardMode === 'manage' ? '完成' : '管理';
     $('#cardHint').textContent = cardMode === 'manage'
-      ? '一条一行 · 可去重、单条删除、多选删除、新增'
-      : '轻点一张字卡，对方就会把它发给你';
+      ? (isPatGroup() ? '一条一行 · 拍一拍专用 · 可去重、单条删除、多选删除、新增' : '一条一行 · 可去重、单条删除、多选删除、新增')
+      : (isPatGroup() ? '轻点一条，就会拍一拍 ta · ta 也会按概率拍回来' : '轻点一张字卡，对方就会把它发给你');
     $('#cardAdd').classList.toggle('show', cardAddOpen);
+    $('#caTip').textContent = isPatGroup()
+      ? '一行一条拍一拍动作；只含空格的行会跳过，继续收下一条'
+      : '一行一张；只含空格的行会跳过，继续收下一行';
     const list = $('#cardList'); list.innerHTML = '';
-    const all = allCards();
+    const all = cardsInGroup();
     const cards = all.filter(c => activeCat === '全部' || c.cat === activeCat);
-    $('#cardsCount').textContent = '共 ' + all.length + ' 张' + (cardSelected.size ? ' · 已选 ' + cardSelected.size : '');
-    $('#cardCount').textContent = all.length + ' 张';
-    if(!cards.length){ list.innerHTML = '<div class="empty">这一类还没有字卡<br>点「＋ 新增」写一张吧</div>'; return; }
+    $('#cardsCount').textContent = '共 ' + all.length + (isPatGroup() ? ' 条拍一拍' : ' 张字卡') +
+      (cardSelected.size ? ' · 已选 ' + cardSelected.size : '');
+    $('#cardCount').textContent = allCards().length + ' 张';
+    if(!cards.length){ list.innerHTML = '<div class="empty">这一类还没有' + (isPatGroup() ? '拍一拍' : '字卡') + '<br>点「＋ 新增」写一条吧</div>'; return; }
     cards.forEach(c => {
       const row = document.createElement('div');
       row.className = 'card-row' + (cardSelected.has(c.id) ? ' sel' : '');
       row.dataset.id = c.id;
-      row.innerHTML = '<span class="card-check">✓</span><span class="card-text">' + esc(c.text) + '</span>' +
+      row.innerHTML = '<span class="card-check">✓</span><span class="card-text">' +
+        (isPatGroup() ? '拍了拍你的' : '') + esc(c.text) + '</span>' +
         '<span class="card-cat">' + esc(c.cat) + '</span><span class="card-x" data-x="1">×</span>';
       list.appendChild(row);
     });
@@ -3583,35 +3649,42 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function addCardsFromText(text, cat){
     const lines = String(text || '').split(/\r?\n/).map(s => s.trim()).filter(s => s.length);
     if(!lines.length) return 0;
-    let n = 0;
-    lines.forEach(t => {
-      state.settings.customCards.push({id:uid(), cat:cat || '自定义', text:t, custom:true});
-      n++;
-    });
-    if(n){ saveNow(); renderCards(); renderMain(); }
-    return n;
+    const arr = isPatGroup() ? (state.settings.patCards = state.settings.patCards || [])
+                             : (state.settings.customCards = state.settings.customCards || []);
+    lines.forEach(t => arr.push({id:uid(), cat:cat || '自定义', text:t, custom:true}));
+    saveNow(); renderCards(); renderMain();
+    return lines.length;
   }
   function deleteCardIds(ids){
     if(!ids.length) return 0;
     const set = new Set(ids);
-    state.settings.customCards = state.settings.customCards.filter(c => !set.has(c.id));
-    state.settings.deletedCardIds = (state.settings.deletedCardIds || []).slice();
-    BUILTIN_CARDS.forEach(c => { if(set.has(c.id) && state.settings.deletedCardIds.indexOf(c.id) < 0) state.settings.deletedCardIds.push(c.id); });
+    if(isPatGroup()){
+      state.settings.patCards = (state.settings.patCards || []).filter(c => !set.has(c.id));
+      state.settings.deletedPatIds = (state.settings.deletedPatIds || []).slice();
+      PAT_CARDS.forEach(c => { if(set.has(c.id) && state.settings.deletedPatIds.indexOf(c.id) < 0) state.settings.deletedPatIds.push(c.id); });
+    }else{
+      state.settings.customCards = (state.settings.customCards || []).filter(c => !set.has(c.id));
+      state.settings.deletedCardIds = (state.settings.deletedCardIds || []).slice();
+      BUILTIN_CARDS.forEach(c => { if(set.has(c.id) && state.settings.deletedCardIds.indexOf(c.id) < 0) state.settings.deletedCardIds.push(c.id); });
+    }
     ids.forEach(id => cardSelected.delete(id));
     saveNow(); renderCards(); renderMain();
     return ids.length;
   }
   function dedupeCards(){
-    const seen = {}, dupCustom = [], dupBuiltin = [];
-    BUILTIN_CARDS.forEach(c => { if((state.settings.deletedCardIds||[]).indexOf(c.id) < 0) seen[String(c.text).trim()] = true; });
-    state.settings.customCards.forEach(c => {
+    const seen = {}, dup = [];
+    const builtin = isPatGroup() ? PAT_CARDS : BUILTIN_CARDS;
+    const deleted = isPatGroup() ? (state.settings.deletedPatIds || []) : (state.settings.deletedCardIds || []);
+    builtin.forEach(c => { if(deleted.indexOf(c.id) < 0) seen[String(c.text).trim()] = true; });
+    const arr = isPatGroup() ? (state.settings.patCards || []) : (state.settings.customCards || []);
+    arr.forEach(c => {
       const t = String(c.text).trim();
-      if(seen[t]) dupCustom.push(c.id); else seen[t] = true;
+      if(seen[t]) dup.push(c.id); else seen[t] = true;
     });
-    const removed = dupCustom.concat(dupBuiltin);
-    if(removed.length) deleteCardIds(removed);
-    toast(removed.length ? '已去掉 ' + removed.length + ' 张重复字卡' : '没有重复的字卡');
+    if(dup.length) deleteCardIds(dup);
+    toast(dup.length ? '已去掉 ' + dup.length + (isPatGroup() ? ' 条重复拍一拍' : ' 张重复字卡') : '没有重复的字卡');
   }
+
   let forwardMsg = null;
   function renderForwardList(){
     const box = $('#simpleList'); box.innerHTML = '';
@@ -3766,7 +3839,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const k = {id:uid(), name:name || '新角色', avatar:avatar || '', sign:''};
     state.contacts.push(k);
     const c = {id:uid(), type:'single', contactId:k.id, name:'', members:[], messages:[], _loaded:true, lastMsg:null,
-      pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30};
+      pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30, patChance:20};
     unloadConv(currentConv());
     state.convs.push(c);
     state.activeConvId = c.id;
@@ -3806,7 +3879,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   function createGroup(ids, name){
     const c = {id:uid(), type:'group', contactId:'', name:name || '遇玖小群', members:ids.slice(),
-      messages:[], _loaded:true, lastMsg:null, pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30};
+      messages:[], _loaded:true, lastMsg:null, pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30, patChance:20};
     unloadConv(currentConv());
     state.convs.push(c); state.activeConvId = c.id;
     save(); showView('chat'); toast('群聊「' + c.name + '」已创建');
@@ -3849,7 +3922,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         '<div class="group-title">概率 · 限定 ta 发消息的时间</div>' +
         '<div class="prob-row"><span class="lab">最短时间</span><input id="minDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最短时间秒数"><span class="unit">秒</span></div>' +
         '<div class="prob-row"><span class="lab">最长时间</span><input id="maxDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最长时间秒数"><span class="unit">秒</span></div>' +
-        '<div class="prob-due" id="probDesc">ta 会在最短和最久之间随机挑一个秒数开口，不会超过最长时间；改完立刻按新范围重新计时。按秒算，无上限。</div>' +
+        '<div class="prob-row"><span class="lab">ta 拍一拍的概率</span><input id="patChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 拍一拍的概率百分比"><span class="unit">%</span></div>' +
+        '<div class="prob-due" id="probDesc">ta 开口、发红包、拍一拍都在这个时间范围内随机触发；改完立刻按新范围重新计时。按秒算，无上限。</div>' +
         '<div class="group-title">当前等待</div>' +
         '<div class="prob-row"><span class="lab">下次开口</span><span class="val" id="dueVal">—</span></div>' +
         '<div class="about">默认 10~30 秒 · 仅对「' + esc(convName(c)) + '」生效<br>ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
@@ -3919,7 +3993,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if(c.minDelay > n){ c.minDelay = n; mi.value = n; toast('最短时间已跟着调到 ' + n + ' 秒'); }
       save(); rescheduleTa(); syncProbBrief(c); updateProbDue();
     };
-    mi.onchange = () => { mi.value = c.minDelay; };
+    mi.onchange = () => { mi.value = c.minDelay; };    /* ta 拍一拍的概率：直接填数字，百分比，仅对当前会话生效 */
+    const pi = $('#patChanceInput');
+    pi.value = c.patChance;
+    pi.oninput = e => {
+      if(e.target.value === '') return;
+      const n = Math.floor(Number(e.target.value));
+      c.patChance = isFinite(n) ? Math.max(0, Math.min(100, n)) : 20;
+      save();
+    };
+    pi.onchange = e => {
+      e.target.value = c.patChance;
+      toast('ta 拍一拍的概率：' + c.patChance + '%');
+    };
+
     ma.onchange = () => { ma.value = c.maxDelay; };
     syncProbBrief(c); updateProbDue();
 
@@ -4069,11 +4156,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
 
   /* ---------- 拍一拍 / 通话 ---------- */
-  function pat(who){
-    const name = who === 'me' ? myName() : (contact(who) ? contact(who).name : convName(currentConv()));
-    pushMessage({from:'sys', type:'pat', text:'你拍了拍「' + name + '」'});
+  function pat(who, phrase){
+    const c = currentConv(); if(!c) return;
+    const name = who === 'me' ? myName() : (contact(who) ? contact(who).name : convName(c));
+    pushMessage({from:'sys', type:'pat', text:'你拍了拍「' + name + '」' + (phrase ? '的' + phrase : '')});
     toast('拍了拍 ' + name);
+    if(c.autoReply) scheduleTa(c.id, 'pat');
   }
+  /* 字卡库「拍一拍」分类：轻点一条 = 我拍 ta，ta 按概率回拍 */
+  function sendPatCard(card){
+    cancelTa();
+    const c = currentConv(); if(!c){ toast('先去通讯录添加一个角色吧'); return; }
+    pat(randomSender(c), card.text);
+    if(currentView === 'cards') showView(cardFrom === 'chat' ? 'chat' : 'list');
+  }
+
   function startCall(type){
     const c = currentConv(); if(!c) return;
     callType = type; callSeconds = 0; callConnected = false;
@@ -4355,20 +4452,30 @@ svg.leaflet-image-layer.leaflet-interactive path {
     };
     $('#btnCardsBack').onclick = goBack;
     $('#btnCardsEdit').onclick = () => { cardMode = cardMode === 'manage' ? 'send' : 'manage'; cardSelected.clear(); renderCards(); };
+    $('#cardGroups').onclick = e => {
+      const b = e.target.closest('button[data-group]'); if(!b) return;
+      activeGroup = b.dataset.group; activeCat = '全部'; cardSelected.clear();
+      cardAddCat = isPatGroup() ? '轻拍' : '自定义';
+      renderCards();
+    };
     $('#cats').onclick = e => { const b = e.target.closest('.cat'); if(!b) return; activeCat = b.dataset.cat; renderCats(); renderCards(); };
+    $('#cardAddCats').onclick = e => {
+      const b = e.target.closest('[data-addcat]'); if(!b) return;
+      cardAddCat = b.dataset.addcat; renderCats();
+    };
     $('#cardList').onclick = e => {
       const row = e.target.closest('.card-row'); if(!row) return;
       const id = row.dataset.id;
       if(e.target.closest('.card-x')){
         deleteCardIds([id]); toast('已删除 1 张字卡'); return;
       }
-      const c = allCards().find(x => x.id === id); if(!c) return;
-      if(cardMode === 'send'){ sendCard(c); return; }
+      const c = cardsInGroup().find(x => x.id === id); if(!c) return;
+      if(cardMode === 'send'){ isPatGroup() ? sendPatCard(c) : sendCard(c); return; }
       if(cardSelected.has(id)) cardSelected.delete(id); else cardSelected.add(id);
       renderCards();
     };
     $('#btnCardSelectAll').onclick = () => {
-      const cards = allCards().filter(c => activeCat === '全部' || c.cat === activeCat);
+      const cards = cardsInGroup().filter(c => activeCat === '全部' || c.cat === activeCat);
       const all = cards.length && cards.every(c => cardSelected.has(c.id));
       cards.forEach(c => all ? cardSelected.delete(c.id) : cardSelected.add(c.id));
       renderCards();
@@ -4387,14 +4494,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
         e.preventDefault();
         const t = e.target.value.trim();
         if(!t) return;
-        const n = addCardsFromText(t, $('#cardCatSelect').value);
+        const n = addCardsFromText(t, cardAddCat);
         e.target.value = '';
         if(n) toast('已收进 1 张，继续写下一条'); else toast('这张已经在了，换一句吧');
       }
     };
     $('#cardBatchSave').onclick = () => {
       const t = $('#cardBatch').value.trim();
-      const n = addCardsFromText(t, $('#cardCatSelect').value);
+      const n = addCardsFromText(t, cardAddCat);
       $('#cardBatch').value = '';
       toast(n ? '已收进 ' + n + ' 张字卡' : '没有可新增的字卡（空行或重复会被跳过）');
     };
