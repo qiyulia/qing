@@ -1603,8 +1603,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(!m.fantasy.places.some(x => x.id === m.fantasy.activeId)) m.fantasy.activeId = m.fantasy.places[0].id;
     m.zoom = clampZoom(m.zoom);
     const g = (state && state.geo) || {};
+    /* 旧版本存过「我在这儿」或英文名的，进地图时直接换成中文市名 */
+    if(m.myLoc && !m.myLoc.custom && g.city &&
+       (m.myLoc.name === '我在这儿' || /[A-Za-z]/.test(m.myLoc.name || ''))){
+      m.myLoc.name = g.city;
+    }
     if(!m.myLoc && g.enabled && g.lat != null && isFinite(g.lat) && isFinite(g.lon)){
-      m.myLoc = {lat:+g.lat, lon:+g.lon, name:g.city || '我在这儿'};
+      m.myLoc = {lat:+g.lat, lon:+g.lon, name:g.city || '我在这儿', custom:false};
     }
   }
   function fantasy(){ normalizeMap(); return state.map.fantasy; }
@@ -2268,8 +2273,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
       city:label || '当前位置', ts:Date.now()};
     normalizeMap();
     if(updateMine){
-      const oldName = state.map.myLoc && state.map.myLoc.name;
-      state.map.myLoc = {lat:lat, lon:lon, name:oldName || label || '我在这儿', accuracy:state.geo.accuracy};
+      const old = state.map.myLoc || {};
+      const isAuto = !old.custom;
+      const finalName = isAuto ? (label || old.name || '我在这儿') : (old.name || label || '我在这儿');
+      state.map.myLoc = {lat:lat, lon:lon, name:finalName, custom:!!old.custom, accuracy:state.geo.accuracy};
       state.map.center = {lat:lat, lon:lon}; state.map.zoom = CITY_ZOOM;
     }else if(!state.map.center){
       state.map.center = {lat:state.map.myLoc.lat, lon:state.map.myLoc.lon};
@@ -2283,11 +2290,42 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* ---------- 城市级定位：只定位到「市」，点落在市中心 ---------- */
   const MAP_MIN_ZOOM = 3, MAP_MAX_ZOOM = 9, CITY_ZOOM = 8.5;
   const clampZoom = z => Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, +z || CITY_ZOOM));
+  /* 常见英文/拼音城市名 → 中文。同音冲突（福州/抚州等）交给坐标反查 */
+  const CITY_ALIAS = {
+    beijing:'北京', shanghai:'上海', guangzhou:'广州', shenzhen:'深圳',
+    hangzhou:'杭州', chengdu:'成都', nanjing:'南京', suzhou:'苏州',
+    xian:'西安', chongqing:'重庆', wuhan:'武汉', changsha:'长沙',
+    xiamen:'厦门', qingdao:'青岛', kunming:'昆明', dali:'大理',
+    nanchang:'南昌', ganzhou:'赣州', tianjin:'天津', sanya:'三亚',
+    lasa:'拉萨', jiujiang:'九江', shangrao:'上饶', yichun:'宜春',
+    jian:'吉安', pingxiang:'萍乡', jingdezhen:'景德镇', xinyu:'新余',
+    yingtan:'鹰潭', shijiazhuang:'石家庄', taiyuan:'太原',
+    huhehaote:'呼和浩特', shenyang:'沈阳', dalian:'大连',
+    changchun:'长春', haerbin:'哈尔滨', jinan:'济南', yantai:'烟台',
+    zhengzhou:'郑州', luoyang:'洛阳', hefei:'合肥', haikou:'海口',
+    guiyang:'贵阳', nanning:'南宁', guilin:'桂林', lanzhou:'兰州',
+    xining:'西宁', yinchuan:'银川', wulumuqi:'乌鲁木齐', wuxi:'无锡',
+    ningbo:'宁波', wenzhou:'温州', dongguan:'东莞', foshan:'佛山',
+    zhuhai:'珠海', quanzhou:'泉州', zhangzhou:'漳州', shaoxing:'绍兴',
+    jiaxing:'嘉兴', jinhua:'金华', taizhou:'台州', changzhou:'常州',
+    xuzhou:'徐州', nantong:'南通', weifang:'潍坊', zibo:'淄博',
+    yichang:'宜昌', xiangyang:'襄阳', zhuzhou:'株洲', hengyang:'衡阳',
+    liuzhou:'柳州', shantou:'汕头', zhanjiang:'湛江', baoding:'保定',
+    tangshan:'唐山', mianyang:'绵阳', yibin:'宜宾', zunyi:'遵义',
+    lijiang:'丽江', baoji:'宝鸡', hongkong:'香港', macau:'澳门',
+    hongkong2:'香港', macao:'澳门', peking:'北京', canton:'广州'
+  };
+  /* 只返回纯中文城市名；认不出的英文返回空串，交给坐标反查，绝不拼出「Ganzhou市」 */
   function cleanCityName(s){
-    let t = String(s || '').replace(/\s/g, '');
+    let t = String(s || '').trim().replace(/\s/g, '');
     t = t.replace(/^.*?(省|自治区)/, '');
     t = t.replace(/(市|地区|自治州|盟|特别行政区)$/, '');
-    return t;
+    const low = t.toLowerCase();
+    if(CITY_ALIAS[low]) return CITY_ALIAS[low];
+    const bare = low.replace(/(shi|city|prefecture|municipality|urban)$/,'');
+    if(CITY_ALIAS[bare]) return CITY_ALIAS[bare];
+    if(/[a-z]/i.test(bare)) return '';
+    return bare;
   }
   function matchCity(name){
     if(!name) return null;
@@ -2302,7 +2340,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       const d = await fetchJSON('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=1&language=zh&format=json', ms || 4000);
       const r = d.results && d.results[0];
       if(r && isFinite(+r.latitude) && isFinite(+r.longitude))
-        return {lat:+r.latitude, lon:+r.longitude, name:(r.name || name) + '市'};
+        return {lat:+r.latitude, lon:+r.longitude, name:name + '市'};
     }catch(e){}
     return null;
   }
@@ -2350,31 +2388,36 @@ svg.leaflet-image-layer.leaflet-interactive path {
     });
   }
   function wait(ms){ return new Promise(r => setTimeout(r, ms)); }
-  /* 6 个免 Key 的 IP 城市接口同时发，谁先给有效城市名就立刻返回，不等慢的 */
+  /* 6 个免 Key 的 IP 城市接口同时发，谁先给有效城市名/坐标就立刻返回，不等慢的 */
   function ipCity(){
     const jobs = [
-      (async () => { const d = await fetchJSON('https://ipwho.is/', 3000); return {name:cleanCityName(d.city), lat:+d.latitude, lon:+d.longitude}; })(),
-      (async () => { const d = await fetchJSON('https://ipapi.co/json/', 3000); return {name:cleanCityName(d.city), lat:+d.latitude, lon:+d.longitude}; })(),
-      (async () => { const d = await fetchJSON('https://freeipapi.com/api/v1/records', 3000); return {name:cleanCityName(d.cityName), lat:+d.latitude, lon:+d.longitude}; })(),
-      (async () => { const d = await fetchJSON('https://api.vvhan.com/api/ipInfo', 3000); return {name:cleanCityName((d.info && d.info.city) || d.city), lat:0, lon:0}; })(),
-      (async () => { const t = await fetchText('https://whois.pconline.com.cn/ipJson.jsp?json=true', 3000, 'gbk'); const d = JSON.parse(t); return {name:cleanCityName(d.city), lat:0, lon:0}; })(),
-      (async () => { const t = await fetchText('https://pv.sohu.com/cityjson?ie=utf-8', 3000); const m = t.match(/"cname"\s*:\s*"([^"]+)"/); return {name:cleanCityName(m ? m[1] : ''), lat:0, lon:0}; })()
+      (async () => { const d = await fetchJSON('https://ipwho.is/', 3000); return {name:d.city, lat:+d.latitude, lon:+d.longitude}; })(),
+      (async () => { const d = await fetchJSON('https://ipapi.co/json/', 3000); return {name:d.city, lat:+d.latitude, lon:+d.longitude}; })(),
+      (async () => { const d = await fetchJSON('https://freeipapi.com/api/v1/records', 3000); return {name:d.cityName, lat:+d.latitude, lon:+d.longitude}; })(),
+      (async () => { const d = await fetchJSON('https://api.vvhan.com/api/ipInfo', 3000); return {name:(d.info && d.info.city) || d.city, lat:0, lon:0}; })(),
+      (async () => { const t = await fetchText('https://whois.pconline.com.cn/ipJson.jsp?json=true', 3000, 'gbk'); const d = JSON.parse(t); return {name:d.city, lat:0, lon:0}; })(),
+      (async () => { const t = await fetchText('https://pv.sohu.com/cityjson?ie=utf-8', 3000); const m = t.match(/"cname"\s*:\s*"([^"]+)"/); return {name:m ? m[1] : '', lat:0, lon:0}; })()
     ];
     return new Promise((resolve, reject) => {
       let left = jobs.length, done = false;
       jobs.forEach(pr => pr.then(v => {
-        if(v && v.name && !done){ done = true; resolve(v); }
+        if(v && (v.name || (isFinite(v.lat) && v.lat && isFinite(v.lon) && v.lon)) && !done){ done = true; resolve(v); }
       }).catch(()=>{}).then(() => { if(--left === 0 && !done) reject(new Error('no ip city')); }));
     });
   }
-  /* IP 结果 → 市中心：命中内置表或自带坐标时完全同步，不产生额外网络等待 */
+  /* IP 结果 → 中文市名 + 市中心：名字是英文拼音时，用自带坐标反查内置中文表 */
   function cityFromIp(v){
-    if(!v || !v.name) return Promise.reject(new Error('bad ip'));
-    const hit = matchCity(v.name);
+    if(!v) return Promise.reject(new Error('bad ip'));
+    const nm = cleanCityName(v.name);
+    const hasXY = isFinite(v.lat) && v.lat && isFinite(v.lon) && v.lon;
+    const hit = nm ? matchCity(nm) : null;
     if(hit) return Promise.resolve({lat:hit.lat, lon:hit.lon, name:hit.name + '市'});
-    if(isFinite(v.lat) && v.lat && isFinite(v.lon) && v.lon)
-      return Promise.resolve({lat:v.lat, lon:v.lon, name:v.name + '市'});
-    return cityCenter(v.name, 4000).then(c => c || {name:v.name + '市', lat:0, lon:0, bad:true});
+    if(hasXY){
+      const near = nearestCity(v.lat, v.lon);
+      if(near) return Promise.resolve(near);       // Ganzhou → 赣州市
+    }
+    if(nm) return cityCenter(nm, 4000).then(c => c || {name:'当前位置', lat:0, lon:0, bad:true});
+    return Promise.resolve({name:'当前位置', lat:0, lon:0, bad:true});
   }
   function geoDiag(e){
     const https = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -2432,8 +2475,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     locating = false;
     if(!city){ toast('没能自动认出城市，选一种方式继续'); openLocateHelp(geoErr); return; }
-    const first = applyRealLocation(city.lat, city.lon, fromMap, city.name);
-    toast(first ? '已定位到「' + city.name + '」· 天气已开启' : '已定位到「' + city.name + '」');
+    const cn = /[\u4e00-\u9fa5]/.test(city.name) ? city.name : '当前位置';
+    city.name = cn;
+    const first = applyRealLocation(city.lat, city.lon, fromMap, cn);
+    toast(first ? '已定位到「' + cn + '」· 天气已开启' : '已定位到「' + cn + '」');
   }
 
   /* ---------- 地图：Leaflet + 真实在线底图 ---------- */
@@ -2558,7 +2603,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(!isFinite(lat) || !isFinite(lon)) return;
     normalizeMap();
     const old = state.map.myLoc;
-    state.map.myLoc = {lat:+lat.toFixed(5), lon:+lon.toFixed(5), name:String(name || (old && old.name) || '我在这儿')};
+    state.map.myLoc = {lat:+lat.toFixed(5), lon:+lon.toFixed(5), name:String(name || (old && old.name) || '我在这儿'), custom:true};
     state.map.center = {lat:state.map.myLoc.lat, lon:state.map.myLoc.lon};
     saveNow();
     if(currentView === 'map' && state.map.mode !== 'his') renderMap();
@@ -2577,7 +2622,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(!mine){ toast('先点「定位」或双击地图设定自己的地点'); return; }
     openModal({title:'我的地点叫什么', desc:'名字只显示在这张地图上，存在本机', kind:'input', value:mine.name || '我在这儿', onOk:v => {
       const t = String(v||'').trim(); if(!t){ toast('名字不能空着'); return; }
-      mine.name = t; saveNow();
+      mine.name = t; mine.custom = true; saveNow();
       if(currentView === 'map' && state.map.mode !== 'his') renderMap();
       toast('已改名为「' + t + '」');
     }});
