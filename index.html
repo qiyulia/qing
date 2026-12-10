@@ -1068,8 +1068,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .rp-pick .yes{background:#07c160;color:#fff}
   .rp-pick .no{background:#e9edf2;color:#555}
   .tr-card{width:180px;background:#e9a23b;color:#fff;border-radius:5px;overflow:hidden}
-  .msg-row.me .bubble.tr{background:#e9a23b;padding:0}
+  .msg-row.me .bubble.tr,.msg-row.ta .bubble.tr{background:#e9a23b;padding:0}
   .msg-row.me .bubble.tr::before{border-left-color:#e9a23b}
+  .msg-row.ta .bubble.tr::before{border-right-color:#e9a23b}
+  .tr-card.rejected{background:#a9a29a}
+  .msg-row.me .bubble.tr:has(.rejected),.msg-row.ta .bubble.tr:has(.rejected){background:#a9a29a}
+  .msg-row.me .bubble.tr:has(.rejected)::before{border-left-color:#a9a29a}
+  .msg-row.ta .bubble.tr:has(.rejected)::before{border-right-color:#a9a29a}
+  .tr-sub{font-size:11px;opacity:.9;margin-top:3px}
   .tr-main{display:flex;align-items:center;gap:10px;padding:13px 12px}
   .tr-ico{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 34px}
   .tr-main>div:last-child{flex:1;min-width:0}
@@ -1150,6 +1156,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mc-name{color:#fff;font-size:14px;padding-bottom:32px;text-shadow:0 1px 3px rgba(0,0,0,.3)}
   .mc-av{width:64px;height:64px;border:2px solid #fff;border-radius:6px;background:#c8c8cc center/cover no-repeat}
   .moments-body{padding-top:42px;background:var(--card);flex:1}
+  .m-likes{font-size:11.5px;color:var(--blue);margin-top:6px;line-height:1.5}
   .moment{display:flex;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(0,0,0,.05)}
   .m-av{width:42px;height:42px;border-radius:4px;background:#c8c8cc center/cover no-repeat;flex:0 0 42px}
   .m-body{flex:1;min-width:0}
@@ -1689,6 +1696,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     {id:'b23',cat:'短句',text:'在。'},{id:'b24',cat:'短句',text:'收到。'},
     {id:'b25',cat:'短句',text:'哈哈。'},{id:'b26',cat:'短句',text:'我一直都在。'}
   ];
+  /* 转账：5 个特殊数字共用 1 个总概率，命中后每个 20% 再抽一次 */
+  const SPECIAL_AMOUNTS = ['520','1314','5200','5201314','1314520'];
+  const TA_MOMENT_LINES = ['今天的风很轻。','云慢慢走过去了。','刚泡了一杯茶。','晚一点再睡。','路边看到一只猫。','把灯留了一盏。'];
   const CARD_GROUPS = [{id:'chat',name:'聊天'},{id:'pat',name:'拍一拍'}];
   const PAT_CATS = ['全部','轻拍','想念','安慰','晚安','自定义'];
   /* 拍一拍分类：里面的条目专门用来双方拍一拍，text 是动作短语 */
@@ -1954,7 +1964,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
           {id:uid(), from:'sys', type:'tip', text:'这里只有你和 ta。写下想说的话，或轻点「⊕」里的字卡，让 ta 开口。', ts:t},
           {id:uid(), from:k1, type:'card', cat:'问候', text:'我在这儿。', ts:t+1000}
         ],
-        pinned:false, muted:false, unread:0, hidden:false, autoReply:true, notice:'', minDelay:10, maxDelay:30, patChance:20
+        pinned:false, muted:false, unread:0, hidden:false, autoReply:true, notice:'', minDelay:10, maxDelay:30,
+        patChance:20, transferChance:20, momentChance:50, specialChance:20,
+        momentCooldown:60, momentCards:1, lastMomentTs:0
       }],
       activeConvId:'c1'
     };
@@ -2023,8 +2035,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
     state.convs.forEach(c => {
       if(!isFinite(+c.minDelay) || +c.minDelay < 0) c.minDelay = 10;
       if(!isFinite(+c.maxDelay) || +c.maxDelay < +c.minDelay) c.maxDelay = Math.max(30, +c.minDelay);
-      if(!isFinite(+c.patChance)) c.patChance = 20;
-      c.patChance = Math.max(0, Math.min(100, Math.floor(+c.patChance)));
+      [['patChance',20],['transferChance',20],['momentChance',50],['specialChance',20]].forEach(([k,def]) => {
+        if(!isFinite(+c[k])) c[k] = def;
+        c[k] = Math.max(0, Math.min(100, Math.floor(+c[k])));
+      });
+      /* 朋友圈冷却（秒）与每次字卡数：用户手动调，0% 概率时完全不触发 */
+      if(!isFinite(+c.momentCooldown) || +c.momentCooldown < 0) c.momentCooldown = 60;
+      c.momentCooldown = Math.floor(+c.momentCooldown);
+      if(!isFinite(+c.momentCards) || +c.momentCards < 1) c.momentCards = 1;
+      c.momentCards = Math.max(1, Math.min(50, Math.floor(+c.momentCards)));
+      if(!isFinite(+c.lastMomentTs)) c.lastMomentTs = 0;
     });
     if(!isFinite(+state.settings.redpacketChance)) state.settings.redpacketChance = 30;
     if(!state.convs.some(c => c.id === state.activeConvId)) state.activeConvId = state.convs[0].id;
@@ -2237,9 +2257,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
       bubble.appendChild(c);
     }else if(t === 'transfer'){
       bubble.classList.add('tr');
-      const c = document.createElement('div'); c.className = 'tr-card';
-      c.innerHTML = '<div class="tr-main"><div class="tr-ico">¥</div><div><div class="tr-amt">¥' + esc(m.amount || '0.00') + '</div><div class="tr-sub">' + (m.received ? '对方已收款' : '等待确认收款') + '</div></div></div><div class="tr-foot">转账</div>';
-      c.onclick = e => { e.stopPropagation(); if(!m.received){ m.received = true; msgPut((currentConv()||{}).id, m).catch(()=>{}); save(); renderAll(); toast('钱就不收啦，留句话给 ta 吧'); } else toast('这一笔已经收下啦'); };
+      const mine = m.from === 'me';
+      const st = m.trStatus || (m.received ? 'accepted' : 'pending');
+      const label = mine
+        ? (st === 'pending' ? '等待 ta 收款' : (st === 'accepted' ? 'ta 已收下' : 'ta 已拒收 · 已退还'))
+        : (st === 'pending' ? '确认收款' : (st === 'accepted' ? '已收下' : '已拒收'));
+      const c = document.createElement('div');
+      c.className = 'tr-card' + (st === 'rejected' ? ' rejected' : '');
+      c.innerHTML = '<div class="tr-main"><div class="tr-ico">¥</div><div><div class="tr-amt">¥' +
+        esc(m.amount || '0') + '</div><div class="tr-sub">' + label + '</div></div></div><div class="tr-foot">转账</div>';
+      c.onclick = e => { e.stopPropagation(); openTransfer(m); };
       bubble.appendChild(c);
     }
   }
@@ -3474,8 +3501,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const c = conv(ctx.convId); if(!c) return;
     if(ctx.action === 'reply') taAutoMessage(c);
     else if(ctx.action === 'rpDecision') taDecideRedpacket(c, ctx.payload || {});
+    else if(ctx.action === 'trDecision') taDecideTransfer(c, ctx.payload || {});
+    else if(ctx.action === 'momentLike') taReactMoment(c, ctx.payload || {});
     else if(ctx.action === 'pat') taReplyPat(c);
     if(currentView === 'info') updateProbDue();
+  }
+  /* 转账金额：先在普通随机里掷一次「特殊数字总概率」；
+     命中后从 5 个特殊数字里各 20% 再抽一个；否则 1~8 位随机整数 */
+  function specialChance(c){ return Math.max(0, Math.min(100, +c.specialChance || 0)); }
+  function randomTransferAmount(c){
+    if(Math.random() * 100 < specialChance(c)){
+      return SPECIAL_AMOUNTS[Math.floor(Math.random() * SPECIAL_AMOUNTS.length)]; // 5 个各 20%
+    }
+    return String(1 + Math.floor(Math.random() * 99999999)); // 1 ~ 99999999，最多 8 位
   }
   function randomCard(c){
     const pool = allCards().filter(x => x.text !== lastTaText);
@@ -3483,8 +3521,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     lastTaText = card.text;
     return {from:randomSender(c), type:'card', text:card.text, cat:card.cat};
   }
-  /* ta 开口：先按会话概率拍一拍，再按全局概率发红包，其余发字卡 */
+  /* 各动作概率：都是会话级，直接填数字改 */
   function patChance(c){ return Math.max(0, Math.min(100, +c.patChance || 0)); }
+  function transferChance(c){ return Math.max(0, Math.min(100, +c.transferChance || 0)); }
+  function momentChance(c){ return Math.max(0, Math.min(100, +c.momentChance || 0)); }
   function taPat(c){
     const pool = allPatCards();
     const phrase = pool.length ? pool[Math.floor(Math.random()*pool.length)].text : '肩膀';
@@ -3496,14 +3536,78 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(Math.random() * 100 < patChance(c)) taPat(c);
     else if(c.autoReply) pushMessageTo(c.id, randomCard(c));
   }
+  /* ta 发朋友圈：一次连发 N 张字卡，每张一条动态；发完记下冷却起点 */
+  function taPostMoment(c){
+    const n = Math.max(1, Math.min(50, Math.floor(+c.momentCards || 1)));
+    const pool = allCards().slice();
+    const sender = randomSender(c), k = contact(sender);
+    const name = k ? k.name : convName(c);
+    const now = Date.now();
+    for(let i = 0; i < n; i++){
+      const card = pool.length ? pool.splice(Math.floor(Math.random()*pool.length), 1)[0] : null;
+      const line = card ? card.text : TA_MOMENT_LINES[Math.floor(Math.random()*TA_MOMENT_LINES.length)];
+      state.settings.moments.push({id:uid(), from:sender, text:line, ts:now + i, liked:false, likes:[], comments:[]});
+    }
+    c.lastMomentTs = now; save();
+    if(currentView === 'moments') renderMoments();
+    pushMessageTo(c.id, {from:'sys', type:'tip', text:'「' + name + '」发了' + (n > 1 ? n + ' 条' : '一条') + '朋友圈'});
+    toast('ta 发了' + (n > 1 ? n + ' 条' : '一条') + '朋友圈');
+  }
+  /* 冷却过了才投一次「发 / 不发」；0% 时完全跳过 */
+  function momentReady(c){
+    const p = momentChance(c);
+    if(p <= 0) return false;
+    const cd = Math.max(0, Math.floor(+c.momentCooldown || 0)) * 1000;
+    return Date.now() - (+c.lastMomentTs || 0) >= cd;
+  }
+  /* 我发了朋友圈后，ta 按概率来点赞或评论（双向互动） */
+  function taReactMoment(c, payload){
+    const m = (state.settings.moments || []).find(x => x.id === payload.momentId);
+    if(!m) return;
+    const k = contact(randomSender(c));
+    const name = k ? k.name : convName(c);
+    if(!Array.isArray(m.likes)) m.likes = [];
+    if(Math.random() < .5){
+      if(m.likes.indexOf(name) < 0) m.likes.push(name);
+    }else{
+      if(!Array.isArray(m.comments)) m.comments = [];
+      const words = ['看到了。','这句真好。','慢慢来。','我也在。','晚安。'];
+      m.comments.push({name:name, text:words[Math.floor(Math.random()*words.length)]});
+    }
+    save(); if(currentView === 'moments') renderMoments();
+    toast('ta 看了你的朋友圈');
+  }
+  /* ta 开口：拍一拍 → 红包(全局) → 转账 → 朋友圈 → 字卡 */
   function taAutoMessage(c){
     if(Math.random() * 100 < patChance(c)){ taPat(c); return; }
-    const chance = Math.max(0, Math.min(100, +state.settings.redpacketChance || 0));
-    if(Math.random() * 100 < chance){
+    const rp = Math.max(0, Math.min(100, +state.settings.redpacketChance || 0));
+    if(Math.random() * 100 < rp){
       pushMessageTo(c.id, {from:randomSender(c), type:'redpacket',
         text:'给你留了一个红包', opened:false, rpStatus:'pending'});
+      return;
+    }
+    if(Math.random() * 100 < transferChance(c)){
+      pushMessageTo(c.id, {from:randomSender(c), type:'transfer',
+        amount:randomTransferAmount(c), trStatus:'pending'});
+      return;
+    }
+    if(momentReady(c) && Math.random() * 100 < momentChance(c)){ taPostMoment(c); return; }
+    pushMessageTo(c.id, randomCard(c));
+  }
+  /* 我发的转账：ta 过一会儿决定收下或拒收 */
+  function taDecideTransfer(c, payload){
+    const m = payload.msg || (c.messages || []).find(x => x.id === payload.msgId);
+    if(!m || m.from !== 'me' || (m.trStatus || 'pending') !== 'pending') return;
+    const accepted = Math.random() < 0.75;
+    m.trStatus = accepted ? 'accepted' : 'rejected';
+    msgPut(c.id, m).catch(()=>{});
+    save(); if(c.id === state.activeConvId && currentView === 'chat') renderAll();
+    if(accepted){
+      if(c.autoReply) pushMessageTo(c.id, randomCard(c));
+      toast('ta 收下了转账 ¥' + m.amount);
     }else{
-      pushMessageTo(c.id, randomCard(c));
+      pushMessageTo(c.id, {from:'sys', type:'tip', text:'ta 拒收了转账 ¥' + m.amount + '，已退还'});
+      toast('ta 拒收了转账');
     }
   }
   /* 我发的红包：ta 过一会儿决定收下或拒收 */
@@ -3547,6 +3651,35 @@ svg.leaflet-image-layer.leaflet-interactive path {
     cancelTa();
     return pushMessage(Object.assign({from:'me'}, m));
   }
+  /* ta 发来的转账：我可以收下或拒收；我发的只显示 ta 的决定 */
+  function openTransfer(m){
+    const c = currentConv(); if(!c) return;
+    const st = m.trStatus || (m.received ? 'accepted' : 'pending');
+    if(m.from === 'me'){
+      toast(st === 'pending' ? '等 ta 决定收下还是拒收' :
+        (st === 'accepted' ? 'ta 已收下这笔转账' : 'ta 拒收了，已退还'));
+      return;
+    }
+    if(st !== 'pending'){
+      toast(st === 'accepted' ? '这笔转账已经收下啦' : '这笔转账已经拒收啦');
+      return;
+    }
+    openModal({title:'ta 转来 ¥' + m.amount, desc:'收下会收到 ta 的一张字卡，拒收则退还给 ta', kind:'options',
+      list:[{name:'收下'},{name:'拒收'}], onOk:i => {
+        const target = conv(c.id); if(!target) return;
+        m.trStatus = i === 0 ? 'accepted' : 'rejected';
+        msgPut(target.id, m).catch(()=>{});
+        save(); if(target.id === state.activeConvId && currentView === 'chat') renderAll();
+        if(i === 0){
+          pushMessageTo(target.id, randomCard(target));
+          toast('已收下 ¥' + m.amount + '，里面是一张字卡');
+        }else{
+          pushMessageTo(target.id, {from:'sys', type:'tip', text:'你拒收了转账 ¥' + m.amount + '，已退还'});
+          toast('已拒收，转账退还给 ta');
+        }
+      }});
+  }
+
   /* ta 发来的红包：我可以收下或拒收；我发的只显示 ta 的决定 */
   function openRedpacket(m){
     const c = currentConv(); if(!c) return;
@@ -3839,7 +3972,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const k = {id:uid(), name:name || '新角色', avatar:avatar || '', sign:''};
     state.contacts.push(k);
     const c = {id:uid(), type:'single', contactId:k.id, name:'', members:[], messages:[], _loaded:true, lastMsg:null,
-      pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30, patChance:20};
+      pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30,
+        patChance:20, transferChance:20, momentChance:50, specialChance:20,
+        momentCooldown:60, momentCards:1, lastMomentTs:0};
     unloadConv(currentConv());
     state.convs.push(c);
     state.activeConvId = c.id;
@@ -3879,7 +4014,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   function createGroup(ids, name){
     const c = {id:uid(), type:'group', contactId:'', name:name || '遇玖小群', members:ids.slice(),
-      messages:[], _loaded:true, lastMsg:null, pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30, patChance:20};
+      messages:[], _loaded:true, lastMsg:null, pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30,
+        patChance:20, transferChance:20, momentChance:50, specialChance:20,
+        momentCooldown:60, momentCards:1, lastMomentTs:0};
     unloadConv(currentConv());
     state.convs.push(c); state.activeConvId = c.id;
     save(); showView('chat'); toast('群聊「' + c.name + '」已创建');
@@ -3923,10 +4060,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
         '<div class="prob-row"><span class="lab">最短时间</span><input id="minDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最短时间秒数"><span class="unit">秒</span></div>' +
         '<div class="prob-row"><span class="lab">最长时间</span><input id="maxDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最长时间秒数"><span class="unit">秒</span></div>' +
         '<div class="prob-row"><span class="lab">ta 拍一拍的概率</span><input id="patChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 拍一拍的概率百分比"><span class="unit">%</span></div>' +
-        '<div class="prob-due" id="probDesc">ta 开口、发红包、拍一拍都在这个时间范围内随机触发；改完立刻按新范围重新计时。按秒算，无上限。</div>' +
+        '<div class="prob-row"><span class="lab">ta 发转账的概率</span><input id="transferChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 发转账的概率百分比"><span class="unit">%</span></div>' +
+        '<div class="prob-row"><span class="lab">ta 发朋友圈的概率</span><input id="momentChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 发朋友圈的概率百分比"><span class="unit">%</span></div>' +
+        '<div class="prob-row"><span class="lab">特殊数字总概率</span><input id="specialChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="特殊数字总概率百分比"><span class="unit">%</span></div>' +
+        '<div class="prob-row"><span class="lab">ta 发朋友圈冷却</span><input id="momentCooldownInput" type="number" inputmode="numeric" min="0" step="1" aria-label="ta 发朋友圈冷却秒数"><span class="unit">秒</span></div>' +
+        '<div class="prob-row"><span class="lab">每次发朋友圈字卡数</span><input id="momentCardsInput" type="number" inputmode="numeric" min="1" max="50" step="1" aria-label="每次发朋友圈字卡数"><span class="unit">张</span></div>' +
+        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。</div>' +
         '<div class="group-title">当前等待</div>' +
         '<div class="prob-row"><span class="lab">下次开口</span><span class="val" id="dueVal">—</span></div>' +
-        '<div class="about">默认 10~30 秒 · 仅对「' + esc(convName(c)) + '」生效<br>ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
+        '<div class="about">默认：10~30 秒 · 拍一拍 20% · 转账 20% · 朋友圈 50% · 特殊数字 20% · 冷却 60 秒 · 1 张字卡<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
       '</div>';
     box.innerHTML = html;
     if(c.type === 'group'){
@@ -4008,6 +4150,36 @@ svg.leaflet-image-layer.leaflet-interactive path {
     };
 
     ma.onchange = () => { ma.value = c.maxDelay; };
+    /* 三个概率：直接填数字，0~100，0% 完全不触发，仅对当前会话生效 */
+    [['#transferChanceInput','transferChance','ta 发转账'],
+     ['#momentChanceInput','momentChance','ta 发朋友圈'],
+     ['#specialChanceInput','specialChance','特殊数字总概率']].forEach(([sel,key,label]) => {
+      const el = $(sel); if(!el) return;
+      el.value = c[key];
+      el.oninput = e => {
+        if(e.target.value === '') return;
+        const n = Math.floor(Number(e.target.value));
+        c[key] = isFinite(n) ? Math.max(0, Math.min(100, n)) : 20;
+        save();
+      };
+      el.onchange = e => { e.target.value = c[key]; toast(label + '：' + c[key] + '%'); };
+    });
+
+    /* 朋友圈冷却（秒）与每次字卡数（张）：手动调数字 */
+    const cd = $('#momentCooldownInput'), mc = $('#momentCardsInput');
+    cd.value = c.momentCooldown; mc.value = c.momentCards;
+    cd.oninput = e => {
+      if(e.target.value === '') return;
+      const n = Math.floor(Number(e.target.value));
+      c.momentCooldown = (isFinite(n) && n >= 0) ? n : 60; save();
+    };
+    cd.onchange = e => { e.target.value = c.momentCooldown; toast('朋友圈冷却：' + c.momentCooldown + ' 秒'); };
+    mc.oninput = e => {
+      if(e.target.value === '') return;
+      const n = Math.floor(Number(e.target.value));
+      c.momentCards = (isFinite(n) && n >= 1) ? Math.min(50, n) : 1; save();
+    };
+    mc.onchange = e => { e.target.value = c.momentCards; toast('每次发朋友圈：' + c.momentCards + ' 张字卡'); };
     syncProbBrief(c); updateProbDue();
 
     $('#rowClear').onclick = () => { if(!window.confirm('清空「' + convName(c) + '」的聊天记录？')) return;
@@ -4076,9 +4248,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
       const foot = document.createElement('div'); foot.className = 'm-foot';
       const time = document.createElement('span'); time.textContent = fmt(m.ts);
       const acts = document.createElement('div'); acts.className = 'm-actions';
-      const like = document.createElement('button'); like.className = 'm-btn' + (m.liked ? ' on' : '');
-      like.textContent = (m.liked ? '♥ ' : '♡ ') + (m.liked ? '1' : '赞');
-      like.onclick = () => { m.liked = !m.liked; save(); renderMoments(); };
+      const likes = Array.isArray(m.likes) ? m.likes : (m.liked ? [myName()] : []);
+      const iLiked = likes.indexOf(myName()) >= 0;
+      const like = document.createElement('button'); like.className = 'm-btn' + (iLiked ? ' on' : '');
+      like.textContent = (iLiked ? '♥ ' : '♡ ') + (likes.length || '赞');
+      like.onclick = () => {
+        m.likes = likes.slice();
+        const at = m.likes.indexOf(myName());
+        if(at >= 0) m.likes.splice(at, 1); else m.likes.push(myName());
+        m.liked = m.likes.indexOf(myName()) >= 0;
+        save(); renderMoments();
+      };
       const cmt = document.createElement('button'); cmt.className = 'm-btn'; cmt.textContent = '评论';
       cmt.onclick = () => openModal({title:'评论', desc:'写给 ' + (m.from === 'me' ? myName() : (k ? k.name : 'ta')), kind:'text', onOk:v => {
         if(!v) return;
@@ -4091,6 +4271,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
         const cc = document.createElement('div'); cc.className = 'm-comments';
         cc.innerHTML = m.comments.map(x => '<b>' + esc(x.name) + '</b>：' + esc(x.text)).join('<br>');
         body.appendChild(cc);
+      }
+      if(likes.length){
+        const lk = document.createElement('div'); lk.className = 'm-likes';
+        lk.textContent = '♥ ' + likes.map(esc).join('、');
+        body.appendChild(lk);
       }
       body.appendChild(foot);
       d.appendChild(av); d.appendChild(body); box.appendChild(d);
@@ -4364,8 +4549,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     // 朋友圈
     $('#btnMomentAdd').onclick = () => openModal({title:'发表朋友圈', desc:'写一句此刻想说的话', kind:'text', onOk:v => {
       if(!v){ toast('写一句再发吧'); return; }
-      state.settings.moments.push({id:uid(), from:'me', text:v, ts:Date.now(), liked:false, comments:[]});
+      const mo = {id:uid(), from:'me', text:v, ts:Date.now(), liked:false, likes:[], comments:[]};
+      state.settings.moments.push(mo);
       save(); renderMoments(); toast('已发表');
+      const c = currentConv(); if(c) scheduleTa(c.id, 'momentLike', {momentId:mo.id});
     }});
 
     // 设置
@@ -4429,9 +4616,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
       const rp = sendSpecial({type:'redpacket', text:'恭喜发财，大吉大利', opened:false, rpStatus:'pending'});
       if(rp && currentConv()) scheduleTa(state.activeConvId, 'rpDecision', {msgId:rp.id, msg:rp});
     }
-      else if(a === 'transfer') openModal({title:'转账给 ' + convName(currentConv()), desc:'只是个心意，不涉及真实金额', kind:'input', onOk:v => {
-        sendSpecial({type:'transfer', amount:/^\d+(\.\d{1,2})?$/.test(v) ? v : '0.00', received:false});
-      }});
+      else if(a === 'transfer'){
+        const c = currentConv(); if(!c){ toast('先去通讯录添加一个角色吧'); return; }
+        const amt = randomTransferAmount(c);
+        const tr = sendSpecial({type:'transfer', amount:amt, trStatus:'pending'});
+        toast('转出 ¥' + amt + '，等 ta 收');
+        if(tr) scheduleTa(state.activeConvId, 'trDecision', {msgId:tr.id, msg:tr});
+      }
       else if(a === 'file') pickFile('file','*/*');
     };
     $('#fileInput').addEventListener('change', onFile);
