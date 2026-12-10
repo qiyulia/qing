@@ -720,32 +720,35 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .tab .badge.mute{background:#b6b6b6;width:9px;min-width:9px;height:9px;padding:0;top:4px;left:calc(50% + 11px)}
 
   /* 主屏幕 / 天气页下的状态栏 */
-  .phone.on-home .statusbar{background:#27384b;color:#fff}
+  .phone.on-home .statusbar{background:var(--home-status,#27384b);color:#fff}
   .phone.on-weather .statusbar{background:#3d79b4;color:#fff}
   .phone.on-home .sb-bars i,.phone.on-home .sb-bat i,.phone.on-home .sb-bat::after,
   .phone.on-weather .sb-bars i,.phone.on-weather .sb-bat i,.phone.on-weather .sb-bat::after{background:#fff}
   .phone.on-home .sb-bat,.phone.on-weather .sb-bat{border-color:#fff}
 
   /* 手机主屏幕 */
-  .home-view{position:relative;overflow:hidden;background:linear-gradient(165deg,#27384b 0%,#465f77 44%,#8ea2b2 100%);color:#fff}
+  .home-view{position:relative;overflow:hidden;color:#fff;
+    background:var(--home-bg,linear-gradient(165deg,#27384b 0%,#465f77 44%,#8ea2b2 100%) center/cover no-repeat)}
   .home-view::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;left:-140px;top:-130px;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 68%)}
   .home-view::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-120px;bottom:-90px;background:radial-gradient(circle,rgba(255,214,170,.18),transparent 70%)}
   .home-inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:0 20px 22px;overflow-y:auto}
   .home-date{text-align:center;margin-top:26px}
   .home-week{font-size:14px;opacity:.82;letter-spacing:2px}
-  .home-time{font-size:54px;font-weight:200;line-height:1.15;letter-spacing:1px;margin-top:2px}
+  .home-time{font-size:54px;font-weight:200;line-height:1.15;letter-spacing:1px;margin-top:2px;color:var(--home-accent,#fff);transition:color .2s}
   .home-day{font-size:13px;opacity:.8;margin-top:2px}
-  .home-recent{margin-top:24px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:12px 14px;backdrop-filter:blur(10px);display:flex;align-items:center;gap:11px}
+  .home-recent{margin-top:24px;background:rgba(255,255,255,.16);border:1px solid var(--home-accent,rgba(255,255,255,.35));border-radius:16px;padding:12px 14px;backdrop-filter:blur(10px);display:flex;align-items:center;gap:11px}
   .home-recent:active{background:rgba(255,255,255,.24)}
   .hr-av{width:38px;height:38px;border-radius:9px;background:#c8c8cc center/cover no-repeat;flex:0 0 38px}
   .hr-main{flex:1;min-width:0}
   .hr-name{font-size:13px;font-weight:600}
   .hr-text{font-size:11.5px;opacity:.82;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hr-arrow{opacity:.7;font-size:18px}
-  .home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px 8px;margin-top:30px}
+  .home-grid{display:grid;grid-template-columns:repeat(var(--home-cols,3),minmax(0,1fr));gap:24px 8px;margin-top:30px}
   .app-icon{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3)}
   .app-icon:active .app-glyph{transform:scale(.92)}
-  .app-glyph{width:66px;height:66px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 18px rgba(0,0,0,.22);transition:.15s;border:1px solid rgba(255,255,255,.22)}
+  .app-glyph{width:min(var(--glyph-size,66px),100%);aspect-ratio:1;height:auto;border-radius:var(--glyph-r,16px);
+    display:flex;align-items:center;justify-content:center;font-size:clamp(20px,calc(var(--glyph-size,66px)*.45),34px);
+    box-shadow:0 8px 18px rgba(0,0,0,.22);transition:.15s;border:1px solid rgba(255,255,255,.22)}
   .app-yj{background:linear-gradient(150deg,#8fd07a,#3fa66a);font-size:27px;font-weight:600;letter-spacing:2px;color:#fff}
   .app-weather{background:linear-gradient(160deg,#5aa9e6,#2d6fb8);flex-direction:column;gap:0;line-height:1.05}
   .app-weather .wg-emo{font-size:23px}
@@ -753,6 +756,35 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .app-set{background:linear-gradient(160deg,#9aa3ad,#5f6975)}
   .app-badge{position:absolute;top:-5px;right:14px;min-width:18px;height:18px;padding:0 5px;border-radius:10px;background:#fa5151;color:#fff;font-size:10px;line-height:18px;text-align:center;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
   .home-hint{margin-top:auto;text-align:center;font-size:11px;opacity:.66;padding-top:18px;line-height:1.7}
+
+  /* 主界面「设置」= 桌面美化（与遇玖内的设置完全隔离） */
+  .desktop-view{background:var(--panel);overflow-y:auto}
+  .desktop-view > *{flex-shrink:0}
+  .dp-preview{margin:14px 16px;border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.14);
+    height:158px;flex:0 0 158px;position:relative;background:linear-gradient(165deg,#27384b,#8ea2b2) center/cover no-repeat;color:#fff}
+  .dp-preview::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12));pointer-events:none}
+  .dp-prev-inner{position:relative;z-index:1;padding:13px 15px;height:100%;display:flex;flex-direction:column}
+  .dp-time{font-size:26px;font-weight:200;line-height:1;text-align:center;color:var(--home-accent,#fff)}
+  .dp-date{font-size:9px;text-align:center;opacity:.8;margin-top:3px}
+  .dp-icons{display:flex;gap:9px;justify-content:center;margin-top:auto;margin-bottom:6px;flex-wrap:wrap}
+  .dp-icons i{width:30px;height:30px;border-radius:var(--glyph-r,16px);display:block;
+    border:1px solid rgba(255,255,255,.25);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .dp-caption{text-align:center;font-size:11px;color:var(--sub);margin:-4px 0 10px}
+  .wp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 16px;background:var(--card)}
+  .wp-pick{aspect-ratio:.9;border-radius:10px;border:2px solid transparent;position:relative;cursor:pointer;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);background-size:cover;background-position:center;transition:.15s}
+  .wp-pick.on{border-color:#07c160;transform:scale(.96)}
+  .wp-pick .wp-tick{position:absolute;right:4px;bottom:3px;width:17px;height:17px;border-radius:50%;background:#07c160;color:#fff;
+    font-size:11px;line-height:17px;text-align:center;display:none}
+  .wp-pick.on .wp-tick{display:block}
+  .wp-pick.wp-custom{display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--sub);background:var(--panel)}
+  .accent-picks{display:flex;gap:12px;padding:12px 16px;background:var(--card);align-items:center}
+  .accent-pick{width:30px;height:30px;border-radius:50%;border:2px solid rgba(0,0,0,.08);cursor:pointer;position:relative;transition:.15s}
+  .accent-pick.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px #07c160;transform:scale(1.05)}
+  .accent-name{font-size:12px;color:var(--sub);margin-left:auto}
+  .dp-seg-row{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--card);border-bottom:1px solid rgba(0,0,0,.05)}
+  .dp-seg-row .lab{flex:0 0 76px;font-size:14px}
+  .dp-seg-row .seg{margin-left:auto}
 
   /* 天气页 */
   .weather-view{background:linear-gradient(170deg,#3d79b4,#6fa3cf 48%,#9cc0dc);color:#fff}
@@ -929,6 +961,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .cell .cl{flex:1;font-size:15px}
   .cell .cr{font-size:12px;color:var(--sub);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cell .arrow{color:#c4c4c4;font-size:18px}
+  /* 聊天设置：横向分类（会话 / 概率） */
+  .info-cats{display:flex;gap:8px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .info-cats button{flex:0 0 auto;padding:6px 16px;border:none;border-radius:16px;background:var(--card);color:var(--sub);font-size:13px;cursor:pointer;transition:.18s;white-space:nowrap}
+  .info-cats button.on{background:#07c160;color:#fff;font-weight:600}
+  .prob-panel{display:none}
+  .prob-panel.show{display:block}
+  .prob-row{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 16px;border-bottom:1px solid rgba(0,0,0,.05);background:var(--card)}
+  .prob-row:last-child{border-bottom:none}
+  .prob-row .lab{flex:1;font-size:15px}
+  .prob-row input{width:90px;text-align:center;border:1px solid var(--line);border-radius:7px;padding:7px 6px;font-size:15px;background:var(--panel);color:var(--ink)}
+  .prob-row .unit{font-size:13px;color:var(--sub)}
+  .prob-due{padding:10px 16px;font-size:12px;color:var(--sub);background:var(--panel)}
+  .prob-due b{color:#07c160;font-weight:600}
+
   .group-title{padding:12px 16px 6px;font-size:12px;color:var(--sub);background:var(--panel)}
   .searchbar{display:flex;align-items:center;gap:8px;background:var(--card);margin:10px 12px;border-radius:8px;padding:8px 10px;color:var(--sub);font-size:13px}
   .searchbar input{flex:1;min-width:0;font-size:14px;color:var(--ink)}
@@ -1005,7 +1051,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .rp-ico{width:30px;height:38px;border-radius:4px;background:#f7d08a;display:flex;align-items:center;justify-content:center;font-size:17px;color:#b5661f;flex:0 0 30px}
   .rp-text{flex:1;min-width:0;font-size:13.5px;line-height:1.5;white-space:normal}
   .rp-foot{border-top:1px solid rgba(255,255,255,.35);padding:5px 12px;font-size:10px}
-  .rp-card.opened{opacity:.62}
+  .msg-row.ta .bubble.rp{background:#fa9d3b;padding:0}
+  .msg-row.ta .bubble.rp::before{border-right-color:#fa9d3b}
+  .msg-row.me .bubble.rp::before{border-left-color:#fa9d3b}
+  .rp-card.opened{opacity:.72}
+  .rp-card.rejected{background:#a9a29a}
+  .msg-row.me .bubble.rp:has(.rejected){background:#a9a29a}
+  .msg-row.ta .bubble.rp:has(.rejected){background:#a9a29a}
+  .msg-row.me .bubble.rp:has(.rejected)::before{border-left-color:#a9a29a}
+  .msg-row.ta .bubble.rp:has(.rejected)::before{border-right-color:#a9a29a}
+  .rp-status{display:inline-block;margin-top:2px;font-size:11px;opacity:.95}
+  .rp-pick{display:flex;gap:10px;margin-top:12px}
+  .rp-pick button{flex:1;border:none;border-radius:8px;padding:10px 0;font-size:14px;font-weight:600;cursor:pointer}
+  .rp-pick .yes{background:#07c160;color:#fff}
+  .rp-pick .no{background:#e9edf2;color:#555}
   .tr-card{width:180px;background:#e9a23b;color:#fff;border-radius:5px;overflow:hidden}
   .msg-row.me .bubble.tr{background:#e9a23b;padding:0}
   .msg-row.me .bubble.tr::before{border-left-color:#e9a23b}
@@ -1239,8 +1298,45 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div class="app-icon" id="appCalendar"><div class="app-glyph" style="background:linear-gradient(160deg,#f0a0a8,#d9637a)">📅</div><span>日历</span></div>
           <div class="app-icon" id="appSettings"><div class="app-glyph app-set">⚙</div><span>设置</span></div>
         </div>
-        <div class="home-hint">点「遇玖」进入消息 · 天气点「定位」后才开启<br>数据都保存在本机 IndexedDB</div>
+        <div class="home-hint" id="homeHint">点「遇玖」进入消息 · 天气点「定位」后才开启<br>数据都保存在本机 IndexedDB</div>
       </div>
+    </section>
+
+    <!-- 主界面「设置」：只管桌面美化，与遇玖 App 内设置隔离 -->
+    <section class="view desktop-view" id="desktopView">
+      <div class="list-head">
+        <button class="app-home-back" aria-label="返回主界面">‹</button>
+        <h1 style="flex:1;text-align:center">桌面设置</h1><span style="width:40px"></span>
+      </div>
+      <div class="dp-preview" id="dpPreview">
+        <div class="dp-prev-inner">
+          <div class="dp-time">9:41</div><div class="dp-date">星期四 · 12月10日</div>
+          <div class="dp-icons" id="dpIcons"></div>
+        </div>
+      </div>
+      <div class="dp-caption">实时预览 · 只改主屏幕，不动遇玖里的任何设置</div>
+
+      <div class="group-title">壁纸</div>
+      <div class="wp-grid" id="wpPicks"></div>
+      <div class="cells" style="margin-top:10px">
+        <div class="row" id="rowWallpaperImage"><span class="lab" style="flex:1">从相册选一张壁纸</span><span class="arrow">›</span></div>
+        <div class="row" id="rowWallpaperClear"><span class="lab" style="flex:1">清除自定义壁纸</span><span class="arrow">›</span></div>
+      </div>
+
+      <div class="group-title">图标</div>
+      <div class="dp-seg-row"><span class="lab">形状</span><div class="seg" id="iconShapeSeg"><button data-v="0">圆角</button><button data-v="1">圆形</button><button data-v="2">方形</button><button data-v="3">大圆角</button></div></div>
+      <div class="dp-seg-row"><span class="lab">大小</span><div class="seg" id="iconSizeSeg"><button data-v="0">小</button><button data-v="1">标准</button><button data-v="2">大</button></div></div>
+      <div class="dp-seg-row"><span class="lab">每行</span><div class="seg" id="colsSeg"><button data-v="3">3 个</button><button data-v="4">4 个</button><button data-v="5">5 个</button></div></div>
+
+      <div class="group-title">点缀</div>
+      <div class="accent-picks" id="accentPicks"><span class="accent-name" id="accentName">默认白</span></div>
+      <div class="cells" style="margin-top:1px">
+        <div class="row"><span class="lab" style="flex:1">显示底部提示文字</span><span class="switch" id="desktopHintSwitch"><i></i></span></div>
+      </div>
+
+      <div class="group-title">桌面</div>
+      <div class="cells"><div class="row danger" id="rowDesktopReset">恢复默认桌面</div></div>
+      <div class="about">遇玖 · 桌面美化只存在本机<br>遇玖里的设置请点 App 底部导航「设置」</div>
     </section>
 
     <!-- 天气 -->
@@ -1330,7 +1426,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <button class="app-home-back" aria-label="返回主界面">‹</button>
         <h1 style="flex:1;text-align:center">设置</h1><span style="width:40px"></span>
       </div>
-      <div class="group-title">我的设置 · 单个聊天的设置请点聊天右上角 ···</div>
+      <div class="group-title">遇玖的设置 · 桌面美化在主界面「设置」 · 单个聊天点右上角 ···</div>
       <div class="info-head" id="meHead">
         <div class="ih-av" id="meAvatar"></div>
         <div><div class="ih-name" id="meName">我</div><div class="ih-id">遇玖号 · yujiu_09</div></div>
@@ -1343,11 +1439,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="group-title">聊天</div>
       <div class="group" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
         <div class="row"><span class="lab" style="flex:1">新建会话自动回字卡</span><span class="switch" id="globalAutoSwitch"><i></i></span></div>
+        <div class="row"><span class="lab" style="flex:1">ta 发红包的概率</span><input class="val" id="rpChanceInput" type="number" inputmode="numeric" min="0" max="100" style="max-width:72px;text-align:right" aria-label="ta 发红包的概率百分比"><span style="font-size:14px;color:var(--sub)">%</span></div>
         <div class="row" id="rowCards"><span class="lab" style="flex:1">字卡库</span><span class="val" id="cardCount"></span><span class="arrow">›</span></div>
         <div class="row"><span class="lab" style="flex:1">聊天背景</span><div class="bg-picks" id="bgPicks"></div></div>
         <div class="row"><span class="lab" style="flex:1">字体大小</span><div class="seg" id="fontSeg"><button data-f="0">小</button><button data-f="1" class="on">标准</button><button data-f="2">大</button></div></div>
         <div class="row"><span class="lab" style="flex:1">深色模式</span><span class="switch" id="darkSwitch"><i></i></span></div>
       </div>
+      <div class="group-title" style="padding-top:6px">ta 每次开口时，按上面的百分比决定发红包还是字卡；0% 只发字卡，100% 只发红包</div>
       <div class="group-title">定位与天气</div>
       <div class="group" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
         <div class="row" id="rowRelocate"><span class="lab" style="flex:1">重新定位到所在城市</span><span class="arrow">›</span></div>
@@ -1588,8 +1686,82 @@ svg.leaflet-image-layer.leaflet-interactive path {
     {a:'location',i:'📍',t:'位置'},{a:'redpacket',i:'福',t:'红包'},{a:'transfer',i:'💸',t:'转账'},{a:'file',i:'📎',t:'文件'}
   ];
 
+  /* ---------- 桌面美化：独立字段，不混进 settings ---------- */
+  const DESKTOP_WALLPAPERS = [
+    {name:'深海蓝', css:'linear-gradient(165deg,#27384b 0%,#465f77 44%,#8ea2b2 100%)', status:'#27384b'},
+    {name:'暮色紫', css:'linear-gradient(165deg,#3b2b56,#7a5c9e 55%,#c9a6d6)', status:'#3b2b56'},
+    {name:'晨曦橘', css:'linear-gradient(165deg,#f6a26b,#ef7d8e 55%,#b48ac6)', status:'#c9715e'},
+    {name:'松林绿', css:'linear-gradient(165deg,#16342c,#3f7b5b 55%,#a8c69a)', status:'#16342c'},
+    {name:'夜幕黑', css:'linear-gradient(165deg,#10141c,#2b3242 60%,#4b556b)', status:'#10141c'},
+    {name:'樱花粉', css:'linear-gradient(165deg,#f7c6d0,#e58fa8 55%,#a76b8e)', status:'#c7829d'},
+    {name:'湖心青', css:'linear-gradient(165deg,#0f4c5c,#2a8c9e 55%,#9cd6d0)', status:'#0f4c5c'},
+    {name:'奶油杏', css:'linear-gradient(165deg,#e8d7b8,#cbb08a 55%,#8f7a63)', status:'#9a8465'}
+  ];
+  const DESKTOP_ACCENTS = [
+    {name:'默认白', c:'#ffffff'}, {name:'暖杏', c:'#ffd6a5'}, {name:'薄荷', c:'#a8e6cf'},
+    {name:'天蓝', c:'#a8cbff'}, {name:'樱粉', c:'#ffb3c6'}, {name:'薰衣草', c:'#d9b8ff'}
+  ];
+  const DESKTOP_SHAPES = ['16px','50%','8px','24px'];
+  const DESKTOP_SIZES = [56,66,76];
+  const DESKTOP_ICON_COLORS = ['#3fa66a','#2d6fb8','#3f8f63','#d9637a','#5f6975'];
+  const defaultDesktop = () => ({wp:0, wpImage:'', shape:0, size:1, cols:3, accent:0, hint:true});
+  function wallpaperValue(d){
+    d = d || defaultDesktop();
+    const dark = 'linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12))';
+    if(d.wpImage) return 'linear-gradient(rgba(0,0,0,.30),rgba(0,0,0,.30)), url("' + d.wpImage + '") center/cover no-repeat';
+    const w = DESKTOP_WALLPAPERS[d.wp] || DESKTOP_WALLPAPERS[0];
+    return dark + ', ' + w.css + ' center/cover no-repeat';
+  }
+  function desktopStatus(d){
+    d = d || defaultDesktop();
+    return d.wpImage ? 'rgba(0,0,0,.38)' : (DESKTOP_WALLPAPERS[d.wp] || DESKTOP_WALLPAPERS[0]).status;
+  }
+  function applyDesktop(){
+    const d = state.desktop || defaultDesktop();
+    const s = document.documentElement.style;
+    s.setProperty('--home-bg', wallpaperValue(d));
+    s.setProperty('--home-status', desktopStatus(d));
+    s.setProperty('--home-accent', (DESKTOP_ACCENTS[d.accent] || DESKTOP_ACCENTS[0]).c);
+    s.setProperty('--glyph-r', DESKTOP_SHAPES[d.shape] || DESKTOP_SHAPES[0]);
+    s.setProperty('--glyph-size', (DESKTOP_SIZES[d.size] || DESKTOP_SIZES[1]) + 'px');
+    s.setProperty('--home-cols', d.cols || 3);
+    const hint = $('#homeHint'); if(hint) hint.style.display = d.hint === false ? 'none' : '';
+    const pv = $('#dpPreview');
+    if(pv){
+      pv.style.background = wallpaperValue(d);
+      const icons = $('#dpIcons');
+      if(icons) icons.innerHTML = DESKTOP_ICON_COLORS.map(c =>
+        '<i style="background:' + c + ';border-radius:' + (DESKTOP_SHAPES[d.shape] || DESKTOP_SHAPES[0]) + '"></i>').join('');
+    }
+  }
+  function renderDesktopSettings(){
+    const d = state.desktop || defaultDesktop();
+    const wp = $('#wpPicks');
+    if(wp){
+      wp.innerHTML = DESKTOP_WALLPAPERS.map((w,i) =>
+        '<div class="wp-pick' + (!d.wpImage && d.wp === i ? ' on' : '') + '" data-wp="' + i + '" title="' + w.name +
+        '" style="background-image:' + w.css + '"><span class="wp-tick">✓</span></div>').join('') +
+        '<div class="wp-pick wp-custom' + (d.wpImage ? ' on' : '') + '" data-custom="1" title="从相册选">' +
+        (d.wpImage ? '<span style="width:100%;height:100%;background:url(' + d.wpImage + ') center/cover no-repeat;border-radius:8px"></span>' : '＋') +
+        '<span class="wp-tick">✓</span></div>';
+    }
+    const ap = $('#accentPicks');
+    if(ap){
+      ap.innerHTML = DESKTOP_ACCENTS.map((a,i) =>
+        '<div class="accent-pick' + (d.accent === i ? ' on' : '') + '" data-accent="' + i +
+        '" style="background:' + a.c + '" title="' + a.name + '"></div>').join('') +
+        '<span class="accent-name" id="accentName">' + (DESKTOP_ACCENTS[d.accent] || DESKTOP_ACCENTS[0]).name + '</span>';
+    }
+    [['#iconShapeSeg','shape'],['#iconSizeSeg','size'],['#colsSeg','cols']].forEach(([sel,key]) => {
+      $$(sel + ' button').forEach(b => b.classList.toggle('on', +b.dataset.v === +d[key]));
+    });
+    const hs = $('#desktopHintSwitch'); if(hs) hs.classList.toggle('on', d.hint !== false);
+    applyDesktop();
+  }
+  function desktopChanged(){ save(); applyDesktop(); renderDesktopSettings(); }
+
   const defaultSettings = () => ({
-    myName:'我', myAvatar:'', autoReply:true, customCards:[], deletedCardIds:[],
+    myName:'我', myAvatar:'', autoReply:true, redpacketChance:30, customCards:[], deletedCardIds:[],
     dark:false, fontScale:1, bg:0, moments:[]
   });
   const defaultGeo = () => ({enabled:false, lat:null, lon:null, city:'', ts:0});
@@ -1634,9 +1806,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   const state = {
     settings:defaultSettings(), contacts:[], convs:[], activeConvId:'',
     geo:defaultGeo(), weather:defaultWeather(), hisWeather:null,
-    map:defaultMap(), calendar:defaultCalendar()
+    map:defaultMap(), calendar:defaultCalendar(), desktop:defaultDesktop()
   };
-  let lastTs = 0, lastTaText = '', autoTimer = null, activeCat = '全部';
+  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, activeCat = '全部', infoCat = 'session';
   let cardMode = 'manage', cardFrom = 'settings', cardSelected = new Set(), cardAddOpen = false;
   let pendingFile = null, quoteTarget = null, toastTimer = null;
   let currentView = 'list', currentTab = 'list';
@@ -1718,7 +1890,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       settings:state.settings, contacts:state.contacts,
       convs:state.convs.map(c=>{ const o=Object.assign({},c); delete o.messages; delete o._loaded; return o; }),
       activeConvId:state.activeConvId, geo:state.geo, weather:state.weather,
-      hisWeather:state.hisWeather, map:state.map, calendar:state.calendar
+      hisWeather:state.hisWeather, map:state.map, calendar:state.calendar, desktop:state.desktop
     };
   }
   function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>kvPut('state',stateSnapshot()).catch(()=>{}),60); }
@@ -1762,7 +1934,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           {id:uid(), from:'sys', type:'tip', text:'这里只有你和 ta。写下想说的话，或轻点「⊕」里的字卡，让 ta 开口。', ts:t},
           {id:uid(), from:k1, type:'card', cat:'问候', text:'我在这儿。', ts:t+1000}
         ],
-        pinned:false, muted:false, unread:0, hidden:false, autoReply:true, notice:''
+        pinned:false, muted:false, unread:0, hidden:false, autoReply:true, notice:'', minDelay:10, maxDelay:30
       }],
       activeConvId:'c1'
     };
@@ -1798,6 +1970,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       state.map = Object.assign(defaultMap(), snap.map || {});
       state.calendar = Object.assign(defaultCalendar(), snap.calendar || {});
       if(!Array.isArray(state.calendar.days)) state.calendar.days = {};
+      state.desktop = Object.assign(defaultDesktop(), snap.desktop || {});
     }else{
       let legacy = null;
       try{ legacy = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); }catch(e){}
@@ -1805,6 +1978,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if(!legacy) legacy = freshData();
       state.settings = Object.assign(defaultSettings(), legacy.settings || {});
       ['customCards','moments','deletedCardIds'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
+      state.desktop = Object.assign(defaultDesktop(), legacy.desktop || {});
       state.contacts = Array.isArray(legacy.contacts) ? legacy.contacts : [];
       const seed = [];
       state.convs = (Array.isArray(legacy.convs) ? legacy.convs : []).map(c => toMeta(c, seed));
@@ -1826,6 +2000,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if(seed.length) await msgPutMany(seed);
       await saveNow();
     }
+    state.convs.forEach(c => {
+      if(!isFinite(+c.minDelay) || +c.minDelay < 0) c.minDelay = 10;
+      if(!isFinite(+c.maxDelay) || +c.maxDelay < +c.minDelay) c.maxDelay = Math.max(30, +c.minDelay);
+    });
+    if(!isFinite(+state.settings.redpacketChance)) state.settings.redpacketChance = 30;
     if(!state.convs.some(c => c.id === state.activeConvId)) state.activeConvId = state.convs[0].id;
     normalizeMap();
   }
@@ -2010,8 +2189,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
       bubble.appendChild(c);
     }else if(t === 'redpacket'){
       bubble.classList.add('rp');
-      const c = document.createElement('div'); c.className = 'rp-card' + (m.opened ? ' opened' : '');
-      c.innerHTML = '<div class="rp-main"><div class="rp-ico">福</div><div class="rp-text">' + esc(m.text || '恭喜发财，大吉大利') + '<br><span style="font-size:11px;opacity:.9">' + (m.opened ? '已拆开' : '领取红包') + '</span></div></div><div class="rp-foot">红包</div>';
+      const mine = m.from === 'me';
+      const st = m.rpStatus || (m.opened ? 'accepted' : 'pending');
+      const label = mine
+        ? (st === 'pending' ? '等待 ta 领取' : (st === 'accepted' ? 'ta 已收下' : 'ta 已拒收 · 已退还'))
+        : (st === 'pending' ? '领取红包' : (st === 'accepted' ? '已收下' : '已拒收'));
+      const c = document.createElement('div');
+      c.className = 'rp-card' + (st !== 'pending' ? ' opened' : '') + (st === 'rejected' ? ' rejected' : '');
+      c.innerHTML = '<div class="rp-main"><div class="rp-ico">福</div><div class="rp-text">' +
+        esc(m.text || '恭喜发财，大吉大利') + '<br><span class="rp-status">' + label + '</span></div></div>' +
+        '<div class="rp-foot">红包</div>';
       c.onclick = e => { e.stopPropagation(); openRedpacket(m); };
       bubble.appendChild(c);
     }else if(t === 'transfer'){
@@ -3153,7 +3340,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     updateHeader(); setMyAvatars(); applyAppearance(); renderConvList();
     $('#cardCount').textContent = allCards().length + ' 张';
   }
-  const VIEWS = ['home','weather','map','calendar','cards','list','contacts','moments','settings','chat','info','profile','search'];
+  const VIEWS = ['home','weather','map','calendar','cards','desktop','list','contacts','moments','settings','chat','info','profile','search'];
   const TABS = ['list','contacts','moments','settings'];
   function showView(name){
     const prev = currentView;
@@ -3180,7 +3367,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(name === 'profile') renderProfile();
     if(name === 'contacts') renderContacts();
     if(name === 'moments') renderMoments();
-    if(name === 'settings'){ $('#myNameInput').value = state.settings.myName; }
+    if(name === 'settings'){ $('#myNameInput').value = state.settings.myName; $('#rpChanceInput').value = state.settings.redpacketChance; }
+    if(name === 'desktop'){ renderDesktopSettings(); }
     if(name === 'info') renderInfo();
     if(name === 'home'){ renderHome(); maybeRefreshWeather(); }
     if(name === 'weather'){ renderWeather(); maybeRefreshWeather(); }
@@ -3190,7 +3378,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   function goBack(){
     const map = {chat:'list', info:infoFrom === 'list' ? 'list' : 'chat', search:searchFrom,
-      profile:profileFrom, settings:'home', weather:'home', map:'home', calendar:'home',
+      profile:profileFrom, settings:'home', desktop:'home', weather:'home', map:'home', calendar:'home',
       cards:cardFrom === 'chat' ? 'chat' : 'settings'};
     showView(map[currentView] || 'list');
   }
@@ -3207,23 +3395,88 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const c = currentConv(); if(!c) return;
     const row = document.createElement('div'); row.className = 'msg-row ta'; row.id = 'typingRow';
     const av = document.createElement('div'); av.className = 'avatar';
-    av.style.backgroundImage = "url('" + (contact(randomSender(c)) && contact(randomSender(c)).avatar || DEFAULT_AVATAR) + "')";
+    const who = randomSender(c), k = contact(who);
+    av.style.backgroundImage = "url('" + ((k && k.avatar) || DEFAULT_AVATAR) + "')";
     const b = document.createElement('div'); b.className = 'bubble typing'; b.innerHTML = '<i></i><i></i><i></i>';
     row.appendChild(av); row.appendChild(b); $('#msgList').appendChild(row); scrollBottom();
   }
   function removeTyping(){ const t = $('#typingRow'); if(t) t.remove(); }
+  function cancelTa(){ clearTimeout(autoTimer); autoTimer = null; autoCtx = null; removeTyping(); }
+
+  /* 每个会话自己的时间范围（秒）：默认 10~30，无上限 */
+  function delayRange(c){
+    const a = Math.max(0, Math.floor(+c.minDelay));
+    const b = Math.max(a, isFinite(+c.maxDelay) ? Math.floor(+c.maxDelay) : 30);
+    return [a, b];
+  }
+  function replyDelayMs(c){
+    const r = delayRange(c);
+    return (r[0] + Math.random() * (r[1] - r[0])) * 1000;
+  }
+  /* 统一调度：ta 开口 / ta 决定收不收红包，都遵守同一时间范围 */
+  function scheduleTa(convId, action, payload){
+    const c = conv(convId); if(!c) return;
+    cancelTa();
+    const ms = replyDelayMs(c);
+    autoCtx = {convId:convId, action:action, payload:payload || null, dueAt:Date.now() + ms};
+    if(convId === state.activeConvId && currentView === 'chat') showTyping();
+    autoTimer = setTimeout(() => runTaAction(autoCtx), ms);
+  }
+  /* 用户改了最短/最长，正在等待的这一次立刻按新范围重新计时 */
+  function rescheduleTa(){
+    if(!autoCtx || !autoTimer) return;
+    const c = conv(autoCtx.convId);
+    if(!c){ cancelTa(); return; }
+    const ms = replyDelayMs(c);
+    autoCtx.dueAt = Date.now() + ms;
+    clearTimeout(autoTimer);
+    if(autoCtx.convId === state.activeConvId && currentView === 'chat') showTyping();
+    autoTimer = setTimeout(() => runTaAction(autoCtx), ms);
+  }
+  function runTaAction(ctx){
+    autoTimer = null; autoCtx = null;
+    removeTyping();
+    if(!ctx) return;
+    const c = conv(ctx.convId); if(!c) return;
+    if(ctx.action === 'reply') taAutoMessage(c);
+    else if(ctx.action === 'rpDecision') taDecideRedpacket(c, ctx.payload || {});
+    if(currentView === 'info') updateProbDue();
+  }
+  function randomCard(c){
+    const pool = allCards().filter(x => x.text !== lastTaText);
+    const card = pool[Math.floor(Math.random()*pool.length)] || allCards()[0];
+    lastTaText = card.text;
+    return {from:randomSender(c), type:'card', text:card.text, cat:card.cat};
+  }
+  /* ta 开口：按全局百分比决定发红包还是字卡 */
+  function taAutoMessage(c){
+    const chance = Math.max(0, Math.min(100, +state.settings.redpacketChance || 0));
+    if(Math.random() * 100 < chance){
+      pushMessageTo(c.id, {from:randomSender(c), type:'redpacket',
+        text:'给你留了一个红包', opened:false, rpStatus:'pending'});
+    }else{
+      pushMessageTo(c.id, randomCard(c));
+    }
+  }
+  /* 我发的红包：ta 过一会儿决定收下或拒收 */
+  function taDecideRedpacket(c, payload){
+    const m = payload.msg || (c.messages || []).find(x => x.id === payload.msgId);
+    if(!m || m.from !== 'me' || (m.rpStatus || 'pending') !== 'pending') return;
+    const accepted = Math.random() < 0.75;
+    m.opened = true; m.rpStatus = accepted ? 'accepted' : 'rejected';
+    msgPut(c.id, m).catch(()=>{});
+    save(); if(c.id === state.activeConvId && currentView === 'chat') renderAll();
+    if(accepted){
+      if(c.autoReply) pushMessageTo(c.id, randomCard(c));
+      toast('ta 收下了红包');
+    }else{
+      pushMessageTo(c.id, {from:'sys', type:'tip', text:'ta 拒收了红包，已退还'});
+      toast('ta 拒收了红包');
+    }
+  }
   function triggerAutoReply(){
     const c = currentConv(); if(!c || !c.autoReply) return;
-    const convId = c.id;
-    clearTimeout(autoTimer); showTyping();
-    autoTimer = setTimeout(() => {
-      removeTyping();
-      const target = conv(convId); if(!target) return;
-      const pool = allCards().filter(x => x.text !== lastTaText);
-      const card = pool[Math.floor(Math.random()*pool.length)] || allCards()[0];
-      lastTaText = card.text;
-      pushMessageTo(convId, {from:randomSender(target), type:'card', text:card.text, cat:card.cat});
-    }, 1000 + Math.random()*900);
+    scheduleTa(c.id, 'reply');
   }
   function sendMine(){
     const input = $('#textInput'), text = input.value.trim();
@@ -3235,21 +3488,44 @@ svg.leaflet-image-layer.leaflet-interactive path {
     triggerAutoReply();
   }
   function sendCard(card){
-    clearTimeout(autoTimer); removeTyping();
+    cancelTa();
     const c = currentConv(); if(!c){ toast('先去通讯录添加一个角色吧'); return; }
     lastTaText = card.text;
     pushMessage({from:randomSender(c), type:'card', text:card.text, cat:card.cat});
     if(currentView === 'cards') showView(cardFrom === 'chat' ? 'chat' : 'list');
   }
-  function sendSpecial(m){ if(!currentConv()){ toast('先去通讯录添加一个角色吧'); return; } clearTimeout(autoTimer); removeTyping(); pushMessage(Object.assign({from:'me'}, m)); }
+  function sendSpecial(m){
+    if(!currentConv()){ toast('先去通讯录添加一个角色吧'); return; }
+    cancelTa();
+    return pushMessage(Object.assign({from:'me'}, m));
+  }
+  /* ta 发来的红包：我可以收下或拒收；我发的只显示 ta 的决定 */
   function openRedpacket(m){
-    if(m.opened){ toast('这个红包已经拆过啦'); return; }
     const c = currentConv(); if(!c) return;
-    m.opened = true; msgPut(c.id, m).catch(()=>{});
-    const card = allCards()[Math.floor(Math.random()*allCards().length)];
-    lastTaText = card.text;
-    pushMessage({from:randomSender(c), type:'card', text:card.text, cat:card.cat});
-    save(); renderAll(); toast('拆开啦，里面是一张字卡');
+    const st = m.rpStatus || (m.opened ? 'accepted' : 'pending');
+    if(m.from === 'me'){
+      toast(st === 'pending' ? '等 ta 决定收下还是拒收' :
+        (st === 'accepted' ? 'ta 已收下这个红包' : 'ta 拒收了这个红包，已退还'));
+      return;
+    }
+    if(st !== 'pending'){
+      toast(st === 'accepted' ? '这个红包已经收下啦' : '这个红包已经拒收啦');
+      return;
+    }
+    openModal({title:'ta 发来一个红包', desc:'收下会收到 ta 的一张字卡，拒收则退还给 ta', kind:'options',
+      list:[{name:'收下'},{name:'拒收'}], onOk:i => {
+        const target = conv(c.id); if(!target) return;
+        m.opened = true; m.rpStatus = i === 0 ? 'accepted' : 'rejected';
+        msgPut(target.id, m).catch(()=>{});
+        save(); if(target.id === state.activeConvId && currentView === 'chat') renderAll();
+        if(i === 0){
+          pushMessageTo(target.id, randomCard(target));
+          toast('收下啦，里面是一张字卡');
+        }else{
+          pushMessageTo(target.id, {from:'sys', type:'tip', text:'你拒收了红包，已退还'});
+          toast('已拒收，红包退还给 ta');
+        }
+      }});
   }
 
   /* ---------- 输入栏 / 面板 ---------- */
@@ -3490,7 +3766,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const k = {id:uid(), name:name || '新角色', avatar:avatar || '', sign:''};
     state.contacts.push(k);
     const c = {id:uid(), type:'single', contactId:k.id, name:'', members:[], messages:[], _loaded:true, lastMsg:null,
-      pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:''};
+      pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30};
     unloadConv(currentConv());
     state.convs.push(c);
     state.activeConvId = c.id;
@@ -3530,7 +3806,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   function createGroup(ids, name){
     const c = {id:uid(), type:'group', contactId:'', name:name || '遇玖小群', members:ids.slice(),
-      messages:[], _loaded:true, lastMsg:null, pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:''};
+      messages:[], _loaded:true, lastMsg:null, pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30};
     unloadConv(currentConv());
     state.convs.push(c); state.activeConvId = c.id;
     save(); showView('chat'); toast('群聊「' + c.name + '」已创建');
@@ -3541,7 +3817,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const c = currentConv(); if(!c) return;
     const box = $('#infoBody');
     $('#infoTitle').textContent = c.type === 'group' ? '群聊设置' : '聊天设置';
-    let html = '<div class="group-title">仅对「' + esc(convName(c)) + '」这个会话生效 · 我的设置在遇玖底部导航「设置」</div>';
+    let html = '<div class="info-cats">' +
+      '<button data-cat="session" class="' + (infoCat === 'prob' ? '' : 'on') + '">会话</button>' +
+      '<button data-cat="prob" class="' + (infoCat === 'prob' ? 'on' : '') + '">概率</button></div>' +
+      '<div id="sessionPanel" style="' + (infoCat === 'prob' ? 'display:none' : '') + '">' +
+      '<div class="group-title">仅对「' + esc(convName(c)) + '」这个会话生效 · 我的设置在遇玖底部导航「设置」</div>';
     if(c.type === 'group'){
       html += '<div class="group-title">群成员</div><div class="member-grid" id="memberGrid">' +
         c.members.map(id => { const k = contact(id); return '<div class="member" data-member="' + id + '"><div class="m-av" style="background-image:url(\'' + ((k && k.avatar) || DEFAULT_AVATAR) + '\')"></div>' + esc(k ? k.name : '?') + '</div>'; }).join('') +
@@ -3560,10 +3840,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
     html += '<div class="row"><span class="lab" style="flex:1">置顶聊天</span><span class="switch" id="pinSwitch"><i></i></span></div>' +
       '<div class="row"><span class="lab" style="flex:1">消息免打扰</span><span class="switch" id="muteSwitch"><i></i></span></div>' +
       '<div class="row"><span class="lab" style="flex:1">自动回一张字卡</span><span class="switch" id="autoSwitch"><i></i></span></div>' +
-      '<div class="row" id="rowFindContent"><span class="lab" style="flex:1">查找聊天内容</span><span class="arrow">›</span></div></div>' +
+      '<div class="row" id="rowFindContent"><span class="lab" style="flex:1">查找聊天内容</span><span class="arrow">›</span></div>' +
+      '<div class="row" id="rowGoProb"><span class="lab" style="flex:1">ta 开口时间</span><span class="val" id="probBrief">10~30 秒</span><span class="arrow">›</span></div></div>' +
       '<div class="group-title">数据</div><div class="cells"><div class="row danger" id="rowClear">清空本会话聊天记录</div>' +
       (c.type === 'group' ? '<div class="row danger" id="rowExit">删除并退出群聊</div>' : '') + '</div>' +
-      '<div class="about">遇玖 · 每个联系人的聊天记录各自独立保存</div>';
+      '<div class="about">遇玖 · 每个联系人的聊天记录各自独立保存</div></div>' +
+      '<div class="prob-panel' + (infoCat === 'prob' ? ' show' : '') + '" id="probPanel">' +
+        '<div class="group-title">概率 · 限定 ta 发消息的时间</div>' +
+        '<div class="prob-row"><span class="lab">最短时间</span><input id="minDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最短时间秒数"><span class="unit">秒</span></div>' +
+        '<div class="prob-row"><span class="lab">最长时间</span><input id="maxDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最长时间秒数"><span class="unit">秒</span></div>' +
+        '<div class="prob-due" id="probDesc">ta 会在最短和最久之间随机挑一个秒数开口，不会超过最长时间；改完立刻按新范围重新计时。按秒算，无上限。</div>' +
+        '<div class="group-title">当前等待</div>' +
+        '<div class="prob-row"><span class="lab">下次开口</span><span class="val" id="dueVal">—</span></div>' +
+        '<div class="about">默认 10~30 秒 · 仅对「' + esc(convName(c)) + '」生效<br>ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
+      '</div>';
     box.innerHTML = html;
     if(c.type === 'group'){
       $('#memberAdd').onclick = () => {
@@ -3601,8 +3891,53 @@ svg.leaflet-image-layer.leaflet-interactive path {
     bindSwitch('#muteSwitch', () => !!c.muted, v => { c.muted = v; }, '已开启消息免打扰', '已关闭消息免打扰', renderMain);
     bindSwitch('#autoSwitch', () => !!c.autoReply, v => { c.autoReply = v; }, '对方会自动回一张字卡', '只在点字卡时开口', renderMain);
     $('#rowFindContent').onclick = () => showView('search');
+    /* 横向分类：会话 / 概率 */
+    $$('#infoBody .info-cats button').forEach(btn => btn.onclick = () => {
+      infoCat = btn.dataset.cat;
+      $$('#infoBody .info-cats button').forEach(x => x.classList.toggle('on', x === btn));
+      const prob = infoCat === 'prob';
+      $('#sessionPanel').style.display = prob ? 'none' : '';
+      $('#probPanel').classList.toggle('show', prob);
+      updateProbDue();
+    });
+    $('#rowGoProb').onclick = () => {
+      const b = $('#infoBody .info-cats button[data-cat="prob"]'); if(b) b.click();
+    };
+    /* 直接改数字：最短 / 最长秒数，无上限；改完立刻重算正在等待的那一次 */
+    const mi = $('#minDelayInput'), ma = $('#maxDelayInput');
+    mi.value = c.minDelay; ma.value = c.maxDelay;
+    const normSec = v => { const n = Math.floor(Number(v)); return (v !== '' && isFinite(n) && n >= 0) ? n : null; };
+    mi.oninput = e => {
+      const n = normSec(e.target.value); if(n === null) return;
+      c.minDelay = n;
+      if(c.maxDelay < n){ c.maxDelay = n; ma.value = n; toast('最长时间已跟着调到 ' + n + ' 秒'); }
+      save(); rescheduleTa(); syncProbBrief(c); updateProbDue();
+    };
+    ma.oninput = e => {
+      const n = normSec(e.target.value); if(n === null) return;
+      c.maxDelay = n;
+      if(c.minDelay > n){ c.minDelay = n; mi.value = n; toast('最短时间已跟着调到 ' + n + ' 秒'); }
+      save(); rescheduleTa(); syncProbBrief(c); updateProbDue();
+    };
+    mi.onchange = () => { mi.value = c.minDelay; };
+    ma.onchange = () => { ma.value = c.maxDelay; };
+    syncProbBrief(c); updateProbDue();
+
     $('#rowClear').onclick = () => { if(!window.confirm('清空「' + convName(c) + '」的聊天记录？')) return;
       c.messages = []; c.lastMsg = null; msgClearConv(c.id).catch(()=>{}); refresh(); toast('聊天已清空'); };
+  }
+
+  function syncProbBrief(c){
+    const el = $('#probBrief'); if(el) el.textContent = delayRange(c).join('~') + ' 秒';
+  }
+  function updateProbDue(){
+    const el = $('#dueVal'); if(!el) return;
+    if(autoCtx && autoTimer){
+      const left = Math.max(0, Math.ceil((autoCtx.dueAt - Date.now()) / 1000));
+      el.textContent = '约 ' + left + ' 秒后（已按当前范围）';
+    }else{
+      el.textContent = '暂时没有等待中的消息';
+    }
   }
 
   /* ---------- 查找聊天内容（仅当前会话） ---------- */
@@ -3691,6 +4026,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
+        if(action === 'desktopWallpaper'){
+          const max = 1200, scale = Math.min(1, max / Math.max(img.width, img.height));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width*scale); cv.height = Math.round(img.height*scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          state.desktop.wpImage = cv.toDataURL('image/jpeg', .78);
+          desktopChanged(); toast('壁纸已换好，回主界面看看'); return;
+        }
         if(action === 'myAvatar' || action === 'contactAvatar' || action === 'newContactAvatar'){
           const size = 160, cv = document.createElement('canvas'); cv.width = cv.height = size;
           const s = Math.min(img.width, img.height);
@@ -3782,7 +4125,37 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#appWeather').onclick = () => showView('weather');
     $('#appMap').onclick = () => showView('map');
     $('#appCalendar').onclick = () => showView('calendar');
-    $('#appSettings').onclick = () => showView('settings');
+    $('#appSettings').onclick = () => showView('desktop');
+    // 主界面「设置」：桌面美化（与遇玖内设置隔离）
+    $('#wpPicks').onclick = e => {
+      const custom = e.target.closest('[data-custom]');
+      if(custom){ pickFile('desktopWallpaper','image/*'); return; }
+      const b = e.target.closest('[data-wp]'); if(!b) return;
+      state.desktop.wp = +b.dataset.wp; state.desktop.wpImage = ''; desktopChanged();
+      toast('壁纸：' + DESKTOP_WALLPAPERS[state.desktop.wp].name);
+    };
+    $('#rowWallpaperImage').onclick = () => pickFile('desktopWallpaper','image/*');
+    $('#rowWallpaperClear').onclick = () => {
+      if(!state.desktop.wpImage){ toast('现在用的就是预设壁纸'); return; }
+      state.desktop.wpImage = ''; desktopChanged(); toast('已清除自定义壁纸');
+    };
+    $('#accentPicks').onclick = e => {
+      const b = e.target.closest('[data-accent]'); if(!b) return;
+      state.desktop.accent = +b.dataset.accent; desktopChanged();
+      toast('点缀色：' + DESKTOP_ACCENTS[state.desktop.accent].name);
+    };
+    [['#iconShapeSeg','shape'],['#iconSizeSeg','size'],['#colsSeg','cols']].forEach(([sel,key]) => {
+      $(sel).onclick = e => {
+        const b = e.target.closest('button'); if(!b) return;
+        state.desktop[key] = +b.dataset.v; desktopChanged();
+      };
+    });
+    bindSwitch('#desktopHintSwitch', () => state.desktop.hint !== false,
+      v => { state.desktop.hint = v; }, '', '', () => { applyDesktop(); });
+    $('#rowDesktopReset').onclick = () => {
+      if(!window.confirm('恢复默认壁纸、图标和点缀色？')) return;
+      state.desktop = defaultDesktop(); desktopChanged(); toast('桌面已恢复默认');
+    };
     $('#btnWeatherBack').onclick = () => showView('home');
     $('#btnMapBack').onclick = () => showView('home');
     $('#btnCalBack').onclick = () => showView('home');
@@ -3901,6 +4274,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
     // 设置
     $('#meHead').onclick = () => $('#myNameInput').focus();
     $('#myNameInput').oninput = e => { state.settings.myName = e.target.value; save(); renderMain(); };
+    $('#rpChanceInput').value = state.settings.redpacketChance;
+    $('#rpChanceInput').oninput = e => {
+      if(e.target.value === '') return;
+      const n = Math.floor(Number(e.target.value));
+      state.settings.redpacketChance = isFinite(n) ? Math.max(0, Math.min(100, n)) : 30;
+      save();
+    };
+    $('#rpChanceInput').onchange = e => {
+      e.target.value = state.settings.redpacketChance;
+      toast('ta 发红包的概率：' + state.settings.redpacketChance + '%');
+    };
+
     $('#rowRelocate').onclick = () => { if(currentView !== 'map' && currentView !== 'weather') showView('weather'); locateWeather(true); };
     $('#rowMyAvatar').onclick = () => pickFile('myAvatar','image/*');
     bindSwitch('#globalAutoSwitch', () => !!state.settings.autoReply, v => { state.settings.autoReply = v; }, '新建会话会自动回字卡', '新建会话默认不自动回字卡', applyAppearance);
@@ -3943,7 +4328,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
       else if(a === 'call') openModal({title:'通话', desc:'选择通话方式（模拟）', kind:'options',
         list:[{name:'语音通话'},{name:'视频通话'}], onOk:v => startCall(v === 0 ? 'voice' : 'video')});
       else if(a === 'location') sendSpecial({type:'location'});
-      else if(a === 'redpacket') sendSpecial({type:'redpacket', text:'恭喜发财，大吉大利', opened:false});
+      else if(a === 'redpacket'){
+      const rp = sendSpecial({type:'redpacket', text:'恭喜发财，大吉大利', opened:false, rpStatus:'pending'});
+      if(rp && currentConv()) scheduleTa(state.activeConvId, 'rpDecision', {msgId:rp.id, msg:rp});
+    }
       else if(a === 'transfer') openModal({title:'转账给 ' + convName(currentConv()), desc:'只是个心意，不涉及真实金额', kind:'input', onOk:v => {
         sendSpecial({type:'transfer', amount:/^\d+(\.\d{1,2})?$/.test(v) ? v : '0.00', received:false});
       }});
@@ -4089,9 +4477,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   await init();
   renderBgPicks(); bind(); tick(); scheduleHisWeather();
   setInterval(tick, 30000);
+  setInterval(() => { if(currentView === 'info' && infoCat === 'prob') updateProbDue(); }, 1000);
   setInterval(() => { if(['home','weather'].indexOf(currentView) >= 0) fetchWeather(); }, 600000);
   window.addEventListener('pagehide', () => saveNow());
-  renderCats(); renderCards(); renderAll(); showView('home');
+  renderCats(); renderCards(); renderAll(); applyDesktop(); showView('home');
 })();
 </script>
 </body>
