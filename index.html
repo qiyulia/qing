@@ -1021,6 +1021,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .msg-wrap{max-width:calc(100% - 98px);display:flex;flex-direction:column}
   .msg-row.me .msg-wrap{align-items:flex-end}
   .msg-name{font-size:11px;color:#9a9a9a;margin:0 0 4px 2px;line-height:1}
+  /* 气泡下方已读状态：我方的靠右下，ta 的靠左下 */
+  .msg-status{font-size:10px;line-height:1.35;margin:3px 2px 0;color:#a6a6a6;user-select:none;white-space:nowrap}
+  .msg-row.me .msg-status{text-align:right}
+  .msg-row.ta .msg-status{text-align:left}
+  .msg-status.st-unread{color:#989898}
+  .msg-status.st-read{color:#adadad}
+  .msg-status.st-no-reply{color:#c08a45}
   .avatar{width:40px;height:40px;flex:0 0 40px;border-radius:4px;background:#c8c8cc center/cover no-repeat;align-self:flex-start}
   .bubble{position:relative;background:var(--card);border-radius:5px;padding:9px 12px;font-size:var(--fs);line-height:1.55;word-break:break-word;white-space:pre-wrap}
   .msg-row.me .bubble{background:var(--green)}
@@ -1838,7 +1845,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     geo:defaultGeo(), weather:defaultWeather(), hisWeather:null,
     map:defaultMap(), calendar:defaultCalendar(), desktop:defaultDesktop()
   };
-  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, burstTimers = [], activeCat = '全部', activeGroup = 'chat', cardAddCat = '自定义', infoCat = 'session';
+  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, burstTimers = [], readTimers = [], enterReadTimer = null, enterReadConvId = null, activeCat = '全部', activeGroup = 'chat', cardAddCat = '自定义', infoCat = 'session';
   let cardMode = 'manage', cardFrom = 'settings', cardSelected = new Set(), cardAddOpen = false;
   let pendingFile = null, quoteTarget = null, toastTimer = null;
   let currentView = 'list', currentTab = 'list';
@@ -2273,6 +2280,28 @@ svg.leaflet-image-layer.leaflet-interactive path {
       bubble.appendChild(c);
     }
   }
+  /* 读状态：我方 unread / read / read-no-reply；ta 方 unread / read。旧消息默认为已读 */
+  function readStateOf(m){
+    if(m.readState) return m.readState;
+    return 'read';
+  }
+  function statusText(m){
+    const s = readStateOf(m);
+    if(m.from === 'me') return s === 'read-no-reply' ? '已读不回' : (s === 'read' ? '已读' : '未读');
+    return s === 'read' ? '已读' : '未读';
+  }
+  function statusClass(m){
+    const s = readStateOf(m);
+    return s === 'read-no-reply' ? 'st-no-reply' : (s === 'read' ? 'st-read' : 'st-unread');
+  }
+  function refreshStatusDom(c){
+    if(!c || !c._loaded) return;
+    [...document.querySelectorAll('#msgList .msg-row')].forEach(row => {
+      const m = (c.messages || []).find(x => x.id === row.dataset.id);
+      const el = row.querySelector('.msg-status');
+      if(m && el){ el.className = 'msg-status ' + statusClass(m); el.textContent = statusText(m); }
+    });
+  }
   function appendMessage(m, c){
     const list = $('#msgList');
     if(m.from === 'sys'){ list.appendChild(sysNode(m)); return; }
@@ -2304,6 +2333,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
       bubble.appendChild(span);
     }
     wrap.appendChild(bubble);
+    const st = document.createElement('div');
+    st.className = 'msg-status ' + statusClass(m); st.textContent = statusText(m);
+    wrap.appendChild(st);
     row.appendChild(av); row.appendChild(wrap); list.appendChild(row);
   }
   function renderAll(){
@@ -2324,9 +2356,59 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }else c.messages.forEach(m => appendMessage(m, c));
     updateHeader(); renderConvList(); scrollBottom();
   }
+  /* ---------- 已读状态机 ---------- */
+  function setReadState(convId, msg, st){
+    const c = conv(convId); if(!c || !msg || msg.from === 'sys') return;
+    const m = (c._loaded ? (c.messages || []).find(x => x.id === msg.id) : null) || msg;
+    if(m.readState === st) return;
+    m.readState = st;
+    msgPut(convId, m).catch(()=>{});
+    save();
+    const row = [...document.querySelectorAll('#msgList .msg-row')].find(r => r.dataset.id === msg.id);
+    if(row){
+      const el = row.querySelector('.msg-status');
+      if(el){ el.className = 'msg-status ' + statusClass(m); el.textContent = statusText(m); }
+    }
+  }
+  function scheduleRead(convId, msg, delay, stateFn){
+    const t = setTimeout(() => {
+      readTimers = readTimers.filter(x => x !== t);
+      setReadState(convId, msg, typeof stateFn === 'function' ? stateFn() : stateFn);
+    }, delay);
+    readTimers.push(t);
+  }
+  /* 我方消息：ta 看过后是「已读」还是「已读不回」——看 ta 会不会/有没有回 */
+  function meReadFinal(c, msg){
+    const later = (c._loaded ? c.messages : []).some(x =>
+      x.from !== 'me' && x.from !== 'sys' && x.ts >= msg.ts && x.id !== msg.id);
+    if(later) return 'read';
+    return c.autoReply === false ? 'read-no-reply' : 'read';
+  }
+  /* 进入聊天：0.7 秒后把该会话里 ta 发来的未读消息统一标为已读 */
+  function scheduleEnterRead(c){
+    if(!c) return;
+    /* 同一次进入只计一次 0.7 秒，异步载入聊天记录不会把计时器重置 */
+    if(enterReadTimer && enterReadConvId === c.id) return;
+    clearTimeout(enterReadTimer);
+    enterReadConvId = c.id;
+    const target = c;
+    enterReadTimer = setTimeout(() => {
+      enterReadTimer = null; enterReadConvId = null;
+      if(currentView !== 'chat' || currentConv() !== target) return;
+      let changed = false;
+      (target._loaded ? target.messages : []).forEach(m => {
+        if(m.from !== 'me' && m.from !== 'sys' && m.readState !== 'read'){
+          m.readState = 'read'; msgPut(target.id, m).catch(()=>{}); changed = true;
+        }
+      });
+      if(changed){ save(); refreshStatusDom(target); }
+    }, 700);
+  }
+
   function pushMessageTo(convId, m){
     const c = conv(convId); if(!c) return null;
     const full = Object.assign({id:uid(), ts:Date.now()}, m);
+    if(full.from !== 'sys' && full.readState === undefined) full.readState = 'unread';
     msgPut(convId, full).catch(()=>{});
     if(c._loaded) c.messages.push(full);
     if(full.from !== 'sys') c.lastMsg = Object.assign({}, full);
@@ -2337,6 +2419,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
       c.unread++; save();
     }
     renderConvList();
+    /* 在聊天界面：先未读，0.5 秒后我方→已读/已读不回，ta 方→已读。
+       不在聊天界面时 ta 的消息保持未读，等进入聊天 0.7 秒后再标已读。 */
+    if(full.from !== 'sys'){
+      const inChat = convId === state.activeConvId && currentView === 'chat';
+      if(inChat){
+        scheduleRead(convId, full, 500,
+          full.from === 'me' ? (() => meReadFinal(c, full)) : 'read');
+      }
+    }
     return full;
   }
   const pushMessage = m => pushMessageTo(state.activeConvId, m);
@@ -3423,8 +3514,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     renderMain();
     if(name === 'chat'){
       const c = currentConv();
-      if(c){ c.unread = 0; save(); renderAll(); ensureLoaded(c).then(() => {
-        if(currentView === 'chat' && currentConv() === c) renderAll();
+      if(c){ c.unread = 0; save(); renderAll(); scheduleEnterRead(c); ensureLoaded(c).then(() => {
+        if(currentView === 'chat' && currentConv() === c){ renderAll(); scheduleEnterRead(c); }
       }); }
     }
     if(name === 'search') renderSearch('');
