@@ -1845,7 +1845,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     geo:defaultGeo(), weather:defaultWeather(), hisWeather:null,
     map:defaultMap(), calendar:defaultCalendar(), desktop:defaultDesktop()
   };
-  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, burstTimers = [], readTimers = [], enterReadTimer = null, enterReadConvId = null, activeCat = '全部', activeGroup = 'chat', cardAddCat = '自定义', infoCat = 'session';
+  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, burstTimers = [], burstQueue = [], readTimers = [], enterReadTimer = null, enterReadConvId = null, activeCat = '全部', activeGroup = 'chat', cardAddCat = '自定义', infoCat = 'session';
   let cardMode = 'manage', cardFrom = 'settings', cardSelected = new Set(), cardAddOpen = false;
   let pendingFile = null, quoteTarget = null, toastTimer = null;
   let currentView = 'list', currentTab = 'list';
@@ -3556,8 +3556,39 @@ svg.leaflet-image-layer.leaflet-interactive path {
     row.appendChild(av); row.appendChild(b); $('#msgList').appendChild(row); scrollBottom();
   }
   function removeTyping(){ const t = $('#typingRow'); if(t) t.remove(); }
-  function cancelBurst(){ burstTimers.forEach(clearTimeout); burstTimers = []; }
+  function cancelBurst(){ burstTimers.forEach(clearTimeout); burstTimers = []; burstQueue = []; }
   function cancelTa(){ clearTimeout(autoTimer); autoTimer = null; autoCtx = null; cancelBurst(); removeTyping(); }
+  /* 一次开口的一批消息：每条都在 [最短,最长] 里各自挑一个秒数，整体不超过最长时间 */
+  function planBurst(convId, n, firstMs, maxMs){
+    burstQueue = [];
+    for(let i = 0; i < n; i++){
+      const d = i === 0 ? firstMs : firstMs + Math.random() * Math.max(0, maxMs - firstMs);
+      burstQueue.push({convId:convId, delay:Math.max(0, d)});
+    }
+    startBurstTimers();
+  }
+  function startBurstTimers(){
+    burstTimers.forEach(clearTimeout); burstTimers = [];
+    burstQueue.slice().forEach(item => {
+      const t = setTimeout(() => {
+        burstTimers = burstTimers.filter(x => x !== t);
+        burstQueue = burstQueue.filter(x => x !== item);
+        const c = conv(item.convId); if(c) taEmitOne(c);
+        if(!burstQueue.length) removeTyping();
+      }, item.delay);
+      burstTimers.push(t);
+    });
+  }
+  /* 改了最短/最长：还没发出的每一条都按新范围重新抽时间 */
+  function rescheduleBurst(){
+    if(!burstQueue.length) return;
+    const c = conv(burstQueue[0].convId); if(!c){ cancelBurst(); return; }
+    const r = delayRange(c), maxMs = r[1] * 1000, first = replyDelayMs(c);
+    burstQueue.forEach((item, i) => {
+      item.delay = i === 0 ? first : first + Math.random() * Math.max(0, maxMs - first);
+    });
+    startBurstTimers();
+  }
 
   /* 每个会话自己的时间范围（秒）：默认 10~30，无上限 */
   function delayRange(c){
@@ -3573,13 +3604,22 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function scheduleTa(convId, action, payload){
     const c = conv(convId); if(!c) return;
     cancelTa();
+    if(action === 'reply'){
+      /* 一次开口 1~连发上限 条，每条各自在 [最短,最长] 内随机，不会超过最长时间 */
+      const n = 1 + Math.floor(Math.random() * burstMax(c));
+      const r = delayRange(c);
+      if(convId === state.activeConvId && currentView === 'chat') showTyping();
+      planBurst(convId, n, replyDelayMs(c), r[1] * 1000);
+      return;
+    }
     const ms = replyDelayMs(c);
     autoCtx = {convId:convId, action:action, payload:payload || null, dueAt:Date.now() + ms};
     if(convId === state.activeConvId && currentView === 'chat') showTyping();
     autoTimer = setTimeout(() => runTaAction(autoCtx), ms);
   }
-  /* 用户改了最短/最长，正在等待的这一次立刻按新范围重新计时 */
+  /* 用户改了最短/最长，等待中的消息立刻按新范围重新计时 */
   function rescheduleTa(){
+    rescheduleBurst();
     if(!autoCtx || !autoTimer) return;
     const c = conv(autoCtx.convId);
     if(!c){ cancelTa(); return; }
@@ -3594,12 +3634,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     removeTyping();
     if(!ctx) return;
     const c = conv(ctx.convId); if(!c) return;
-    if(ctx.action === 'reply') taAutoMessage(c);
-    else if(ctx.action === 'rpDecision') taDecideRedpacket(c, ctx.payload || {});
+    if(ctx.action === 'rpDecision') taDecideRedpacket(c, ctx.payload || {});
     else if(ctx.action === 'trDecision') taDecideTransfer(c, ctx.payload || {});
     else if(ctx.action === 'momentLike') taReactMoment(c, ctx.payload || {});
     else if(ctx.action === 'pat') taReplyPat(c);
-    if(currentView === 'info') updateProbDue();
   }
   /* 转账金额：先在普通随机里掷一次「特殊数字总概率」；
      命中后从 5 个特殊数字里各 20% 再抽一个；否则 1~8 位随机整数 */
@@ -3672,17 +3710,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     save(); if(currentView === 'moments') renderMoments();
     toast('ta 看了你的朋友圈');
   }
-  /* 每次开口连发几条：1~burstMax（最多 3），每条各自独立投掷；填 1 就只发一条 */
+  /* 每次开口的条数上限：最多 3，改成 1 就只发一条 */
   function burstMax(c){ return Math.max(1, Math.min(3, Math.floor(+c.burstMax || 3))); }
-  function taAutoMessage(c){
-    cancelBurst();
-    const n = 1 + Math.floor(Math.random() * burstMax(c));
-    for(let i = 0; i < n; i++){
-      const t = setTimeout(() => { burstTimers = burstTimers.filter(x => x !== t); taEmitOne(c); },
-                           i * (240 + Math.floor(Math.random() * 220)));
-      burstTimers.push(t);
-    }
-  }
   /* 单条投掷：拍一拍 → 红包(全局) → 转账 → 朋友圈 → 字卡 */
   function taEmitOne(c){
     if(Math.random() * 100 < patChance(c)){ taPat(c); return; }
@@ -4172,9 +4201,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         '<div class="prob-row"><span class="lab">ta 发朋友圈冷却</span><input id="momentCooldownInput" type="number" inputmode="numeric" min="0" step="1" aria-label="ta 发朋友圈冷却秒数"><span class="unit">秒</span></div>' +
         '<div class="prob-row"><span class="lab">每次发朋友圈字卡数</span><input id="momentCardsInput" type="number" inputmode="numeric" min="1" max="50" step="1" aria-label="每次发朋友圈字卡数"><span class="unit">张</span></div>' +
         '<div class="prob-row"><span class="lab">ta 每次连发上限</span><input id="burstMaxInput" type="number" inputmode="numeric" min="1" max="3" step="1" aria-label="ta 每次连发上限"><span class="unit">条</span></div>' +
-        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会连发 1~「连发上限」条（上限最多 3，改成 1 就永远只发一条），每条各自独立投掷。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。</div>' +
-        '<div class="group-title">当前等待</div>' +
-        '<div class="prob-row"><span class="lab">下次开口</span><span class="val" id="dueVal">—</span></div>' +
+        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会发 1~「连发上限」条（最多 3，改成 1 就永远只发一条）：每一条都在最短~最长之间各自随机挑一个秒数，不会超过最长时间，改完立即按新范围重新计时，每条各自独立投掷。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。</div>' +
         '<div class="about">默认：10~30 秒 · 拍一拍 20% · 转账 20% · 朋友圈 50% · 特殊数字 20% · 冷却 60 秒 · 1 张字卡 · 连发上限 3 条<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
       '</div>';
     box.innerHTML = html;
@@ -4221,7 +4248,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       const prob = infoCat === 'prob';
       $('#sessionPanel').style.display = prob ? 'none' : '';
       $('#probPanel').classList.toggle('show', prob);
-      updateProbDue();
+      
     });
     $('#rowGoProb').onclick = () => {
       const b = $('#infoBody .info-cats button[data-cat="prob"]'); if(b) b.click();
@@ -4234,13 +4261,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
       const n = normSec(e.target.value); if(n === null) return;
       c.minDelay = n;
       if(c.maxDelay < n){ c.maxDelay = n; ma.value = n; toast('最长时间已跟着调到 ' + n + ' 秒'); }
-      save(); rescheduleTa(); syncProbBrief(c); updateProbDue();
+      save(); rescheduleTa(); syncProbBrief(c); 
     };
     ma.oninput = e => {
       const n = normSec(e.target.value); if(n === null) return;
       c.maxDelay = n;
       if(c.minDelay > n){ c.minDelay = n; mi.value = n; toast('最短时间已跟着调到 ' + n + ' 秒'); }
-      save(); rescheduleTa(); syncProbBrief(c); updateProbDue();
+      save(); rescheduleTa(); syncProbBrief(c); 
     };
     mi.onchange = () => { mi.value = c.minDelay; };    /* ta 拍一拍的概率：直接填数字，百分比，仅对当前会话生效 */
     const pi = $('#patChanceInput');
@@ -4296,7 +4323,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       c.burstMax = isFinite(n) ? Math.max(1, Math.min(3, n)) : 3; save();
     };
     bm.onchange = e => { e.target.value = c.burstMax; toast('ta 每次连发：1~' + c.burstMax + ' 条'); };
-    syncProbBrief(c); updateProbDue();
+    syncProbBrief(c); 
 
     $('#rowClear').onclick = () => { if(!window.confirm('清空「' + convName(c) + '」的聊天记录？')) return;
       c.messages = []; c.lastMsg = null; msgClearConv(c.id).catch(()=>{}); refresh(); toast('聊天已清空'); };
@@ -4304,15 +4331,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   function syncProbBrief(c){
     const el = $('#probBrief'); if(el) el.textContent = delayRange(c).join('~') + ' 秒';
-  }
-  function updateProbDue(){
-    const el = $('#dueVal'); if(!el) return;
-    if(autoCtx && autoTimer){
-      const left = Math.max(0, Math.ceil((autoCtx.dueAt - Date.now()) / 1000));
-      el.textContent = '约 ' + left + ' 秒后（已按当前范围）';
-    }else{
-      el.textContent = '暂时没有等待中的消息';
-    }
   }
 
   /* ---------- 查找聊天内容（仅当前会话） ---------- */
@@ -4891,7 +4909,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   await init();
   renderBgPicks(); bind(); tick(); scheduleHisWeather();
   setInterval(tick, 30000);
-  setInterval(() => { if(currentView === 'info' && infoCat === 'prob') updateProbDue(); }, 1000);
+
   setInterval(() => { if(['home','weather'].indexOf(currentView) >= 0) fetchWeather(); }, 600000);
   window.addEventListener('pagehide', () => saveNow());
   renderCats(); renderCards(); renderAll(); applyDesktop(); showView('home');
