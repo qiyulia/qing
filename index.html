@@ -1260,19 +1260,30 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .viewer img{max-width:100%;max-height:82%;object-fit:contain}
   .viewer .v-close{position:absolute;top:16px;right:18px;color:#fff;font-size:28px}
   .viewer .v-save{position:absolute;bottom:26px;color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:7px 18px}
-  .call{position:absolute;inset:0;z-index:1440;background:linear-gradient(165deg,#39434c,#171b20 70%);display:none;flex-direction:column;align-items:center;color:#fff}
-  .call.show{display:flex}
+  /* 通话：不铺满屏幕，四周留边、更短、圆角卡片 */
+  .call{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);width:calc(100% - 46px);max-width:330px;height:min(470px,calc(100% - 96px));z-index:1440;background:linear-gradient(165deg,#39434c,#171b20 70%);display:flex;flex-direction:column;align-items:center;color:#fff;border-radius:28px;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .24s ease,transform .24s cubic-bezier(.2,.9,.3,1.2)}
+  .call.show{visibility:visible;opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
   .call.video{background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.12),transparent 55%),linear-gradient(165deg,#46525d,#171b20 72%)}
-  .c-self{display:none;position:absolute;right:16px;top:78px;width:62px;height:84px;border-radius:8px;background:#c8c8cc center/cover no-repeat;border:1px solid rgba(255,255,255,.5);z-index:2}
+  .c-self{display:none;position:absolute;right:14px;top:58px;width:52px;height:70px;border-radius:10px;background:#c8c8cc center/cover no-repeat;border:1px solid rgba(255,255,255,.5);z-index:2}
   .call.video .c-self{display:block}
-  .c-top{width:100%;padding:50px 18px 0;font-size:12px;opacity:.7;display:flex;justify-content:space-between;position:relative;z-index:1}
-  .c-av{width:92px;height:92px;border-radius:12px;background:#c8c8cc center/cover no-repeat;margin-top:44px}
-  .c-name{font-size:21px;margin-top:14px}
-  .c-state{font-size:13px;opacity:.72;margin-top:9px;min-height:18px}
-  .c-actions{display:flex;gap:34px;margin-top:auto;margin-bottom:26px}
-  .c-mini{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;opacity:.85}
-  .c-mini span{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:21px}
-  .c-hangup{width:66px;height:66px;border-radius:50%;background:#f0544f;display:flex;align-items:center;justify-content:center;font-size:25px;margin:0 auto 54px}
+  .c-top{width:100%;padding:16px 20px 0;font-size:12px;opacity:.7;display:flex;justify-content:space-between;position:relative;z-index:1;box-sizing:border-box}
+  .c-av{width:78px;height:78px;border-radius:18px;background:#c8c8cc center/cover no-repeat;margin-top:30px}
+  .c-name{font-size:20px;margin-top:14px}
+  .c-state{font-size:12.5px;opacity:.72;margin-top:8px;min-height:18px}
+  .c-actions{display:flex;gap:22px;margin-top:auto;margin-bottom:16px}
+  .c-mini{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;opacity:.85}
+  .c-mini span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .c-hangup{width:56px;height:56px;border-radius:50%;background:#f0544f;display:flex;align-items:center;justify-content:center;font-size:23px;margin:0 auto 22px;flex-shrink:0}
+  /* 来电：接听 / 拒接 */
+  .c-btns{display:none;gap:44px;margin:0 auto 24px;align-items:center}
+  .call.incoming .c-actions{display:none}
+  .call.incoming > .c-hangup{display:none}
+  .call.incoming .c-av{margin-top:52px}
+  .call.incoming .c-btns{display:flex;margin-top:auto;margin-bottom:34px}
+  .call.incoming .c-btns .c-hangup{margin:0}
+  .c-answer{width:56px;height:56px;border-radius:50%;background:#07c160;display:flex;align-items:center;justify-content:center;font-size:23px;color:#fff}
+  .c-btn-lab{font-size:11px;opacity:.8;text-align:center;margin-top:7px}
+  .c-btns>div{display:flex;flex-direction:column;align-items:center}
   .camera{position:absolute;inset:0;z-index:1440;background:#000;display:none;flex-direction:column;align-items:center}
   .camera.show{display:flex}
   .camera video{flex:1;width:100%;object-fit:cover;min-height:0}
@@ -1662,6 +1673,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="c-mini" id="callVideo"><span>📷</span>切视频</div>
       </div>
       <div class="c-hangup" id="callHangup">⌄</div>
+      <div class="c-btns" id="callBtns">
+        <div><div class="c-hangup" id="callReject">⌄</div><div class="c-btn-lab">拒接</div></div>
+        <div><div class="c-answer" id="callAnswer">⌃</div><div class="c-btn-lab">接听</div></div>
+      </div>
     </div>
     <div class="camera" id="cameraOverlay"><video id="camVideo" autoplay playsinline muted></video><div class="cam-bar"><span class="cam-close" id="camClose">取消</span><div class="cam-shot" id="camShot"></div><span class="cam-close" id="camFlip">切换</span></div></div>
     <div class="toast" id="toast"></div>
@@ -1850,7 +1865,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   let pendingFile = null, quoteTarget = null, toastTimer = null;
   let currentView = 'list', currentTab = 'list';
   let menuMsgId = null, pressTimer = null, pressStart = null;
-  let callSeconds = 0, callTicker = null, callConnected = false, callType = 'voice';
+  let callSeconds = 0, callTicker = null, callConnected = false, callType = 'voice', callIncoming = false, callConvId = null;
   let camStream = null, viewerSrc = '';
   let modalAction = null, modalKind = 'input', modalSelected = [], modalAvatar = '';
   let profileContactId = '', searchFrom = 'chat', profileFrom = 'contacts', infoFrom = 'chat';
@@ -1973,7 +1988,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         ],
         pinned:false, muted:false, unread:0, hidden:false, autoReply:true, notice:'', minDelay:10, maxDelay:30,
         patChance:20, transferChance:20, momentChance:50, specialChance:20,
-        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5
+        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5, callChance:15
       }],
       activeConvId:'c1'
     };
@@ -2058,6 +2073,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
       /* ta 主动发消息的间隔（分钟）：0 = 关闭 */
       if(!isFinite(+c.proactiveMin)) c.proactiveMin = 5;
       c.proactiveMin = Math.max(0, Math.floor(+c.proactiveMin));
+      /* ta 主动打电话的概率（%）：0 = 只发字卡 */
+      if(!isFinite(+c.callChance)) c.callChance = 15;
+      c.callChance = Math.max(0, Math.min(100, Math.floor(+c.callChance)));
     });
     if(!isFinite(+state.settings.redpacketChance)) state.settings.redpacketChance = 30;
     if(!state.convs.some(c => c.id === state.activeConvId)) state.activeConvId = state.convs[0].id;
@@ -3607,6 +3625,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   /* ---------- ta 主动发消息：按分钟计时，不依赖我开口 ---------- */
   function proactiveMin(c){ return Math.max(0, Math.floor(+c.proactiveMin || 0)); }
+  function callChance(c){ return Math.max(0, Math.min(100, +c.callChance || 0)); }
   /* 到点发一批：1~连发上限 条，每条从字卡库随机挑，条间短随机间隔 */
   function taProactive(c){
     const n = 1 + Math.floor(Math.random() * burstMax(c));
@@ -3633,7 +3652,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     proactiveTimer = setTimeout(() => {
       proactiveTimer = null;
       const target = conv(proactiveConvId);
-      if(target) taProactive(target);
+      if(target){
+        /* 到点先掷主动打电话概率：命中就来一通语音电话，没命中照常发字卡 */
+        if(Math.random() * 100 < callChance(target)) incomingCall(target);
+        else taProactive(target);
+      }
       armProactive();
     }, mins * 60000);
   }
@@ -4152,7 +4175,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const c = {id:uid(), type:'single', contactId:k.id, name:'', members:[], messages:[], _loaded:true, lastMsg:null,
       pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30,
         patChance:20, transferChance:20, momentChance:50, specialChance:20,
-        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5};
+        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5, callChance:15};
     unloadConv(currentConv());
     state.convs.push(c);
     state.activeConvId = c.id;
@@ -4194,7 +4217,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const c = {id:uid(), type:'group', contactId:'', name:name || '遇玖小群', members:ids.slice(),
       messages:[], _loaded:true, lastMsg:null, pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30,
         patChance:20, transferChance:20, momentChance:50, specialChance:20,
-        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5};
+        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5, callChance:15};
     unloadConv(currentConv());
     state.convs.push(c); state.activeConvId = c.id;
     save(); showView('chat'); toast('群聊「' + c.name + '」已创建');
@@ -4245,8 +4268,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         '<div class="prob-row"><span class="lab">每次发朋友圈字卡数</span><input id="momentCardsInput" type="number" inputmode="numeric" min="1" max="50" step="1" aria-label="每次发朋友圈字卡数"><span class="unit">张</span></div>' +
         '<div class="prob-row"><span class="lab">ta 每次连发上限</span><input id="burstMaxInput" type="number" inputmode="numeric" min="1" max="3" step="1" aria-label="ta 每次连发上限"><span class="unit">条</span></div>' +
         '<div class="prob-row"><span class="lab">ta 主动发消息</span><input id="proactiveMinInput" type="number" inputmode="numeric" min="0" step="1" aria-label="ta 主动发消息间隔分钟数"><span class="unit">分钟</span></div>' +
-        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会发 1~「连发上限」条（最多 3，改成 1 就永远只发一条）：每一条都在最短~最长之间各自随机挑一个秒数，不会超过最长时间，改完立即按新范围重新计时，每条各自独立投掷。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。另外每隔「ta 主动发消息」的分钟数，ta 会不依赖你开口、主动从字卡库随机挑字卡发来 1~连发上限 条；填 0 关闭，改完立即按新分钟数重新计时。</div>' +
-        '<div class="about">默认：10~30 秒 · 拍一拍 20% · 转账 20% · 朋友圈 50% · 特殊数字 20% · 冷却 60 秒 · 1 张字卡 · 连发上限 3 条 · 主动发消息 5 分钟<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
+        '<div class="prob-row"><span class="lab">ta 主动打电话的概率</span><input id="callChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 主动打电话的概率百分比"><span class="unit">%</span></div>' +
+        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会发 1~「连发上限」条（最多 3，改成 1 就永远只发一条）：每一条都在最短~最长之间各自随机挑一个秒数，不会超过最长时间，改完立即按新范围重新计时，每条各自独立投掷。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。另外每隔「ta 主动发消息」的分钟数，ta 会不依赖你开口主动找你：先按「ta 主动打电话的概率」掷一次，命中就打来一通语音电话（这一轮不再发字卡），没命中就从字卡库随机挑字卡发来 1~连发上限 条；分钟数填 0 则两者都关闭，概率填 0 就只发字卡，改完立即按新数字生效。</div>' +
+        '<div class="about">默认：10~30 秒 · 拍一拍 20% · 转账 20% · 朋友圈 50% · 特殊数字 20% · 冷却 60 秒 · 1 张字卡 · 连发上限 3 条 · 主动发消息 5 分钟 · 主动打电话 15%<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
       '</div>';
     box.innerHTML = html;
     if(c.type === 'group'){
@@ -4378,7 +4402,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
     };
     pm.onchange = e => {
       e.target.value = c.proactiveMin;
-      toast(c.proactiveMin ? ('ta 每 ' + c.proactiveMin + ' 分钟主动发一次字卡') : '已关闭 ta 主动发消息');
+      toast(c.proactiveMin ? ('ta 每 ' + c.proactiveMin + ' 分钟主动找你一次') : '已关闭 ta 主动发消息与来电');
+    };
+    /* ta 主动打电话的概率：直接填数字，默认 15%，0% 只发字卡 */
+    const cc = $('#callChanceInput');
+    cc.value = c.callChance;
+    cc.oninput = e => {
+      if(e.target.value === '') return;
+      const n = Math.floor(Number(e.target.value));
+      c.callChance = isFinite(n) ? Math.max(0, Math.min(100, n)) : 15;
+      save();
+    };
+    cc.onchange = e => {
+      e.target.value = c.callChance;
+      toast('ta 主动打电话：' + c.callChance + '%');
     };
     syncProbBrief(c); 
 
@@ -4549,8 +4586,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   function startCall(type){
     const c = currentConv(); if(!c) return;
-    callType = type; callSeconds = 0; callConnected = false;
+    if($('#callOverlay').classList.contains('show')){ toast('正在进行一通通话'); return; }
+    callType = type; callSeconds = 0; callConnected = false; callIncoming = false; callConvId = c.id;
     $('#callMode').textContent = type === 'video' ? '视频通话' : '语音通话';
+    $('#callOverlay').classList.remove('incoming');
     $('#callOverlay').classList.toggle('video', type === 'video');
     $('#callName').textContent = convName(c);
     $('#callAvatar').style.backgroundImage = "url('" + convAvatarUrl(c) + "')";
@@ -4563,12 +4602,46 @@ svg.leaflet-image-layer.leaflet-interactive path {
       callTicker = setInterval(() => { callSeconds++; $('#callTimer').textContent = pad(Math.floor(callSeconds/60)) + ':' + pad(callSeconds%60); }, 1000);
     }, 1400);
   }
+  /* ta 主动来电：圆角卡片浮层，不铺满屏幕；接听后才开始计时 */
+  function incomingCall(c){
+    const ov = $('#callOverlay');
+    if(ov.classList.contains('show')){
+      pushMessageTo(c.id, {from:'sys', type:'tip', text:'「' + convName(c) + '」来电未接'});
+      return;
+    }
+    clearInterval(callTicker); callTicker = null;
+    callType = 'voice'; callSeconds = 0; callConnected = false; callIncoming = true; callConvId = c.id;
+    ov.classList.remove('video'); ov.classList.add('incoming', 'show');
+    $('#callMode').textContent = '语音来电';
+    $('#callName').textContent = convName(c);
+    $('#callAvatar').style.backgroundImage = "url('" + convAvatarUrl(c) + "')";
+    $('#callSelf').style.backgroundImage = "url('" + (state.settings.myAvatar || DEFAULT_AVATAR) + "')";
+    $('#callTimer').textContent = ''; $('#callState').textContent = '「' + convName(c) + '」来电…';
+    toast(convName(c) + ' 来电');
+  }
+  function answerCall(){
+    if(!callIncoming || callConnected) return;
+    callIncoming = false; callConnected = true;
+    $('#callOverlay').classList.remove('incoming');
+    $('#callMode').textContent = '语音通话'; $('#callState').textContent = '通话中';
+    $('#callTimer').textContent = '00:00';
+    callTicker = setInterval(() => { callSeconds++; $('#callTimer').textContent = pad(Math.floor(callSeconds/60)) + ':' + pad(callSeconds%60); }, 1000);
+    toast('已接听');
+  }
   function endCall(){
-    clearInterval(callTicker);
-    const was = callConnected, sec = callSeconds;
-    $('#callOverlay').classList.remove('show');
-    if(was) pushMessage({from:'sys', type:'call', text:(callType === 'video' ? '视频通话' : '语音通话') + '时长 ' + pad(Math.floor(sec/60)) + ':' + pad(sec%60)});
-    else toast('已取消');
+    clearInterval(callTicker); callTicker = null;
+    const ov = $('#callOverlay'); if(!ov.classList.contains('show')) return;
+    const was = callConnected, sec = callSeconds, missed = callIncoming && !was,
+          cid = callConvId || state.activeConvId, type = callType;
+    ov.classList.remove('show', 'incoming');
+    callIncoming = false; callConvId = null;
+    if(was){
+      pushMessageTo(cid, {from:'sys', type:'call', text:(type === 'video' ? '视频通话' : '语音通话') + '时长 ' + pad(Math.floor(sec/60)) + ':' + pad(sec%60)});
+    }else if(missed){
+      const c = conv(cid);
+      pushMessageTo(cid, {from:'sys', type:'tip', text:'未接来电 · ' + (c ? convName(c) : 'ta')});
+      toast('已拒接');
+    }else toast('已取消');
   }
   async function openCamera(){
     try{
@@ -4944,6 +5017,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     // 通话
     $('#callHangup').onclick = endCall;
+    $('#callReject').onclick = endCall;
+    $('#callAnswer').onclick = answerCall;
     $('#callMute').onclick = () => toast('已静音（模拟）');
     $('#callSpeaker').onclick = () => toast('已切换免提（模拟）');
     $('#callVideo').onclick = () => { $('#callMode').textContent = '视频通话'; callType = 'video'; $('#callOverlay').classList.add('video'); toast('已切到视频通话（模拟）'); };
