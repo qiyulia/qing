@@ -1260,32 +1260,58 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .viewer img{max-width:100%;max-height:82%;object-fit:contain}
   .viewer .v-close{position:absolute;top:16px;right:18px;color:#fff;font-size:28px}
   .viewer .v-save{position:absolute;bottom:26px;color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:7px 18px}
-  /* 通话：不铺满屏幕，四周留边、更短、圆角卡片 */
-  .call{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);width:calc(100% - 46px);max-width:330px;height:min(470px,calc(100% - 96px));z-index:1440;background:linear-gradient(165deg,#39434c,#171b20 70%);display:flex;flex-direction:column;align-items:center;color:#fff;border-radius:28px;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .24s ease,transform .24s cubic-bezier(.2,.9,.3,1.2)}
-  .call.show{visibility:visible;opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  /* 通话：不铺满屏幕，小圆角卡片 */
+  .call{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;transform:scale(.94);width:calc(100% - 64px);max-width:286px;height:min(392px,calc(100% - 150px));z-index:1440;background:linear-gradient(165deg,#39434c,#171b20 70%);display:flex;flex-direction:column;align-items:center;color:#fff;border-radius:26px;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .24s ease,transform .24s cubic-bezier(.2,.9,.3,1.2),width .24s ease,height .24s ease,border-radius .24s ease}
+  .call.show{visibility:visible;opacity:1;pointer-events:auto;transform:scale(1)}
   .call.video{background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.12),transparent 55%),linear-gradient(165deg,#46525d,#171b20 72%)}
-  .c-self{display:none;position:absolute;right:14px;top:58px;width:52px;height:70px;border-radius:10px;background:#c8c8cc center/cover no-repeat;border:1px solid rgba(255,255,255,.5);z-index:2}
+  .c-self{display:none;position:absolute;right:12px;top:48px;width:46px;height:62px;border-radius:9px;background:#c8c8cc center/cover no-repeat;border:1px solid rgba(255,255,255,.5);z-index:2}
   .call.video .c-self{display:block}
-  .c-top{width:100%;padding:16px 20px 0;font-size:12px;opacity:.7;display:flex;justify-content:space-between;position:relative;z-index:1;box-sizing:border-box}
-  .c-av{width:78px;height:78px;border-radius:18px;background:#c8c8cc center/cover no-repeat;margin-top:30px}
-  .c-name{font-size:20px;margin-top:14px}
-  .c-state{font-size:12.5px;opacity:.72;margin-top:8px;min-height:18px}
-  .c-actions{display:flex;gap:22px;margin-top:auto;margin-bottom:16px}
-  .c-mini{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;opacity:.85}
-  .c-mini span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:19px}
-  .c-hangup{width:56px;height:56px;border-radius:50%;background:#f0544f;display:flex;align-items:center;justify-content:center;font-size:23px;margin:0 auto 22px;flex-shrink:0}
+  .c-top{width:100%;padding:14px 16px 0;font-size:11.5px;opacity:.75;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;box-sizing:border-box}
+  .c-top-r{display:flex;align-items:center;gap:10px}
+  /* 右上角缩小成悬浮窗 */
+  .c-minimize{display:none;width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.14);align-items:center;justify-content:center;font-size:15px;line-height:1}
+  .call.connected .c-minimize{display:flex}
+  .c-av{width:66px;height:66px;border-radius:16px;background:#c8c8cc center/cover no-repeat;margin-top:24px}
+  .c-name{font-size:18px;margin-top:12px}
+  .c-state{font-size:12px;opacity:.72;margin-top:7px;min-height:17px}
+  .c-actions{display:flex;gap:18px;margin-top:auto;margin-bottom:12px}
+  .c-mini{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;opacity:.85}
+  .c-mini span{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:18px}
+  .c-hangup{width:50px;height:50px;border-radius:50%;background:#f0544f;display:flex;align-items:center;justify-content:center;font-size:23px;margin:0 auto 18px;flex-shrink:0}
   /* 来电：接听 / 拒接 */
-  .c-btns{display:none;gap:44px;margin:0 auto 24px;align-items:center;justify-content:center}
+  .c-btns{display:none;gap:38px;margin:0 auto 20px;align-items:center;justify-content:center}
   .call.incoming .c-actions{display:none}
   .call.incoming > .c-hangup{display:none}
-  .call.incoming .c-av{margin-top:52px}
-  .call.incoming .c-btns{display:flex;margin-top:auto;margin-bottom:34px}
+  .call.incoming .c-av{margin-top:38px}
+  .call.incoming .c-btns{display:flex;margin-top:auto;margin-bottom:26px}
   .call.incoming .c-btns .c-hangup{margin:0}
-  .c-answer{width:56px;height:56px;border-radius:50%;background:#07c160;display:flex;align-items:center;justify-content:center;color:#fff}
-  /* ∧ / V 标：用折线图形，圆心精确居中，不受字体基线偏移影响 */
-  .c-hangup svg,.c-answer svg{width:32px;height:32px;display:block;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-  .c-btn-lab{font-size:11px;opacity:.8;text-align:center;margin-top:7px}
+  .c-answer{width:50px;height:50px;border-radius:50%;background:#07c160;display:flex;align-items:center;justify-content:center;color:#fff}
+  /* ∧ / V 标：用折线图形，圆心精确居中 */
+  .c-hangup svg,.c-answer svg{width:29px;height:29px;display:block;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  .c-btn-lab{font-size:10.5px;opacity:.8;text-align:center;margin-top:6px}
   .c-btns>div{display:flex;flex-direction:column;align-items:center}
+  /* 缩小后的悬浮窗：头像 + 通话时长 + 挂断，右上角放大 */
+  .c-float{display:none;width:100%;height:100%;align-items:center;gap:9px;padding:0 10px;box-sizing:border-box}
+  .call.mini{left:auto;right:12px;top:auto;bottom:88px;margin:0;transform:translateY(10px) scale(.94);width:212px;height:62px;border-radius:18px;flex-direction:row;overflow:visible;box-shadow:0 12px 34px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1)}
+  .call.mini.show{transform:translateY(0) scale(1)}
+  .call.mini .c-top,.call.mini .c-av,.call.mini .c-name,.call.mini .c-state,.call.mini .c-actions,
+  .call.mini > .c-hangup,.call.mini .c-btns,.call.mini .c-self{display:none}
+  .call.mini .c-float{display:flex}
+  .cf-av{width:38px;height:38px;border-radius:12px;background:#c8c8cc center/cover no-repeat;flex-shrink:0}
+  .cf-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .cf-name{font-size:11.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cf-time{font-size:14px;font-variant-numeric:tabular-nums}
+  .cf-hang{width:34px;height:34px;border-radius:50%;background:#f0544f;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .cf-hang svg{width:20px;height:20px}
+  .cf-expand{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;background:#5a6672;border:2px solid #2b3239;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;color:#fff}
+  .cf-expand svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  /* 聊天里的通话结果卡片 */
+  .sys-tip.call-log{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid rgba(0,0,0,.06);border-radius:14px;padding:9px 13px;max-width:78%;box-shadow:0 2px 10px rgba(0,0,0,.05);text-align:left}
+  .call-log .cl-ico{font-size:18px;flex-shrink:0}
+  .call-log .cl-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .call-log .cl-body b{font-size:12.5px;font-weight:600;color:var(--text)}
+  .call-log .cl-body small{font-size:10.5px;color:var(--sub)}
+  .call-log.rejected .cl-body b{color:#c0706c}
   .camera{position:absolute;inset:0;z-index:1440;background:#000;display:none;flex-direction:column;align-items:center}
   .camera.show{display:flex}
   .camera video{flex:1;width:100%;object-fit:cover;min-height:0}
@@ -1667,7 +1693,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="viewer" id="viewer"><span class="v-close" id="viewerClose">×</span><img id="viewerImg" alt="图片预览"><span class="v-save" id="viewerSave">保存图片</span></div>
     <div class="call" id="callOverlay">
       <div class="c-self" id="callSelf"></div>
-      <div class="c-top"><span id="callMode">语音通话</span><span id="callTimer"></span></div>
+      <div class="c-top"><span id="callMode">语音通话</span><span class="c-top-r"><span id="callTimer"></span><span class="c-minimize" id="callMinimize">－</span></span></div>
       <div class="c-av" id="callAvatar"></div><div class="c-name" id="callName"></div><div class="c-state" id="callState">正在呼叫…</div>
       <div class="c-actions">
         <div class="c-mini" id="callMute"><span>🔇</span>静音</div>
@@ -1678,6 +1704,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="c-btns" id="callBtns">
         <div><div class="c-hangup" id="callReject"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11.5 L16 20.5 L24 11.5"/></svg></div><div class="c-btn-lab">拒接</div></div>
         <div><div class="c-answer" id="callAnswer"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 20.5 L16 11.5 L24 20.5"/></svg></div><div class="c-btn-lab">接听</div></div>
+      </div>
+      <div class="c-float" id="callFloat">
+        <div class="cf-av" id="floatAvatar"></div>
+        <div class="cf-info"><div class="cf-name" id="floatName">ta</div><div class="cf-time" id="floatTimer">00:00</div></div>
+        <div class="cf-hang" id="floatHangup"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11.5 L16 20.5 L24 11.5"/></svg></div>
+        <div class="cf-expand" id="callExpand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 H4 V9 M15 4 H20 V9 M20 15 V20 H15 M4 15 V20 H9"/></svg></div>
       </div>
     </div>
     <div class="camera" id="cameraOverlay"><video id="camVideo" autoplay playsinline muted></video><div class="cam-bar"><span class="cam-close" id="camClose">取消</span><div class="cam-shot" id="camShot"></div><span class="cam-close" id="camFlip">切换</span></div></div>
@@ -1867,7 +1899,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   let pendingFile = null, quoteTarget = null, toastTimer = null;
   let currentView = 'list', currentTab = 'list';
   let menuMsgId = null, pressTimer = null, pressStart = null;
-  let callSeconds = 0, callTicker = null, callConnected = false, callType = 'voice', callIncoming = false, callConvId = null;
+  let callSeconds = 0, callTicker = null, callConnected = false, callType = 'voice', callIncoming = false, callConvId = null, callTaHangTimer = null;
   let camStream = null, viewerSrc = '';
   let modalAction = null, modalKind = 'input', modalSelected = [], modalAvatar = '';
   let profileContactId = '', searchFrom = 'chat', profileFrom = 'contacts', infoFrom = 'chat';
@@ -2246,8 +2278,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   function sysNode(m){
     const d = document.createElement('div');
-    d.className = 'sys-tip' + (m.type === 'pat' ? ' pat' : '');
+    d.className = 'sys-tip' + (m.type === 'pat' ? ' pat' : '') + (m.type === 'callLog' ? ' call-log' + (m.status === 'rejected' ? ' rejected' : '') : '');
     d.dataset.id = m.id;
+    if(m.type === 'callLog'){
+      const ico = document.createElement('span'); ico.className = 'cl-ico'; ico.textContent = m.status === 'rejected' ? '📵' : '📞';
+      const body = document.createElement('span'); body.className = 'cl-body';
+      const b = document.createElement('b'); b.textContent = m.text || '电话已挂断'; body.appendChild(b);
+      if(m.duration){ const s = document.createElement('small'); s.textContent = '通话时长 ' + m.duration; body.appendChild(s); }
+      d.appendChild(ico); d.appendChild(body);
+      return d;
+    }
     if(m.type === 'recall' && m.reEdit){
       d.textContent = m.text;
       const a = document.createElement('span'); a.className = 'link'; a.textContent = '重新编辑';
@@ -4586,24 +4626,68 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(currentView === 'cards') showView(cardFrom === 'chat' ? 'chat' : 'list');
   }
 
+  function fmtDur(s){ return pad(Math.floor(s/60)) + ':' + pad(s%60); }
+  function fillCallFace(c){
+    const av = "url('" + convAvatarUrl(c) + "')";
+    $('#callName').textContent = convName(c);
+    $('#callAvatar').style.backgroundImage = av;
+    $('#callSelf').style.backgroundImage = "url('" + (state.settings.myAvatar || DEFAULT_AVATAR) + "')";
+    $('#floatName').textContent = convName(c);
+    $('#floatAvatar').style.backgroundImage = av;
+  }
+  /* 接通：卡片与悬浮窗的计时同步走 */
+  function connectCall(){
+    const ov = $('#callOverlay');
+    if(!ov.classList.contains('show') || callConnected) return;
+    callConnected = true;
+    ov.classList.add('connected');
+    $('#callMode').textContent = callType === 'video' ? '视频通话' : '语音通话';
+    $('#callState').textContent = '通话中';
+    $('#callTimer').textContent = '00:00'; $('#floatTimer').textContent = '00:00';
+    clearInterval(callTicker);
+    callTicker = setInterval(() => {
+      callSeconds++;
+      $('#callTimer').textContent = fmtDur(callSeconds);
+      $('#floatTimer').textContent = fmtDur(callSeconds);
+    }, 1000);
+  }
+  /* ta 过一阵也可能自己挂断（约 20~45 秒） */
+  function armTaHang(){
+    clearTimeout(callTaHangTimer);
+    const ms = (20 + Math.random() * 25) * 1000;
+    callTaHangTimer = setTimeout(() => {
+      callTaHangTimer = null;
+      if($('#callOverlay').classList.contains('show') && callConnected) finishCall('hungup', 'ta');
+    }, ms);
+  }
+  /* 呼叫 1.4 秒后，ta 随机拒接或接通 */
+  function taDecision(){
+    if(!$('#callOverlay').classList.contains('show')) return;
+    if(Math.random() < 0.25){ finishCall('rejected', 'ta'); return; }
+    connectCall(); armTaHang();
+  }
   function startCall(type){
     const c = currentConv(); if(!c) return;
-    if($('#callOverlay').classList.contains('show')){ toast('正在进行一通通话'); return; }
+    const ov = $('#callOverlay');
+    if(ov.classList.contains('show')){ toast('正在进行一通通话'); return; }
+    clearInterval(callTicker); callTicker = null; clearTimeout(callTaHangTimer); callTaHangTimer = null;
     callType = type; callSeconds = 0; callConnected = false; callIncoming = false; callConvId = c.id;
+    ov.classList.remove('incoming', 'mini', 'connected');
+    ov.classList.toggle('video', type === 'video');
     $('#callMode').textContent = type === 'video' ? '视频通话' : '语音通话';
-    $('#callOverlay').classList.remove('incoming');
-    $('#callOverlay').classList.toggle('video', type === 'video');
-    $('#callName').textContent = convName(c);
-    $('#callAvatar').style.backgroundImage = "url('" + convAvatarUrl(c) + "')";
-    $('#callSelf').style.backgroundImage = "url('" + (state.settings.myAvatar || DEFAULT_AVATAR) + "')";
-    $('#callTimer').textContent = ''; $('#callState').textContent = '正在呼叫…';
-    $('#callOverlay').classList.add('show');
-    setTimeout(() => {
-      if(!$('#callOverlay').classList.contains('show')) return;
-      callConnected = true; $('#callState').textContent = '通话中';
-      callTicker = setInterval(() => { callSeconds++; $('#callTimer').textContent = pad(Math.floor(callSeconds/60)) + ':' + pad(callSeconds%60); }, 1000);
-    }, 1400);
+    fillCallFace(c);
+    $('#callTimer').textContent = ''; $('#floatTimer').textContent = '00:00';
+    $('#callState').textContent = '正在呼叫…';
+    ov.classList.add('show');
+    setTimeout(taDecision, 1400);
   }
+  /* 缩小成悬浮窗 / 放大回原卡片 */
+  function minimizeCall(){
+    const ov = $('#callOverlay');
+    if(!ov.classList.contains('show') || !callConnected) return;
+    ov.classList.add('mini');
+  }
+  function expandCall(){ $('#callOverlay').classList.remove('mini'); }
   /* ta 主动来电：圆角卡片浮层，不铺满屏幕；接听后才开始计时 */
   function incomingCall(c){
     const ov = $('#callOverlay');
@@ -4613,37 +4697,40 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     clearInterval(callTicker); callTicker = null;
     callType = 'voice'; callSeconds = 0; callConnected = false; callIncoming = true; callConvId = c.id;
-    ov.classList.remove('video'); ov.classList.add('incoming', 'show');
+    ov.classList.remove('video', 'mini', 'connected'); ov.classList.add('incoming', 'show');
     $('#callMode').textContent = '语音来电';
-    $('#callName').textContent = convName(c);
-    $('#callAvatar').style.backgroundImage = "url('" + convAvatarUrl(c) + "')";
-    $('#callSelf').style.backgroundImage = "url('" + (state.settings.myAvatar || DEFAULT_AVATAR) + "')";
-    $('#callTimer').textContent = ''; $('#callState').textContent = '「' + convName(c) + '」来电…';
+    fillCallFace(c);
+    $('#callTimer').textContent = ''; $('#floatTimer').textContent = '00:00';
+    $('#callState').textContent = '「' + convName(c) + '」来电…';
     toast(convName(c) + ' 来电');
   }
   function answerCall(){
     if(!callIncoming || callConnected) return;
-    callIncoming = false; callConnected = true;
+    callIncoming = false;
     $('#callOverlay').classList.remove('incoming');
-    $('#callMode').textContent = '语音通话'; $('#callState').textContent = '通话中';
-    $('#callTimer').textContent = '00:00';
-    callTicker = setInterval(() => { callSeconds++; $('#callTimer').textContent = pad(Math.floor(callSeconds/60)) + ':' + pad(callSeconds%60); }, 1000);
+    connectCall(); armTaHang();
     toast('已接听');
   }
-  function endCall(){
+  /* 结束通话：聊天里落一张卡片。挂断显示时长，拒接不显示 */
+  function finishCall(kind, who){
     clearInterval(callTicker); callTicker = null;
+    clearTimeout(callTaHangTimer); callTaHangTimer = null;
     const ov = $('#callOverlay'); if(!ov.classList.contains('show')) return;
-    const was = callConnected, sec = callSeconds, missed = callIncoming && !was,
-          cid = callConvId || state.activeConvId, type = callType;
-    ov.classList.remove('show', 'incoming');
-    callIncoming = false; callConvId = null;
-    if(was){
-      pushMessageTo(cid, {from:'sys', type:'call', text:(type === 'video' ? '视频通话' : '语音通话') + '时长 ' + pad(Math.floor(sec/60)) + ':' + pad(sec%60)});
-    }else if(missed){
-      const c = conv(cid);
-      pushMessageTo(cid, {from:'sys', type:'tip', text:'未接来电 · ' + (c ? convName(c) : 'ta')});
-      toast('已拒接');
+    const sec = callSeconds, cid = callConvId || state.activeConvId, was = callConnected;
+    ov.classList.remove('show', 'incoming', 'mini', 'connected', 'video');
+    callIncoming = false; callConvId = null; callConnected = false;
+    if(kind === 'rejected'){
+      pushMessageTo(cid, {from:'sys', type:'callLog', status:'rejected', text:'电话已拒接'});
+      toast('电话已拒接');
+    }else if(was){
+      pushMessageTo(cid, {from:'sys', type:'callLog', status:'hungup', text:'电话已挂断', duration:fmtDur(sec)});
+      toast(who === 'ta' ? 'ta 挂断了电话' : '电话已挂断');
     }else toast('已取消');
+  }
+  function endCall(){
+    const ov = $('#callOverlay'); if(!ov.classList.contains('show')) return;
+    if(callIncoming && !callConnected) finishCall('rejected', 'me');
+    else finishCall('hungup', 'me');
   }
   async function openCamera(){
     try{
@@ -5021,6 +5108,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#callHangup').onclick = endCall;
     $('#callReject').onclick = endCall;
     $('#callAnswer').onclick = answerCall;
+    $('#callMinimize').onclick = minimizeCall;
+    $('#callExpand').onclick = expandCall;
+    $('#floatHangup').onclick = endCall;
     $('#callMute').onclick = () => toast('已静音（模拟）');
     $('#callSpeaker').onclick = () => toast('已切换免提（模拟）');
     $('#callVideo').onclick = () => { $('#callMode').textContent = '视频通话'; callType = 'video'; $('#callOverlay').classList.add('video'); toast('已切到视频通话（模拟）'); };
