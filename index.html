@@ -1275,13 +1275,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .c-mini span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:19px}
   .c-hangup{width:56px;height:56px;border-radius:50%;background:#f0544f;display:flex;align-items:center;justify-content:center;font-size:23px;margin:0 auto 22px;flex-shrink:0}
   /* 来电：接听 / 拒接 */
-  .c-btns{display:none;gap:44px;margin:0 auto 24px;align-items:center}
+  .c-btns{display:none;gap:44px;margin:0 auto 24px;align-items:center;justify-content:center}
   .call.incoming .c-actions{display:none}
   .call.incoming > .c-hangup{display:none}
   .call.incoming .c-av{margin-top:52px}
   .call.incoming .c-btns{display:flex;margin-top:auto;margin-bottom:34px}
   .call.incoming .c-btns .c-hangup{margin:0}
-  .c-answer{width:56px;height:56px;border-radius:50%;background:#07c160;display:flex;align-items:center;justify-content:center;font-size:23px;color:#fff}
+  .c-answer{width:56px;height:56px;border-radius:50%;background:#07c160;display:flex;align-items:center;justify-content:center;color:#fff}
+  /* ∧ / V 标：用折线图形，圆心精确居中，不受字体基线偏移影响 */
+  .c-hangup svg,.c-answer svg{width:32px;height:32px;display:block;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
   .c-btn-lab{font-size:11px;opacity:.8;text-align:center;margin-top:7px}
   .c-btns>div{display:flex;flex-direction:column;align-items:center}
   .camera{position:absolute;inset:0;z-index:1440;background:#000;display:none;flex-direction:column;align-items:center}
@@ -1672,10 +1674,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="c-mini" id="callSpeaker"><span>🔊</span>免提</div>
         <div class="c-mini" id="callVideo"><span>📷</span>切视频</div>
       </div>
-      <div class="c-hangup" id="callHangup">⌄</div>
+      <div class="c-hangup" id="callHangup"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11.5 L16 20.5 L24 11.5"/></svg></div>
       <div class="c-btns" id="callBtns">
-        <div><div class="c-hangup" id="callReject">⌄</div><div class="c-btn-lab">拒接</div></div>
-        <div><div class="c-answer" id="callAnswer">⌃</div><div class="c-btn-lab">接听</div></div>
+        <div><div class="c-hangup" id="callReject"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11.5 L16 20.5 L24 11.5"/></svg></div><div class="c-btn-lab">拒接</div></div>
+        <div><div class="c-answer" id="callAnswer"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 20.5 L16 11.5 L24 20.5"/></svg></div><div class="c-btn-lab">接听</div></div>
       </div>
     </div>
     <div class="camera" id="cameraOverlay"><video id="camVideo" autoplay playsinline muted></video><div class="cam-bar"><span class="cam-close" id="camClose">取消</span><div class="cam-shot" id="camShot"></div><span class="cam-close" id="camFlip">切换</span></div></div>
