@@ -854,8 +854,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* 单张字卡编辑：圆角卡片 */
   .card-edit{position:absolute;left:20px;right:20px;top:50%;transform:translateY(-50%) scale(.92);background:var(--card);border-radius:20px;z-index:1440;padding:18px 18px 16px;opacity:0;visibility:hidden;pointer-events:none;transition:.22s;max-height:78%;overflow-y:auto;box-shadow:0 18px 46px rgba(0,0,0,.24)}
   .card-edit.show{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%) scale(1)}
-  .ce-head{display:flex;align-items:center;margin-bottom:12px}
-  .ce-head span{font-size:13px;color:var(--sub)}
+  .ce-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .ce-head span{font-size:13px;color:var(--sub);flex:0 0 auto}
+  .ce-head-edit{flex:1;min-width:0;padding:9px 10px;background:var(--panel);border-radius:10px;font-size:14px;line-height:1.5;color:var(--ink)}
   .ce-x{margin-left:auto;width:28px;height:28px;border-radius:50%;font-size:20px;color:var(--sub);display:flex;align-items:center;justify-content:center}
   .ce-text{font-size:16px;line-height:1.6;padding:16px 14px;background:var(--panel);border-radius:14px;text-align:center;margin-bottom:12px;word-break:break-word}
   .ce-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -1710,9 +1711,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="modal-btns"><button id="modalCancel">取消</button><button class="primary" id="modalOk">确定</button></div>
     </div>
     <div class="card-edit" id="cardEdit">
-      <div class="ce-head"><span>修改这一张字卡</span><button class="ce-x" id="ceClose">×</button></div>
+      <div class="ce-head"><span>修改</span><input id="ceInputText" class="ce-head-edit" maxlength="200"><button class="ce-x" id="ceClose">×</button></div>
       <div class="ce-text" id="ceText"></div>
-      <div class="ce-row"><span class="lab">字卡的字</span><input id="ceInputText" maxlength="200"></div>
       <div class="ce-row"><span class="lab">分类</span><select id="ceCat"></select></div>
       <div class="ce-row"><span class="lab">触发词</span><input id="ceTrigger" placeholder="多个用空格分隔"></div>
       <div class="ce-note">我的一句话里带有这个触发词时，ta 有 20% 概率发带它的字卡；多张字卡触发词一样就随机挑一张。</div>
@@ -4084,6 +4084,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function bindCardEdit(){
     $('#ceClose').onclick = closeCardEdit;
     $('#ceCancel').onclick = closeCardEdit;
+    $('#ceInputText').oninput = () => { $('#ceText').textContent = (isPatGroup() ? '拍了拍你的' : '') + $('#ceInputText').value; };
     $('#ceSave').onclick = () => {
       if(!cardEditId) return;
       const t = $('#ceInputText').value.trim();
