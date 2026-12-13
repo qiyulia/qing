@@ -1845,7 +1845,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     geo:defaultGeo(), weather:defaultWeather(), hisWeather:null,
     map:defaultMap(), calendar:defaultCalendar(), desktop:defaultDesktop()
   };
-  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, burstTimers = [], burstQueue = [], readTimers = [], enterReadTimer = null, enterReadConvId = null, activeCat = '全部', activeGroup = 'chat', cardAddCat = '自定义', infoCat = 'session';
+  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, burstTimers = [], burstQueue = [], proactiveTimer = null, proactiveTimers = [], proactiveConvId = null, readTimers = [], enterReadTimer = null, enterReadConvId = null, activeCat = '全部', activeGroup = 'chat', cardAddCat = '自定义', infoCat = 'session';
   let cardMode = 'manage', cardFrom = 'settings', cardSelected = new Set(), cardAddOpen = false;
   let pendingFile = null, quoteTarget = null, toastTimer = null;
   let currentView = 'list', currentTab = 'list';
@@ -1973,7 +1973,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         ],
         pinned:false, muted:false, unread:0, hidden:false, autoReply:true, notice:'', minDelay:10, maxDelay:30,
         patChance:20, transferChance:20, momentChance:50, specialChance:20,
-        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3
+        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5
       }],
       activeConvId:'c1'
     };
@@ -2055,6 +2055,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
       /* ta 每次开口连发上限：1~3，随机 1~上限 条；改成 1 就只发一条 */
       if(!isFinite(+c.burstMax)) c.burstMax = 3;
       c.burstMax = Math.max(1, Math.min(3, Math.floor(+c.burstMax)));
+      /* ta 主动发消息的间隔（分钟）：0 = 关闭 */
+      if(!isFinite(+c.proactiveMin)) c.proactiveMin = 5;
+      c.proactiveMin = Math.max(0, Math.floor(+c.proactiveMin));
     });
     if(!isFinite(+state.settings.redpacketChance)) state.settings.redpacketChance = 30;
     if(!state.convs.some(c => c.id === state.activeConvId)) state.activeConvId = state.convs[0].id;
@@ -3514,6 +3517,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     renderMain();
     if(name === 'chat'){
       const c = currentConv();
+      /* 新建角色 / 群聊会直接进聊天，也要按新会话的分钟数重排主动计时 */
+      if(proactiveConvId !== (c ? c.id : null)) scheduleProactive();
       if(c){ c.unread = 0; save(); renderAll(); scheduleEnterRead(c); ensureLoaded(c).then(() => {
         if(currentView === 'chat' && currentConv() === c){ renderAll(); scheduleEnterRead(c); }
       }); }
@@ -3541,7 +3546,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(!conv(id)) return;
     if(id !== state.activeConvId){ unloadConv(currentConv()); state.activeConvId = id; }
     const c = conv(id); c.hidden = false; c.unread = 0;
-    save(); showView('chat');
+    save(); showView('chat'); scheduleProactive();
   }
 
   /* ---------- 发消息 / 字卡 ---------- */
@@ -3600,6 +3605,44 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const r = delayRange(c);
     return (r[0] + Math.random() * (r[1] - r[0])) * 1000;
   }
+  /* ---------- ta 主动发消息：按分钟计时，不依赖我开口 ---------- */
+  function proactiveMin(c){ return Math.max(0, Math.floor(+c.proactiveMin || 0)); }
+  /* 到点发一批：1~连发上限 条，每条从字卡库随机挑，条间短随机间隔 */
+  function taProactive(c){
+    const n = 1 + Math.floor(Math.random() * burstMax(c));
+    const pool = allCards().slice();
+    for(let i = 0; i < n; i++){
+      const card = pool.length ? pool.splice(Math.floor(Math.random() * pool.length), 1)[0] : null;
+      const t = setTimeout(() => {
+        proactiveTimers = proactiveTimers.filter(x => x !== t);
+        const cc = conv(c.id); if(!cc) return;
+        pushMessageTo(c.id, card
+          ? {from:randomSender(cc), type:'card', text:card.text, cat:card.cat}
+          : randomCard(cc));
+      }, i * (240 + Math.floor(Math.random() * 220)));
+      proactiveTimers.push(t);
+    }
+  }
+  /* 只排下一轮，不动已经排好待发的那一批 */
+  function armProactive(){
+    clearTimeout(proactiveTimer); proactiveTimer = null;
+    const c = currentConv(); if(!c){ proactiveConvId = null; return; }
+    const mins = proactiveMin(c);
+    if(mins <= 0){ proactiveConvId = null; return; }
+    proactiveConvId = c.id;
+    proactiveTimer = setTimeout(() => {
+      proactiveTimer = null;
+      const target = conv(proactiveConvId);
+      if(target) taProactive(target);
+      armProactive();
+    }, mins * 60000);
+  }
+  /* 改数字 / 切换会话：整批清掉，按新值重新计时 */
+  function scheduleProactive(){
+    proactiveTimers.forEach(clearTimeout); proactiveTimers = [];
+    armProactive();
+  }
+
   /* 统一调度：ta 开口 / ta 决定收不收红包，都遵守同一时间范围 */
   function scheduleTa(convId, action, payload){
     const c = conv(convId); if(!c) return;
@@ -4109,7 +4152,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const c = {id:uid(), type:'single', contactId:k.id, name:'', members:[], messages:[], _loaded:true, lastMsg:null,
       pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30,
         patChance:20, transferChance:20, momentChance:50, specialChance:20,
-        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3};
+        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5};
     unloadConv(currentConv());
     state.convs.push(c);
     state.activeConvId = c.id;
@@ -4151,7 +4194,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const c = {id:uid(), type:'group', contactId:'', name:name || '遇玖小群', members:ids.slice(),
       messages:[], _loaded:true, lastMsg:null, pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30,
         patChance:20, transferChance:20, momentChance:50, specialChance:20,
-        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3};
+        momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5};
     unloadConv(currentConv());
     state.convs.push(c); state.activeConvId = c.id;
     save(); showView('chat'); toast('群聊「' + c.name + '」已创建');
@@ -4201,8 +4244,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         '<div class="prob-row"><span class="lab">ta 发朋友圈冷却</span><input id="momentCooldownInput" type="number" inputmode="numeric" min="0" step="1" aria-label="ta 发朋友圈冷却秒数"><span class="unit">秒</span></div>' +
         '<div class="prob-row"><span class="lab">每次发朋友圈字卡数</span><input id="momentCardsInput" type="number" inputmode="numeric" min="1" max="50" step="1" aria-label="每次发朋友圈字卡数"><span class="unit">张</span></div>' +
         '<div class="prob-row"><span class="lab">ta 每次连发上限</span><input id="burstMaxInput" type="number" inputmode="numeric" min="1" max="3" step="1" aria-label="ta 每次连发上限"><span class="unit">条</span></div>' +
-        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会发 1~「连发上限」条（最多 3，改成 1 就永远只发一条）：每一条都在最短~最长之间各自随机挑一个秒数，不会超过最长时间，改完立即按新范围重新计时，每条各自独立投掷。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。</div>' +
-        '<div class="about">默认：10~30 秒 · 拍一拍 20% · 转账 20% · 朋友圈 50% · 特殊数字 20% · 冷却 60 秒 · 1 张字卡 · 连发上限 3 条<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
+        '<div class="prob-row"><span class="lab">ta 主动发消息</span><input id="proactiveMinInput" type="number" inputmode="numeric" min="0" step="1" aria-label="ta 主动发消息间隔分钟数"><span class="unit">分钟</span></div>' +
+        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会发 1~「连发上限」条（最多 3，改成 1 就永远只发一条）：每一条都在最短~最长之间各自随机挑一个秒数，不会超过最长时间，改完立即按新范围重新计时，每条各自独立投掷。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。另外每隔「ta 主动发消息」的分钟数，ta 会不依赖你开口、主动从字卡库随机挑字卡发来 1~连发上限 条；填 0 关闭，改完立即按新分钟数重新计时。</div>' +
+        '<div class="about">默认：10~30 秒 · 拍一拍 20% · 转账 20% · 朋友圈 50% · 特殊数字 20% · 冷却 60 秒 · 1 张字卡 · 连发上限 3 条 · 主动发消息 5 分钟<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
       '</div>';
     box.innerHTML = html;
     if(c.type === 'group'){
@@ -4323,6 +4367,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
       c.burstMax = isFinite(n) ? Math.max(1, Math.min(3, n)) : 3; save();
     };
     bm.onchange = e => { e.target.value = c.burstMax; toast('ta 每次连发：1~' + c.burstMax + ' 条'); };
+    /* ta 主动发消息间隔：直接填分钟，0 = 关闭；改完立即按新值重新计时 */
+    const pm = $('#proactiveMinInput');
+    pm.value = c.proactiveMin;
+    pm.oninput = e => {
+      if(e.target.value === '') return;
+      const n = Math.floor(Number(e.target.value));
+      c.proactiveMin = isFinite(n) ? Math.max(0, n) : 5;
+      save(); scheduleProactive();
+    };
+    pm.onchange = e => {
+      e.target.value = c.proactiveMin;
+      toast(c.proactiveMin ? ('ta 每 ' + c.proactiveMin + ' 分钟主动发一次字卡') : '已关闭 ta 主动发消息');
+    };
     syncProbBrief(c); 
 
     $('#rowClear').onclick = () => { if(!window.confirm('清空「' + convName(c) + '」的聊天记录？')) return;
@@ -4912,7 +4969,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   setInterval(() => { if(['home','weather'].indexOf(currentView) >= 0) fetchWeather(); }, 600000);
   window.addEventListener('pagehide', () => saveNow());
-  renderCats(); renderCards(); renderAll(); applyDesktop(); showView('home');
+  renderCats(); renderCards(); renderAll(); applyDesktop(); showView('home'); scheduleProactive();
 })();
 </script>
 </body>
