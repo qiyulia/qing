@@ -871,11 +871,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .ce-head span{font-size:13px;color:var(--sub);flex:0 0 auto}
   .ce-head-edit{flex:1;min-width:0;padding:9px 10px;background:var(--panel);border-radius:10px;font-size:14px;line-height:1.5;color:var(--ink)}
   .ce-x{margin-left:auto;width:28px;height:28px;border-radius:50%;font-size:20px;color:var(--sub);display:flex;align-items:center;justify-content:center}
-  .ce-text{font-size:16px;line-height:1.6;padding:16px 14px;background:var(--panel);border-radius:14px;text-align:center;margin-bottom:12px;word-break:break-word}
   .ce-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
   .ce-row .lab{font-size:13px;flex:0 0 62px;color:var(--sub)}
-  .ce-row input,.ce-row select{flex:1;min-width:0;padding:9px 10px;background:var(--panel);border-radius:10px;font-size:13px}
-  .ce-row select{appearance:none;-webkit-appearance:none}
+  .ce-row input{flex:1;min-width:0;padding:9px 10px;background:var(--panel);border-radius:10px;font-size:13px}
+  .ce-cats{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .ce-cats button{padding:7px 12px;border-radius:16px;background:var(--panel);font-size:12.5px;color:var(--sub);white-space:nowrap}
+  .ce-cats button.on{background:#07c160;color:#fff}
+  .ce-cats button:active{opacity:.72}
+  .ce-add-btn{padding:8px 12px;border-radius:10px;background:#07c160;color:#fff;font-size:12.5px;flex:0 0 auto}
+  .ce-add-btn:active{opacity:.75}
+  .ce-plus{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--panel);color:#07c160;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;margin-left:auto}
+  .ce-plus:active{background:#07c160;color:#fff}
+  .ce-add-row.hi{background:rgba(7,193,96,.07);border-radius:10px}
   .ce-note{font-size:11px;color:var(--sub);line-height:1.7;padding:10px 2px 2px}
   .ce-btns{display:flex;gap:8px;margin-top:14px}
   .ce-btns button{flex:1;padding:11px 4px;border-radius:12px;background:var(--panel);font-size:13px}
@@ -1741,8 +1748,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </div>
     <div class="card-edit" id="cardEdit">
       <div class="ce-head"><span>修改</span><input id="ceInputText" class="ce-head-edit" maxlength="200"><button class="ce-x" id="ceClose">×</button></div>
-      <div class="ce-text" id="ceText"></div>
-      <div class="ce-row"><span class="lab">分类</span><select id="ceCat"></select></div>
+      <div class="ce-row"><span class="lab">分类</span><span id="ceCatName" style="font-size:12.5px;color:var(--sub)"></span><button class="ce-plus" id="ceCatPlus" title="新增分类">＋</button></div>
+      <div class="ce-cats" id="ceCats"></div>
+      <div class="ce-row ce-add-row" id="ceAddRow"><span class="lab">新增分类</span><input id="ceNewCat" placeholder="写下新的分类名"><button class="ce-add-btn" id="ceAddCat">＋ 添加</button></div>
       <div class="ce-row"><span class="lab">触发词</span><input id="ceTrigger" placeholder="多个用空格分隔"></div>
       <div class="ce-note">我的一句话里带有这个触发词时，ta 有 20% 概率发带它的字卡；多张字卡触发词一样就随机挑一张。</div>
       <div class="ce-btns"><button class="danger" id="ceDelete">删除</button><button id="ceCancel">取消</button><button class="primary" id="ceSave">保存</button></div>
@@ -1824,7 +1832,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
     {id:'p9',cat:'安慰',text:'肩膀，说慢慢来'},{id:'p10',cat:'安慰',text:'手背，说别着急'},{id:'p11',cat:'安慰',text:'脑袋，说辛苦了'},
     {id:'p12',cat:'晚安',text:'肩膀，说该睡了'},{id:'p13',cat:'晚安',text:'被子，说晚安'},{id:'p14',cat:'晚安',text:'脑袋，说梦里见'}
   ];
-  const CATS = ['全部','问候','想念','日常','安慰','晚安','短句','自定义'];
+  /* 聊天分组只保留三个基础分类；其余分类由「新增分类」扩展 */
+  const BASE_CHAT_CATS = ['全部','未分类','聊天'];
+  const LEGACY_CHAT_CATS = ['问候','想念','日常','安慰','晚安','短句','自定义'];
+  const CATS = BASE_CHAT_CATS.slice();
   const EMOJIS = ['😊','🥺','🌙','☁️','🍵','🫶','💭','✨','🌧️','🕯️','📮','🍃','❤️','🙂','😴','🌿'];
   const PLUS_ITEMS = [
     {a:'cards',i:'🗂️',t:'字卡库'},{a:'album',i:'🖼️',t:'相册'},{a:'camera',i:'📷',t:'拍摄'},{a:'call',i:'📞',t:'通话'},
@@ -1906,7 +1917,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function desktopChanged(){ save(); applyDesktop(); renderDesktopSettings(); }
 
   const defaultSettings = () => ({
-    myName:'我', myAvatar:'', autoReply:true, redpacketChance:30, customCards:[], deletedCardIds:[], patCards:[], deletedPatIds:[], cardEdits:{},
+    myName:'我', myAvatar:'', autoReply:true, redpacketChance:30, customCards:[], deletedCardIds:[], patCards:[], deletedPatIds:[], cardEdits:{}, cardCats:[],
     dark:false, fontScale:1, bg:0, moments:[]
   });
   const defaultGeo = () => ({enabled:false, lat:null, lon:null, city:'', ts:0});
@@ -1953,7 +1964,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     geo:defaultGeo(), weather:defaultWeather(), hisWeather:null,
     map:defaultMap(), calendar:defaultCalendar(), desktop:defaultDesktop()
   };
-  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, burstTimers = [], burstQueue = [], proactiveTimer = null, proactiveTimers = [], proactiveConvId = null, readTimers = [], enterReadTimer = null, enterReadConvId = null, activeCat = '全部', activeGroup = 'chat', cardAddCat = '自定义', infoCat = 'session';
+  let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, burstTimers = [], burstQueue = [], proactiveTimer = null, proactiveTimers = [], proactiveConvId = null, readTimers = [], enterReadTimer = null, enterReadConvId = null, activeCat = '全部', activeGroup = 'chat', cardAddCat = '未分类', infoCat = 'session';
   let cardMode = 'send', cardFrom = 'settings', cardSelected = new Set(), cardAddOpen = false;
   let cardSearchMode = 'text', cardSearchText = '', backupAction = '';
   let pendingFile = null, quoteTarget = null, toastTimer = null;
@@ -2108,8 +2119,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     try{ snap = await kvGet('state'); }catch(e){}
     if(snap && Array.isArray(snap.convs)){
       state.settings = Object.assign(defaultSettings(), snap.settings || {});
-      ['customCards','moments','deletedCardIds','patCards','deletedPatIds'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
+      ['customCards','moments','deletedCardIds','patCards','deletedPatIds','cardCats'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
       if(!state.settings.cardEdits || typeof state.settings.cardEdits !== 'object') state.settings.cardEdits = {};
+      migrateCardCats();
       state.contacts = Array.isArray(snap.contacts) ? snap.contacts : [];
       state.convs = (snap.convs || []).map(c => toMeta(c, null));
       state.activeConvId = snap.activeConvId || '';
@@ -2126,8 +2138,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if(!legacy){ try{ const old = JSON.parse(localStorage.getItem(LS_OLD) || 'null'); if(old) legacy = migrateOld(old); }catch(e){} }
       if(!legacy) legacy = freshData();
       state.settings = Object.assign(defaultSettings(), legacy.settings || {});
-      ['customCards','moments','deletedCardIds','patCards','deletedPatIds'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
+      ['customCards','moments','deletedCardIds','patCards','deletedPatIds','cardCats'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
       if(!state.settings.cardEdits || typeof state.settings.cardEdits !== 'object') state.settings.cardEdits = {};
+      migrateCardCats();
       state.desktop = Object.assign(defaultDesktop(), legacy.desktop || {});
       state.contacts = Array.isArray(legacy.contacts) ? legacy.contacts : [];
       const seed = [];
@@ -2183,7 +2196,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function cardEdits(){ return state.settings.cardEdits || (state.settings.cardEdits = {}); }
   function applyCardEdit(c){
     const e = cardEdits()[c.id];
-    return e ? Object.assign({}, c, e) : c;
+    const o = e ? Object.assign({}, c, e) : c;
+    if(c.id.charAt(0) === 'b' && LEGACY_CHAT_CATS.indexOf(o.cat) >= 0) o.cat = '未分类';
+    return o;
   }
   /* 触发词：一个字卡可填多个，用空格或逗号分隔 */
   function cardTriggers(c){
@@ -2226,7 +2241,33 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return pool[Math.floor(Math.random() * pool.length)];
   }
   const allPatCards = () => cardsInGroup('pat');
-  const subCats = g => (isPatGroup(g) ? PAT_CATS : CATS);
+  function chatCats(){
+    const extra = Array.isArray(state.settings.cardCats) ? state.settings.cardCats : [];
+    const out = BASE_CHAT_CATS.slice();
+    extra.forEach(c => { const t = String(c || '').trim().slice(0,12); if(t && out.indexOf(t) < 0 && LEGACY_CHAT_CATS.indexOf(t) < 0) out.push(t); });
+    return out;
+  }
+  const subCats = g => (isPatGroup(g) ? PAT_CATS : chatCats());
+  /* 聊天组内置卡仍带旧分类字段，显示与筛选时统一归到「未分类」 */
+  function displayCat(c){
+    if(isPatGroup()) return c.cat;
+    const cat = String((c && c.cat) || '未分类');
+    return (cat !== '全部' && chatCats().indexOf(cat) >= 0) ? cat : '未分类';
+  }
+  /* 旧分类一次性归到「未分类」；拍一拍分组不受影响 */
+  function migrateCardCats(){
+    const s = state.settings;
+    if(!Array.isArray(s.cardCats)) s.cardCats = [];
+    s.cardCats = s.cardCats.filter(x => x && BASE_CHAT_CATS.indexOf(x) < 0 && LEGACY_CHAT_CATS.indexOf(x) < 0);
+    (s.customCards || []).forEach(c => { if(LEGACY_CHAT_CATS.indexOf(c.cat) >= 0) c.cat = '未分类'; });
+    const customIds = new Set((s.customCards || []).map(c => c.id));
+    const chatIds = new Set(BUILTIN_CARDS.map(c => c.id).concat([...customIds]));
+    Object.keys(s.cardEdits || {}).forEach(id => {
+      if(!chatIds.has(id)) return; /* 拍一拍分组的编辑不动 */
+      const e = s.cardEdits[id];
+      if(e && LEGACY_CHAT_CATS.indexOf(e.cat) >= 0) e.cat = '未分类';
+    });
+  }
 
 
   const myName = () => (state.settings.myName || '').trim() || '我';
@@ -4101,27 +4142,65 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#cardEdit').classList.remove('show'); cardEditId = '';
     if(!$('#modal').classList.contains('show') && !$('#sheet').classList.contains('show')) $('#mask').classList.remove('show');
   }
+  let ceSelectedCat = '未分类';
+  function ceCatList(){
+    if(isPatGroup()) return PAT_CATS.filter(x => x !== '全部' && x !== '自定义').concat();
+    return chatCats().filter(x => x !== '全部');
+  }
+  function renderCeCats(){
+    const cats = ceCatList();
+    if(cats.indexOf(ceSelectedCat) < 0) ceSelectedCat = cats[0] || '未分类';
+    $('#ceCats').innerHTML = cats.map(x => '<button data-cecat="' + esc(x) + '" class="' + (x === ceSelectedCat ? 'on' : '') + '">' + esc(x) + '</button>').join('');
+    $('#ceCatName').textContent = ceSelectedCat;
+  }
   function openCardEdit(id){
     const c = cardsInGroup().find(x => x.id === id); if(!c) return;
     cardEditId = id;
-    $('#ceText').textContent = (isPatGroup() ? '拍了拍你的' : '') + c.text;
     $('#ceInputText').value = c.text;
-    const cats = subCats().filter(x => x !== '全部');
-    if(cats.indexOf(c.cat) < 0) cats.push(c.cat);
-    $('#ceCat').innerHTML = cats.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
-    $('#ceCat').value = c.cat;
+    const cats = ceCatList();
+    if(isPatGroup() && cats.indexOf(c.cat) < 0 && c.cat !== '自定义') cats.push(c.cat);
+    const cur = displayCat(c);
+    ceSelectedCat = cats.indexOf(cur) >= 0 ? cur : (isPatGroup() ? cats[0] : '未分类');
+    $('#ceCats').innerHTML = cats.map(x => '<button data-cecat="' + esc(x) + '" class="' + (x === ceSelectedCat ? 'on' : '') + '">' + esc(x) + '</button>').join('');
+    $('#ceCatName').textContent = ceSelectedCat;
+    $('#ceNewCat').value = '';
     $('#ceTrigger').value = c.trigger || '';
     $('#cardEdit').classList.add('show'); $('#mask').classList.add('show');
   }
   function bindCardEdit(){
     $('#ceClose').onclick = closeCardEdit;
     $('#ceCancel').onclick = closeCardEdit;
-    $('#ceInputText').oninput = () => { $('#ceText').textContent = (isPatGroup() ? '拍了拍你的' : '') + $('#ceInputText').value; };
+    $('#ceCats').onclick = e => {
+      const b = e.target.closest('[data-cecat]'); if(!b) return;
+      ceSelectedCat = b.dataset.cecat; renderCeCats();
+    };
+    $('#ceCatPlus').onclick = () => {
+      if(isPatGroup()){ toast('拍一拍分组用现有分类就好'); return; }
+      const row = $('#ceAddRow');
+      row.classList.add('hi'); setTimeout(() => row.classList.remove('hi'), 900);
+      $('#ceNewCat').focus(); toast('写下新分类名，点「＋ 添加」');
+    };
+    $('#ceNewCat').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); $('#ceAddCat').click(); } };
+    $('#ceAddCat').onclick = () => {
+      const t = $('#ceNewCat').value.trim().slice(0,12);
+      if(!t){ toast('先写下分类名'); return; }
+      const pool = ceCatList();
+      if(pool.indexOf(t) >= 0){ ceSelectedCat = t; renderCeCats(); $('#ceNewCat').value = ''; toast('这个分类已经有了，已选中'); return; }
+      if(isPatGroup()){
+        /* 拍一拍分组只做站内选择，不扩充分类池 */
+        toast('拍一拍分组用现有分类就好'); return;
+      }
+      if(BASE_CHAT_CATS.indexOf(t) >= 0 || LEGACY_CHAT_CATS.indexOf(t) >= 0){ toast('换个名字吧'); return; }
+      const arr = state.settings.cardCats || (state.settings.cardCats = []);
+      arr.push(t); saveNow();
+      ceSelectedCat = t; renderCeCats(); $('#ceNewCat').value = '';
+      renderCards(); toast('新分类「' + t + '」已加好');
+    };
     $('#ceSave').onclick = () => {
       if(!cardEditId) return;
       const t = $('#ceInputText').value.trim();
       if(!t){ toast('字卡的字不能为空'); return; }
-      saveCardEdit(cardEditId, {text:t, cat:$('#ceCat').value, trigger:$('#ceTrigger').value.trim()});
+      saveCardEdit(cardEditId, {text:t, cat:ceSelectedCat, trigger:$('#ceTrigger').value.trim()});
       closeCardEdit(); renderCards(); renderMain(); toast('字卡已更新');
     };
     $('#ceDelete').onclick = () => {
@@ -4150,7 +4229,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return {
       customCards:s.customCards || [], patCards:s.patCards || [],
       deletedCardIds:s.deletedCardIds || [], deletedPatIds:s.deletedPatIds || [],
-      cardEdits:s.cardEdits || {}
+      cardEdits:s.cardEdits || {}, cardCats:s.cardCats || []
     };
   }
   function exportCards(){
@@ -4165,6 +4244,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if(Array.isArray(c[k])) state.settings[k] = c[k];
     });
     if(c.cardEdits && typeof c.cardEdits === 'object') state.settings.cardEdits = c.cardEdits;
+    if(Array.isArray(c.cardCats)) state.settings.cardCats = c.cardCats;
+    migrateCardCats();
     saveNow(); renderCards(); renderMain();
     toast('字卡导入完成，共 ' + allCards().length + ' 张');
   }
@@ -4234,7 +4315,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const all = cardsInGroup();
     const kw = cardSearchText.trim().toLowerCase();
     if(kw) return all.filter(c => cardMatches(c, kw));
-    return all.filter(c => activeCat === '全部' || c.cat === activeCat);
+    return all.filter(c => activeCat === '全部' || displayCat(c) === activeCat);
   }
   function renderCards(){
     renderCats();
@@ -4271,7 +4352,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       const trgs = cardTriggers(c).map(t => '<span class="card-trg">' + esc(t) + '</span>').join('');
       row.innerHTML = '<span class="card-check">✓</span>' +
         '<div class="card-main"><span class="card-text">' + (isPatGroup() ? '拍了拍你的' : '') + esc(c.text) + '</span>' +
-        '<span class="card-cat">' + esc(c.cat) + '</span>' + trgs + '</div>' +
+        '<span class="card-cat">' + esc(displayCat(c)) + '</span>' + trgs + '</div>' +
         '<div class="card-acts"><span class="card-gear" data-gear="1">⚙</span><span class="card-x" data-x="1">×</span></div>';
       list.appendChild(row);
     });
@@ -4281,7 +4362,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(!lines.length) return 0;
     const arr = isPatGroup() ? (state.settings.patCards = state.settings.patCards || [])
                              : (state.settings.customCards = state.settings.customCards || []);
-    lines.forEach(t => arr.push({id:uid(), cat:cat || '自定义', text:t, custom:true}));
+    lines.forEach(t => arr.push({id:uid(), cat:cat || (isPatGroup() ? '轻拍' : '未分类'), text:t, custom:true}));
     saveNow(); renderCards(); renderMain();
     return lines.length;
   }
@@ -5254,7 +5335,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#cardGroups').onclick = e => {
       const b = e.target.closest('button[data-group]'); if(!b) return;
       activeGroup = b.dataset.group; activeCat = '全部'; cardSelected.clear();
-      cardSearchText = ''; cardAddCat = isPatGroup() ? '轻拍' : '自定义';
+      cardSearchText = ''; cardAddCat = isPatGroup() ? '轻拍' : '未分类';
       renderCards();
     };
     $('#cats').onclick = e => { const b = e.target.closest('.cat'); if(!b) return; activeCat = b.dataset.cat; renderCats(); renderCards(); };
