@@ -973,6 +973,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .prob-row .lab{flex:1;font-size:15px}
   .prob-row input{width:90px;text-align:center;border:1px solid var(--line);border-radius:7px;padding:7px 6px;font-size:15px;background:var(--panel);color:var(--ink)}
   .prob-row .unit{font-size:13px;color:var(--sub)}
+  .prob-cats{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px;gap:7px}
+  .prob-cats button{padding:5px 13px;font-size:12.5px}
+  .prob-group{display:none}
+  .prob-group.show{display:block}
   .prob-due{padding:10px 16px;font-size:12px;color:var(--sub);background:var(--panel)}
   .prob-due b{color:#07c160;font-weight:600}
 
@@ -1260,6 +1264,53 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .viewer img{max-width:100%;max-height:82%;object-fit:contain}
   .viewer .v-close{position:absolute;top:16px;right:18px;color:#fff;font-size:28px}
   .viewer .v-save{position:absolute;bottom:26px;color:#fff;font-size:13px;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:7px 18px}
+  /* ===== 更多应用（新增） ===== */
+  .apps-view{background:var(--panel);overflow-y:auto}
+  .apps-cats{position:sticky;top:0;z-index:5}
+  .apps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px;padding:16px 10px 26px}
+  .apps-item{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;color:var(--ink);text-align:center}
+  .apps-ico{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+  .apps-item:active .apps-ico{transform:scale(.93)}
+  .apps-panel{position:absolute;inset:0;z-index:60;background:var(--panel);display:none;flex-direction:column;overflow:hidden}
+  .apps-panel.show{display:flex}
+  .ap-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;background:var(--nav);border-bottom:1px solid var(--line)}
+  .ap-head .app-home-back{margin-left:0}
+  .ap-head h1{flex:1;font-size:16px;font-weight:600;text-align:center}
+  .ap-head .ap-x{width:40px;text-align:right;font-size:20px;color:var(--sub)}
+  .ap-body{flex:1;min-height:0;overflow-y:auto;padding-bottom:26px;-webkit-overflow-scrolling:touch}
+  .ap-banner{display:flex;align-items:center;gap:12px;padding:18px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+  .ap-banner .ab-ico{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
+  .ap-banner .ab-txt b{display:block;font-size:15px}
+  .ap-banner .ab-txt small{display:block;margin-top:3px;color:var(--sub);font-size:11.5px}
+  .ap-btns{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+  .ap-btn{padding:8px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:12.5px}
+  .ap-btn.on{background:#07c160;color:#fff;border-color:#07c160}
+  .ap-input{width:100%;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;margin:0 0 8px}
+  .ap-form{padding:12px 16px}
+  .ap-list{padding:0 0 10px}
+  .ap-item{margin:8px 12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px}
+  .ap-item .ai-top{display:flex;align-items:center;gap:8px}
+  .ap-item .ai-top b{flex:1;font-size:13.5px}
+  .ap-item .ai-top time{font-size:10.5px;color:var(--sub)}
+  .ap-item p{margin-top:6px;color:var(--sub);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .ap-item .ai-acts{display:flex;gap:8px;margin-top:9px}
+  .ap-item .ai-acts span{padding:5px 10px;border-radius:14px;background:var(--panel);font-size:11.5px;color:var(--blue)}
+  .ap-empty{padding:34px 16px;text-align:center;color:var(--sub);font-size:12.5px;line-height:1.8}
+  .ap-big{display:flex;align-items:center;justify-content:center;gap:18px;padding:22px 16px}
+  .ap-big .num{font-size:42px;font-weight:300;font-variant-numeric:tabular-nums}
+  .ap-big .unit{font-size:12px;color:var(--sub)}
+  .ap-track{padding:14px 16px;display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line)}
+  .ap-track .at-av{width:44px;height:44px;border-radius:12px;background:var(--panel) center/cover no-repeat;flex-shrink:0}
+  .ap-track .at-main{flex:1;min-width:0}
+  .ap-track .at-main b{font-size:13.5px}
+  .ap-track .at-main small{display:block;color:var(--sub);font-size:11px;margin-top:3px}
+  .ap-track .at-play{width:38px;height:38px;border-radius:50%;background:#07c160;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .ap-grid9{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:10px}
+  .ap-grid9 i{aspect-ratio:1;border-radius:5px;background:var(--card);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
+  .ap-grid15{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;padding:8px;background:var(--card)}
+  .ap-grid15 i{aspect-ratio:1;background:var(--panel);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;border-radius:3px}
+  .ap-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+  .ap-tiles div{aspect-ratio:1;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:26px}
   /* 通话：不铺满屏幕，小圆角卡片 */
   .call{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;transform:scale(.94);width:calc(100% - 64px);max-width:286px;height:min(392px,calc(100% - 150px));z-index:1440;background:linear-gradient(165deg,#39434c,#171b20 70%);display:flex;flex-direction:column;align-items:center;color:#fff;border-radius:26px;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .24s ease,transform .24s cubic-bezier(.2,.9,.3,1.2),width .24s ease,height .24s ease,border-radius .24s ease}
   .call.show{visibility:visible;opacity:1;pointer-events:auto;transform:scale(1)}
@@ -1312,6 +1363,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .call-log .cl-body b{font-size:12.5px;font-weight:600;color:var(--text)}
   .call-log .cl-body small{font-size:10.5px;color:var(--sub)}
   .call-log.rejected .cl-body b{color:#c0706c}
+  .bubble.voice{background:var(--card)}
+  .voice-card{display:flex;align-items:center;gap:8px;min-width:132px}
+  .voice-card .vc-ico{font-size:15px}
+  .voice-card .vc-wave{letter-spacing:1px;color:#07c160;font-size:12px}
+  .voice-card .vc-sec{margin-left:auto;font-size:10px;color:var(--sub)}
+  .voice-text{font-size:11px;color:var(--sub);margin-top:5px}
+  .bubble.sticker{background:transparent;padding:2px 4px;box-shadow:none}
+  .msg-row.me .bubble.sticker{background:transparent}
+  .sticker-emo{font-size:44px;line-height:1.25}
   .camera{position:absolute;inset:0;z-index:1440;background:#000;display:none;flex-direction:column;align-items:center}
   .camera.show{display:flex}
   .camera video{flex:1;width:100%;object-fit:cover;min-height:0}
@@ -1359,6 +1419,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div class="app-icon" id="appMap"><div class="app-glyph" style="background:linear-gradient(160deg,#7fc08a,#3f8f63)">🗺️</div><span>地图</span></div>
           <div class="app-icon" id="appCalendar"><div class="app-glyph" style="background:linear-gradient(160deg,#f0a0a8,#d9637a)">📅</div><span>日历</span></div>
           <div class="app-icon" id="appSettings"><div class="app-glyph app-set">⚙</div><span>设置</span></div>
+          <div class="app-icon" id="appMore"><div class="app-glyph" style="background:linear-gradient(160deg,#9aa7f0,#6474c8)">✦</div><span>更多应用</span></div>
         </div>
         <div class="home-hint" id="homeHint">点「遇玖」进入消息 · 天气点「定位」后才开启<br>数据都保存在本机 IndexedDB</div>
       </div>
@@ -1639,6 +1700,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </section>
 
     <!-- 聊天设置（单聊 / 群聊共用，仅对当前会话生效） -->
+    <!-- 新增：更多应用 -->
+    <section class="view apps-view" id="appsView">
+      <div class="list-head"><button class="app-home-back" aria-label="返回主界面">‹</button><h1 style="flex:1">更多应用</h1><span style="width:40px"></span></div>
+      <div class="info-cats apps-cats" id="appsCats"></div>
+      <div class="apps-grid" id="appsGrid"></div>
+      <div class="about" style="padding:0 16px 26px;text-align:center;color:var(--sub);font-size:11.5px">以上应用的数据都存在本机 · 与遇玖聊天互不干扰</div>
+      <div class="apps-panel" id="appsPanel">
+        <div class="ap-head"><button class="app-home-back" id="apBack" aria-label="返回">‹</button><h1 id="apTitle">应用</h1><span class="ap-x" id="apClose">×</span></div>
+        <div class="ap-body" id="apBody"></div>
+      </div>
+    </section>
+
     <section class="view plain-view" id="infoView">
       <div class="navbar">
         <button class="nav-back" id="btnInfoBack"><span class="chev">‹</span><span>返回</span></button>
@@ -1892,7 +1965,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   const state = {
     settings:defaultSettings(), contacts:[], convs:[], activeConvId:'',
     geo:defaultGeo(), weather:defaultWeather(), hisWeather:null,
-    map:defaultMap(), calendar:defaultCalendar(), desktop:defaultDesktop()
+    map:defaultMap(), calendar:defaultCalendar(), desktop:defaultDesktop(),
+    extras:defaultExtras()
   };
   let lastTs = 0, lastTaText = '', autoTimer = null, autoCtx = null, burstTimers = [], burstQueue = [], proactiveTimer = null, proactiveTimers = [], proactiveConvId = null, readTimers = [], enterReadTimer = null, enterReadConvId = null, activeCat = '全部', activeGroup = 'chat', cardAddCat = '自定义', infoCat = 'session';
   let cardMode = 'manage', cardFrom = 'settings', cardSelected = new Set(), cardAddOpen = false;
@@ -1976,7 +2050,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       settings:state.settings, contacts:state.contacts,
       convs:state.convs.map(c=>{ const o=Object.assign({},c); delete o.messages; delete o._loaded; return o; }),
       activeConvId:state.activeConvId, geo:state.geo, weather:state.weather,
-      hisWeather:state.hisWeather, map:state.map, calendar:state.calendar, desktop:state.desktop
+      hisWeather:state.hisWeather, map:state.map, calendar:state.calendar, desktop:state.desktop,
+      extras:state.extras
     };
   }
   function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>kvPut('state',stateSnapshot()).catch(()=>{}),60); }
@@ -2059,6 +2134,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       state.calendar = Object.assign(defaultCalendar(), snap.calendar || {});
       if(!Array.isArray(state.calendar.days)) state.calendar.days = {};
       state.desktop = Object.assign(defaultDesktop(), snap.desktop || {});
+      state.extras = normalizeExtras(snap.extras);
     }else{
       let legacy = null;
       try{ legacy = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); }catch(e){}
@@ -2067,6 +2143,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       state.settings = Object.assign(defaultSettings(), legacy.settings || {});
       ['customCards','moments','deletedCardIds','patCards','deletedPatIds'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
       state.desktop = Object.assign(defaultDesktop(), legacy.desktop || {});
+      state.extras = normalizeExtras(legacy.extras);
       state.contacts = Array.isArray(legacy.contacts) ? legacy.contacts : [];
       const seed = [];
       state.convs = (Array.isArray(legacy.convs) ? legacy.convs : []).map(c => toMeta(c, seed));
@@ -2089,6 +2166,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       await saveNow();
     }
     state.convs.forEach(c => {
+      normalizeProb(c);
       if(!isFinite(+c.minDelay) || +c.minDelay < 0) c.minDelay = 10;
       if(!isFinite(+c.maxDelay) || +c.maxDelay < +c.minDelay) c.maxDelay = Math.max(30, +c.minDelay);
       [['patChance',20],['transferChance',20],['momentChance',50],['specialChance',20]].forEach(([k,def]) => {
@@ -2328,6 +2406,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
         '<div class="rp-foot">红包</div>';
       c.onclick = e => { e.stopPropagation(); openRedpacket(m); };
       bubble.appendChild(c);
+    }else if(t === 'voice'){
+      bubble.classList.add('voice');
+      const c = document.createElement('div'); c.className = 'voice-card';
+      c.innerHTML = '<span class="vc-ico">🎙️</span><span class="vc-wave">▂▄▆▄▂▃▅▃</span><span class="vc-sec">4″</span>';
+      c.onclick = e => { e.stopPropagation(); toast('语音字卡：' + (m.text||'').replace(/^🎤\s*/,'')); };
+      bubble.appendChild(c);
+      const s = document.createElement('div'); s.className = 'voice-text'; s.textContent = (m.text||'').replace(/^🎤\s*/,''); bubble.appendChild(s);
+    }else if(t === 'sticker'){
+      bubble.classList.add('sticker');
+      const s = document.createElement('div'); s.className = 'sticker-emo'; s.textContent = m.text || '🌙';
+      bubble.appendChild(s);
     }else if(t === 'transfer'){
       bubble.classList.add('tr');
       const mine = m.from === 'me';
@@ -3558,7 +3647,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     updateHeader(); setMyAvatars(); applyAppearance(); renderConvList();
     $('#cardCount').textContent = allCards().length + ' 张';
   }
-  const VIEWS = ['home','weather','map','calendar','cards','desktop','list','contacts','moments','settings','chat','info','profile','search'];
+  const VIEWS = ['home','weather','map','calendar','cards','desktop','list','contacts','moments','settings','chat','info','profile','search','apps'];
   const TABS = ['list','contacts','moments','settings'];
   function showView(name){
     const prev = currentView;
@@ -3595,6 +3684,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if(name === 'map'){ if(prev !== 'map') focusMyLocation(); syncMapModeUI(); if(state.map.mode === 'his') renderFantasy(); else renderMap(); }
     if(name === 'calendar'){ renderCalendar(); }
     if(name === 'cards'){ renderCards(); }
+    if(name === 'apps'){ renderApps(); }
   }
   function goBack(){
     const map = {chat:'list', info:infoFrom === 'list' ? 'list' : 'chat', search:searchFrom,
@@ -3639,7 +3729,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         burstTimers = burstTimers.filter(x => x !== t);
         burstQueue = burstQueue.filter(x => x !== item);
         const c = conv(item.convId); if(c) taEmitOne(c);
-        if(!burstQueue.length) removeTyping();
+        if(!burstQueue.length){ removeTyping(); taExtrasOnce(conv(item.convId)); }
       }, item.delay);
       burstTimers.push(t);
     });
@@ -3697,7 +3787,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if(target){
         /* 到点先掷主动打电话概率：命中就来一通语音电话，没命中照常发字卡 */
         if(Math.random() * 100 < callChance(target)) incomingCall(target);
-        else taProactive(target);
+        else { taProactive(target); setTimeout(() => taExtrasOnce(target), 900); }
       }
       armProactive();
     }, mins * 60000);
@@ -3775,7 +3865,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   function taReplyPat(c){
     if(Math.random() * 100 < patChance(c)) taPat(c);
-    else if(c.autoReply) pushMessageTo(c.id, randomCard(c));
+    else if(c.autoReply) taEmitOneCard(c);
   }
   /* ta 发朋友圈：一次连发 N 张字卡，每张一条动态；发完记下冷却起点 */
   function taPostMoment(c){
@@ -3835,7 +3925,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       return;
     }
     if(momentReady(c) && Math.random() * 100 < momentChance(c)){ taPostMoment(c); return; }
-    pushMessageTo(c.id, randomCard(c));
+    taEmitOneCard(c);
   }
   /* 我发的转账：ta 过一会儿决定收下或拒收 */
   function taDecideTransfer(c, payload){
@@ -4266,6 +4356,53 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
 
   /* ---------- 当前会话设置（独立页，与「我的设置」分开） ---------- */
+  function probPanelHtml(c){
+    let s = '<div class="prob-panel' + (infoCat === 'prob' ? ' show' : '') + '" id="probPanel">' +
+      '<div class="prob-cats info-cats" id="probCats">' +
+      PROB_GROUPS.map((g,i) => '<button data-g="' + g[0] + '" class="' + (i===0?'on':'') + '">' + g[1] + '</button>').join('') + '</div>';
+    PROB_GROUPS.forEach((g,i) => {
+      s += '<div class="prob-group' + (i===0?' show':'') + '" data-g="' + g[0] + '">' +
+        '<div class="group-title">' + g[1] + ' · 直接填数字，0 不触发</div>';
+      PROB_FIELDS.filter(f => f[6] === g[0]).forEach(f => {
+        const [key,label,def,unit,lo,hi] = f;
+        s += '<div class="prob-row"><span class="lab">' + label + '</span>' +
+          '<input id="' + key + 'Input" type="number" inputmode="numeric" min="' + lo + '" max="' + hi + '" step="1" aria-label="' + label + '"><span class="unit">' + unit + '</span></div>';
+      });
+      s += '</div>';
+    });
+    s += '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会发 1~「连发上限」条：每条各自在最短~最长之间随机挑秒数，改完立即按新范围重算。主动发消息按分钟计时，到点先掷「主动打电话的概率」，没命中就发字卡。互动、通话、音乐、朋友圈、红包、生活、资料、购物这些分组里的概率各自独立判定，冷却与间隔按分组里的数字走。</div>' +
+      '<div class="about">默认：10~30 秒 · 拍一拍 20% · 转账 20% · 朋友圈 50% · 主动发消息 5 分钟 · 主动打电话 15%<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
+      '</div>';
+    return s;
+  }
+  function bindProbPanel(c){
+    /* 横向子分类 */
+    $$('#probCats button').forEach(btn => btn.onclick = () => {
+      $$('#probCats button').forEach(x => x.classList.toggle('on', x === btn));
+      $$('#probPanel .prob-group').forEach(g => g.classList.toggle('show', g.dataset.g === btn.dataset.g));
+    });
+    PROB_FIELDS.forEach(f => {
+      const [key,label,def,unit,lo,hi] = f, el = $('#' + key + 'Input');
+      if(!el) return;
+      el.value = c[key];
+      el.oninput = e => {
+        if(e.target.value === '') return;
+        let n = Math.floor(Number(e.target.value));
+        if(!isFinite(n)) n = def;
+        c[key] = Math.max(lo, Math.min(hi, n));
+        if(key === 'minDelay' && c.maxDelay < c.minDelay){ c.maxDelay = c.minDelay; const m = $('#maxDelayInput'); if(m) m.value = c.maxDelay; }
+        if(key === 'maxDelay' && c.minDelay > c.maxDelay){ c.minDelay = c.maxDelay; const m = $('#minDelayInput'); if(m) m.value = c.minDelay; }
+        if(key === 'mergeMin' && c.mergeMax < c.mergeMin){ c.mergeMax = c.mergeMin; const m = $('#mergeMaxInput'); if(m) m.value = c.mergeMax; }
+        if(key === 'mergeMax' && c.mergeMin > c.mergeMax){ c.mergeMin = c.mergeMax; const m = $('#mergeMinInput'); if(m) m.value = c.mergeMin; }
+        if(key === 'mailCardMin' && c.mailCardMax < c.mailCardMin){ c.mailCardMax = c.mailCardMin; const m = $('#mailCardMaxInput'); if(m) m.value = c.mailCardMax; }
+        if(key === 'momentGapMin' && c.momentGapMax < c.momentGapMin){ c.momentGapMax = c.momentGapMin; const m = $('#momentGapMaxInput'); if(m) m.value = c.momentGapMax; }
+        save();
+        if(key === 'minDelay' || key === 'maxDelay'){ rescheduleTa(); syncProbBrief(c); }
+        if(key === 'proactiveMin') scheduleProactive();
+      };
+      el.onchange = e => { e.target.value = c[key]; toast(label + '：' + c[key] + unit); };
+    });
+  }
   function renderInfo(){
     const c = currentConv(); if(!c) return;
     const box = $('#infoBody');
@@ -4298,22 +4435,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       '<div class="group-title">数据</div><div class="cells"><div class="row danger" id="rowClear">清空本会话聊天记录</div>' +
       (c.type === 'group' ? '<div class="row danger" id="rowExit">删除并退出群聊</div>' : '') + '</div>' +
       '<div class="about">遇玖 · 每个联系人的聊天记录各自独立保存</div></div>' +
-      '<div class="prob-panel' + (infoCat === 'prob' ? ' show' : '') + '" id="probPanel">' +
-        '<div class="group-title">概率 · 限定 ta 发消息的时间</div>' +
-        '<div class="prob-row"><span class="lab">最短时间</span><input id="minDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最短时间秒数"><span class="unit">秒</span></div>' +
-        '<div class="prob-row"><span class="lab">最长时间</span><input id="maxDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最长时间秒数"><span class="unit">秒</span></div>' +
-        '<div class="prob-row"><span class="lab">ta 拍一拍的概率</span><input id="patChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 拍一拍的概率百分比"><span class="unit">%</span></div>' +
-        '<div class="prob-row"><span class="lab">ta 发转账的概率</span><input id="transferChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 发转账的概率百分比"><span class="unit">%</span></div>' +
-        '<div class="prob-row"><span class="lab">ta 发朋友圈的概率</span><input id="momentChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 发朋友圈的概率百分比"><span class="unit">%</span></div>' +
-        '<div class="prob-row"><span class="lab">特殊数字总概率</span><input id="specialChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="特殊数字总概率百分比"><span class="unit">%</span></div>' +
-        '<div class="prob-row"><span class="lab">ta 发朋友圈冷却</span><input id="momentCooldownInput" type="number" inputmode="numeric" min="0" step="1" aria-label="ta 发朋友圈冷却秒数"><span class="unit">秒</span></div>' +
-        '<div class="prob-row"><span class="lab">每次发朋友圈字卡数</span><input id="momentCardsInput" type="number" inputmode="numeric" min="1" max="50" step="1" aria-label="每次发朋友圈字卡数"><span class="unit">张</span></div>' +
-        '<div class="prob-row"><span class="lab">ta 每次连发上限</span><input id="burstMaxInput" type="number" inputmode="numeric" min="1" max="3" step="1" aria-label="ta 每次连发上限"><span class="unit">条</span></div>' +
-        '<div class="prob-row"><span class="lab">ta 主动发消息</span><input id="proactiveMinInput" type="number" inputmode="numeric" min="0" step="1" aria-label="ta 主动发消息间隔分钟数"><span class="unit">分钟</span></div>' +
-        '<div class="prob-row"><span class="lab">ta 主动打电话的概率</span><input id="callChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 主动打电话的概率百分比"><span class="unit">%</span></div>' +
-        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会发 1~「连发上限」条（最多 3，改成 1 就永远只发一条）：每一条都在最短~最长之间各自随机挑一个秒数，不会超过最长时间，改完立即按新范围重新计时，每条各自独立投掷。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。另外每隔「ta 主动发消息」的分钟数，ta 会不依赖你开口主动找你：先按「ta 主动打电话的概率」掷一次，命中就打来一通语音电话（这一轮不再发字卡），没命中就从字卡库随机挑字卡发来 1~连发上限 条；分钟数填 0 则两者都关闭，概率填 0 就只发字卡，改完立即按新数字生效。</div>' +
-        '<div class="about">默认：10~30 秒 · 拍一拍 20% · 转账 20% · 朋友圈 50% · 特殊数字 20% · 冷却 60 秒 · 1 张字卡 · 连发上限 3 条 · 主动发消息 5 分钟 · 主动打电话 15%<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
-      '</div>';
+      probPanelHtml(c);
     box.innerHTML = html;
     if(c.type === 'group'){
       $('#memberAdd').onclick = () => {
@@ -4363,103 +4485,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#rowGoProb').onclick = () => {
       const b = $('#infoBody .info-cats button[data-cat="prob"]'); if(b) b.click();
     };
-    /* 直接改数字：最短 / 最长秒数，无上限；改完立刻重算正在等待的那一次 */
-    const mi = $('#minDelayInput'), ma = $('#maxDelayInput');
-    mi.value = c.minDelay; ma.value = c.maxDelay;
-    const normSec = v => { const n = Math.floor(Number(v)); return (v !== '' && isFinite(n) && n >= 0) ? n : null; };
-    mi.oninput = e => {
-      const n = normSec(e.target.value); if(n === null) return;
-      c.minDelay = n;
-      if(c.maxDelay < n){ c.maxDelay = n; ma.value = n; toast('最长时间已跟着调到 ' + n + ' 秒'); }
-      save(); rescheduleTa(); syncProbBrief(c); 
-    };
-    ma.oninput = e => {
-      const n = normSec(e.target.value); if(n === null) return;
-      c.maxDelay = n;
-      if(c.minDelay > n){ c.minDelay = n; mi.value = n; toast('最短时间已跟着调到 ' + n + ' 秒'); }
-      save(); rescheduleTa(); syncProbBrief(c); 
-    };
-    mi.onchange = () => { mi.value = c.minDelay; };    /* ta 拍一拍的概率：直接填数字，百分比，仅对当前会话生效 */
-    const pi = $('#patChanceInput');
-    pi.value = c.patChance;
-    pi.oninput = e => {
-      if(e.target.value === '') return;
-      const n = Math.floor(Number(e.target.value));
-      c.patChance = isFinite(n) ? Math.max(0, Math.min(100, n)) : 20;
-      save();
-    };
-    pi.onchange = e => {
-      e.target.value = c.patChance;
-      toast('ta 拍一拍的概率：' + c.patChance + '%');
-    };
-
-    ma.onchange = () => { ma.value = c.maxDelay; };
-    /* 三个概率：直接填数字，0~100，0% 完全不触发，仅对当前会话生效 */
-    [['#transferChanceInput','transferChance','ta 发转账'],
-     ['#momentChanceInput','momentChance','ta 发朋友圈'],
-     ['#specialChanceInput','specialChance','特殊数字总概率']].forEach(([sel,key,label]) => {
-      const el = $(sel); if(!el) return;
-      el.value = c[key];
-      el.oninput = e => {
-        if(e.target.value === '') return;
-        const n = Math.floor(Number(e.target.value));
-        c[key] = isFinite(n) ? Math.max(0, Math.min(100, n)) : 20;
-        save();
-      };
-      el.onchange = e => { e.target.value = c[key]; toast(label + '：' + c[key] + '%'); };
-    });
-
-    /* 朋友圈冷却（秒）与每次字卡数（张）：手动调数字 */
-    const cd = $('#momentCooldownInput'), mc = $('#momentCardsInput');
-    cd.value = c.momentCooldown; mc.value = c.momentCards;
-    cd.oninput = e => {
-      if(e.target.value === '') return;
-      const n = Math.floor(Number(e.target.value));
-      c.momentCooldown = (isFinite(n) && n >= 0) ? n : 60; save();
-    };
-    cd.onchange = e => { e.target.value = c.momentCooldown; toast('朋友圈冷却：' + c.momentCooldown + ' 秒'); };
-    mc.oninput = e => {
-      if(e.target.value === '') return;
-      const n = Math.floor(Number(e.target.value));
-      c.momentCards = (isFinite(n) && n >= 1) ? Math.min(50, n) : 1; save();
-    };
-    mc.onchange = e => { e.target.value = c.momentCards; toast('每次发朋友圈：' + c.momentCards + ' 张字卡'); };
-    /* ta 每次开口连发上限：1~3，填 1 就只发一条 */
-    const bm = $('#burstMaxInput');
-    bm.value = c.burstMax;
-    bm.oninput = e => {
-      if(e.target.value === '') return;
-      const n = Math.floor(Number(e.target.value));
-      c.burstMax = isFinite(n) ? Math.max(1, Math.min(3, n)) : 3; save();
-    };
-    bm.onchange = e => { e.target.value = c.burstMax; toast('ta 每次连发：1~' + c.burstMax + ' 条'); };
-    /* ta 主动发消息间隔：直接填分钟，0 = 关闭；改完立即按新值重新计时 */
-    const pm = $('#proactiveMinInput');
-    pm.value = c.proactiveMin;
-    pm.oninput = e => {
-      if(e.target.value === '') return;
-      const n = Math.floor(Number(e.target.value));
-      c.proactiveMin = isFinite(n) ? Math.max(0, n) : 5;
-      save(); scheduleProactive();
-    };
-    pm.onchange = e => {
-      e.target.value = c.proactiveMin;
-      toast(c.proactiveMin ? ('ta 每 ' + c.proactiveMin + ' 分钟主动找你一次') : '已关闭 ta 主动发消息与来电');
-    };
-    /* ta 主动打电话的概率：直接填数字，默认 15%，0% 只发字卡 */
-    const cc = $('#callChanceInput');
-    cc.value = c.callChance;
-    cc.oninput = e => {
-      if(e.target.value === '') return;
-      const n = Math.floor(Number(e.target.value));
-      c.callChance = isFinite(n) ? Math.max(0, Math.min(100, n)) : 15;
-      save();
-    };
-    cc.onchange = e => {
-      e.target.value = c.callChance;
-      toast('ta 主动打电话：' + c.callChance + '%');
-    };
-    syncProbBrief(c); 
+    bindProbPanel(c);
+    syncProbBrief(c);
 
     $('#rowClear').onclick = () => { if(!window.confirm('清空「' + convName(c) + '」的聊天记录？')) return;
       c.messages = []; c.lastMsg = null; msgClearConv(c.id).catch(()=>{}); refresh(); toast('聊天已清空'); };
@@ -4561,6 +4588,24 @@ svg.leaflet-image-layer.leaflet-interactive path {
     const file = e.target.files && e.target.files[0];
     if(!file || !pendingFile) return;
     const action = pendingFile.action;
+    if(action === 'musicLocal'){
+      const rd = new FileReader();
+      rd.onload = () => { X().music.tracks.push({id:uid(), title:file.name.slice(0,24), artist:'本地音频', src:'local', url:String(rd.result), fav:false}); save(); if(currentApp === 'music') renderAppBody(); toast('已加入歌单'); };
+      rd.readAsDataURL(file); return;
+    }
+    if(action === 'apImage' || action === 'apAvatar'){
+      const rd = new FileReader();
+      rd.onload = () => { const img = new Image(); img.onload = () => {
+        const max = 360, sc = Math.min(1, max/Math.max(img.width,img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width*sc); cv.height = Math.round(img.height*sc);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        const url = cv.toDataURL('image/jpeg',.8);
+        if(action === 'apAvatar'){ X().pools.avatars.unshift({id:uid(), url:url}); toast('头像存好了'); }
+        else { const m = X().memory[0]; if(m) m.img = url; toast('回忆留好了'); }
+        save(); if(currentApp === 'memory' || currentApp === 'avatar') renderAppBody();
+      }; img.src = String(rd.result); };
+      rd.readAsDataURL(file); return;
+    }
     if(action === 'file'){
       sendSpecial({type:'file', fileName:file.name, fileSize:formatSize(file.size)}); toast('文件已发送'); return;
     }
@@ -4756,6 +4801,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function bind(){
     // 主屏幕 / 天气 / 地图 / 日历 / 全局设置
     $('#appYujiu').onclick = () => showView('list');
+    $('#appMore').onclick = () => showView('apps');
+    $('#apBack').onclick = closeApp; $('#apClose').onclick = closeApp;
+    $('#apBody').onclick = appAct;
     $('#homeRecent').onclick = () => { if(currentConv()) showView('chat'); else showView('contacts'); };
     $('#appWeather').onclick = () => showView('weather');
     $('#appMap').onclick = () => showView('map');
@@ -5121,6 +5169,928 @@ svg.leaflet-image-layer.leaflet-interactive path {
     window.addEventListener('resize', () => { if(currentView === 'chat') scrollBottom(); fixLeafletBottom(); });
   }
 
+
+  /* ==================== 拾忆功能扩展：数据与概率 ==================== */
+  /* 概率字段表：[字段, 标签, 默认值, 单位, 最小值, 最大值, 分组] */
+  const PROB_FIELDS = [
+    /* 基础 */
+    ['minDelay','最短时间',10,'秒',0,999999,'base'], ['maxDelay','最长时间',30,'秒',0,999999,'base'],
+    ['burstMax','ta 每次连发上限',3,'条',1,3,'base'], ['proactiveMin','ta 主动发消息',5,'分钟',0,99999,'base'],
+    ['callChance','ta 主动打电话的概率',15,'%',0,100,'base'],
+    /* 互动 */
+    ['patChance','ta 拍一拍的概率',20,'%',0,100,'chat'], ['transferChance','ta 发转账的概率',20,'%',0,100,'chat'],
+    ['specialChance','特殊数字总概率',20,'%',0,100,'chat'], ['voiceChance','发语音字卡',20,'%',0,100,'chat'],
+    ['stickerChance','ta 发表情包',30,'%',0,100,'chat'], ['stickerComboChance','文字配表情包',25,'%',0,100,'chat'],
+    ['quoteChance','引用消息',20,'%',0,100,'chat'], ['favMsgChance','收藏消息',15,'%',0,100,'chat'],
+    ['recallChance','撤回自己的消息',5,'%',0,100,'chat'], ['ignoreChance','已读不回',15,'%',0,100,'chat'],
+    ['mergeChance','多字卡拼接',15,'%',0,100,'chat'], ['mergeMin','拼接最少',2,'张',1,10,'chat'], ['mergeMax','拼接最多',3,'张',1,10,'chat'],
+    ['emotionChance','情绪出现概率',30,'%',0,100,'chat'], ['jealousyChance','吃醋',30,'%',0,100,'chat'],
+    ['contextChance','角色接别人的话茬',12,'%',0,100,'chat'], ['cardOfferChance','想把你的话加入字卡',10,'%',0,100,'chat'],
+    ['feedbackChance','发反馈消息的概率',70,'%',0,100,'chat'], ['patMeChance','拍我',20,'%',0,100,'chat'],
+    /* 通话 */
+    ['callAnswerChance','接听我的来电',70,'%',0,100,'call'], ['callBusyChance','对方忙音',15,'%',0,100,'call'],
+    ['callRejectChance','拒接',15,'%',0,100,'call'], ['callHangupChance','主动挂断',10,'%',0,100,'call'],
+    /* 音乐 */
+    ['musicPauseChance','暂停音乐',15,'%',0,100,'music'], ['musicResumeChance','暂停后重新播放',60,'%',0,100,'music'],
+    ['musicFavChance','收藏音乐',25,'%',0,100,'music'], ['musicUnfavChance','取消收藏音乐',15,'%',0,100,'music'],
+    ['musicSwitchChance','切歌',30,'%',0,100,'music'], ['musicInviteChance','邀请一起听音乐',5,'%',0,100,'music'],
+    ['musicInviteCooldown','邀请冷却时间',1440,'分钟',0,99999,'music'],
+    /* 朋友圈 */
+    ['momentChance','ta 发朋友圈的概率',50,'%',0,100,'moment'], ['momentCooldown','ta 发朋友圈冷却',60,'秒',0,999999,'moment'],
+    ['momentCards','每次发朋友圈字卡数',1,'张',1,50,'moment'], ['likeChance','点赞我的动态',25,'%',0,100,'moment'],
+    ['commentChance','评论我的动态',20,'%',0,100,'moment'], ['momentDaily','每天最多发布',3,'条',0,999,'moment'],
+    ['momentGapMin','最短间隔',10,'分钟',0,99999,'moment'], ['momentGapMax','最长间隔',60,'分钟',0,99999,'moment'],
+    /* 红包 */
+    ['rpAcceptChance','领取红包',70,'%',0,100,'rp'], ['rpReturnChance','退回红包',20,'%',0,100,'rp'],
+    /* 生活 */
+    ['stepsChance','步数增加概率',50,'%',0,100,'life'], ['stepsInterval','步数更新频率',5,'分钟',0,99999,'life'],
+    ['stepsCooldown','步数同步冷却',10,'分钟',0,99999,'life'],
+    ['locInviteChance','邀请开启定位',20,'%',0,100,'life'],
+    ['mailChance','主动写信',12,'%',0,100,'life'], ['mailCooldown','写信冷却时间',30,'分钟',0,99999,'life'],
+    ['mailCardMin','信里字卡最少',1,'张',1,20,'life'], ['mailCardMax','信里字卡最多',3,'张',1,20,'life'],
+    ['surveyChance','主动发问卷',10,'%',0,100,'life'], ['surveyCooldown','发问卷冷却时间',30,'分钟',0,99999,'life'],
+    /* 资料 */
+    ['avatarSelfChance','给自己换头像的概率',40,'%',0,100,'profile'], ['avatarMeChance','给我换头像的概率',25,'%',0,100,'profile'],
+    ['avatarCooldown','换头像冷却时间',30,'分钟',0,99999,'profile'],
+    ['nameSelfChance','给自己改名字的概率',20,'%',0,100,'profile'], ['nameMeChance','给我改名字的概率',10,'%',0,100,'profile'],
+    ['nameCooldown','改名字冷却时间',120,'分钟',0,99999,'profile'],
+    /* 购物 */
+    ['marketGiftChance','送你市场礼物的概率',6,'%',0,100,'market'], ['marketBuyChance','买下市场东西的概率',6,'%',0,100,'market'],
+    ['marketFavChance','收藏市场东西的概率',4,'%',0,100,'market'], ['marketWishChance','说出想要什么的概率',8,'%',0,100,'market'],
+    ['wishAcceptChance','答应你心愿的概率',25,'%',0,100,'market'], ['wishRejectChance','拒绝你心愿的概率',20,'%',0,100,'market'],
+    ['marketBuyForMeChance','给你买下的概率',4,'%',0,100,'market'], ['marketDaily','TA 每天最多互动',8,'次',0,999,'market'],
+    ['dailyAllowance','TA 每日零花',30,'币',0,999999,'market']
+  ];
+  const PROB_GROUPS = [
+    ['base','基础'],['chat','互动'],['call','通话'],['music','音乐'],['moment','朋友圈'],
+    ['rp','红包'],['life','生活'],['profile','资料'],['market','购物']
+  ];
+  function normalizeProb(c){
+    PROB_FIELDS.forEach(f => {
+      const [key,,def,,lo,hi] = f;
+      let n = Number(c[key]);
+      if(!isFinite(n)) n = def;
+      c[key] = Math.max(lo, Math.min(hi, Math.floor(n)));
+    });
+    if(c.maxDelay < c.minDelay) c.maxDelay = c.minDelay;
+    if(c.mergeMax < c.mergeMin) c.mergeMax = c.mergeMin;
+    if(c.mailCardMax < c.mailCardMin) c.mailCardMax = c.mailCardMin;
+    if(c.momentGapMax < c.momentGapMin) c.momentGapMax = c.momentGapMin;
+  }
+  /* 掷一次概率（0% 不触发，100% 必触发） */
+  function roll(c, key){ return !!c && Math.random() * 100 < (+c[key] || 0); }
+
+  function defaultExtras(){
+    return {
+      music:{ tracks:[], idx:-1, playing:false, mode:'sequence', vol:0.6, lastSwitchTs:0, lastInviteTs:0, quiz:null },
+      mail:[], lastMailTs:0,
+      market:{ coins:120, products:[], wishes:[], gifts:[], lastTaTs:0, daily:{} },
+      steps:{ date:'', mine:0, ta:0, claimed:false, lastTick:0, lastFeedbackTs:0 },
+      clock:{ alarms:[], focus:null, world:null },
+      notes:[], mood:[], favorites:[], anniv:[], memory:[],
+      location:{ shared:false, places:[], lastInviteTs:0 },
+      survey:[], lastSurveyTs:0, divine:[], sleep:null,
+      pools:{ avatars:[], names:[] },
+      cooldowns:{ avatarTs:0, nameTs:0 },
+      games:{ mine:null, gomoku:null, draw:null, quiz:null, jump:0, sheep:0 },
+      appCat:'life'
+    };
+  }
+  function normalizeExtras(raw){
+    const d = defaultExtras(), x = (raw && typeof raw === 'object') ? raw : {};
+    Object.keys(d).forEach(k => {
+      const v = x[k];
+      if(v == null) return;
+      if(Array.isArray(d[k])) d[k] = Array.isArray(v) ? v : d[k];
+      else if(typeof d[k] === 'object') d[k] = Object.assign({}, d[k], (v && typeof v === 'object') ? v : {});
+      else d[k] = v;
+    });
+    if(!Array.isArray(d.music.tracks)) d.music.tracks = [];
+    return d;
+  }
+  const X = () => state.extras;
+
+  /* ==================== 拾忆式互动：按概率投掷的行为 ==================== */
+  function xTip(c, text){ if(c) pushMessageTo(c.id, {from:'sys', type:'tip', text:text}); }
+  function xLast(c, who){ return (c && c._loaded ? c.messages : []).slice().reverse().find(m => m.from === who && m.from !== 'sys'); }
+  function xCards(){ return allCards(); }
+  function xLine(){ const a = xCards(); return a.length ? a[Math.floor(Math.random()*a.length)].text : '我在这儿。'; }
+  const X_EMOTION = ['有点想你。','今天心情很轻。','忽然有点安静。','风把情绪吹得很软。','想慢慢说给你听。'];
+  const X_JEALOUS = ['刚才那句，是写给谁的？','你今天好像很忙。','我有点吃醋了。','别对谁都那么温柔。'];
+  const X_STICKER = ['🌙','🐰','☁️','🍃','🐻','✨','🌧️','🐈','🫧','🌻'];
+  const X_WORDS = ['晚安。','我看见了。','慢慢来。','这句真好。','我也在。','好。','嗯。'];
+  function xR(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function xEmitCard(c, extra){ pushMessageTo(c.id, Object.assign(randomCard(c), extra || {})); }
+  /* 单条字卡形态：语音字卡 / 表情包 / 文字配表情包 / 多字卡拼接 / 情绪 / 吃醋 / 引用 / 普通字卡 */
+  function taEmitOneCard(c){
+    if(roll(c,'voiceChance')){
+      pushMessageTo(c.id, {from:randomSender(c), type:'voice', text:'🎤 ' + xLine()}); return;
+    }
+    if(roll(c,'stickerChance')){
+      pushMessageTo(c.id, {from:randomSender(c), type:'sticker', text:xR(X_STICKER)}); return;
+    }
+    if(roll(c,'stickerComboChance')){
+      xEmitCard(c); pushMessageTo(c.id, {from:randomSender(c), type:'sticker', text:xR(X_STICKER)}); return;
+    }
+    if(roll(c,'mergeChance')){
+      const lo = Math.max(1, +c.mergeMin || 2), hi = Math.max(lo, +c.mergeMax || 3);
+      const n = lo + Math.floor(Math.random() * (hi - lo + 1));
+      const parts = []; for(let i=0;i<n;i++) parts.push(xLine());
+      pushMessageTo(c.id, {from:randomSender(c), type:'card', text:parts.join(' · '), cat:'拼接'}); return;
+    }
+    if(roll(c,'emotionChance')){
+      pushMessageTo(c.id, {from:randomSender(c), type:'card', text:xR(X_EMOTION), cat:'情绪'}); return;
+    }
+    if(roll(c,'jealousyChance')){
+      pushMessageTo(c.id, {from:randomSender(c), type:'card', text:xR(X_JEALOUS), cat:'修罗场'}); return;
+    }
+    if(roll(c,'quoteChance')){
+      const mine = xLast(c, 'me');
+      if(mine && (mine.text || mine.amount)){
+        pushMessageTo(c.id, {from:randomSender(c), type:'card', text:xLine(),
+          quote:{name:myName(), text:String(mine.text || ('¥'+mine.amount)).slice(0,40)}}); return;
+      }
+    }
+    xEmitCard(c);
+  }
+  /* 一次开口结束后的一次性动作：收藏 / 撤回 / 已读不回 / 收进字卡 / 拍我 / 接话茬 / 邀请 */
+  function taExtrasOnce(c){
+    if(!c) return;
+    const mine = xLast(c, 'me');
+    if(roll(c,'favMsgChance') && mine){
+      X().favorites.push({id:uid(), text:String(mine.text || '［一条消息］').slice(0,60), from:myName(), ts:Date.now()});
+      xTip(c, 'ta 收藏了你的一句话');
+      if(currentView === 'favorites') renderFavorites();
+    }
+    if(roll(c,'recallChance')){
+      const last = xLast(c, c.type === 'group' ? undefined : randomSender(c));
+      const t = (c._loaded ? c.messages : []).slice().reverse().find(m => m.from !== 'me' && m.from !== 'sys');
+      if(t){ msgDelete(t.id).catch(()=>{}); if(c._loaded) c.messages = c.messages.filter(m => m.id !== t.id); recalcLast(c); save();
+        pushMessageTo(c.id, {from:'sys', type:'recall', text:'ta 撤回了一条消息', ts:Date.now()}); }
+    }
+    if(roll(c,'ignoreChance') && mine && mine.readState !== 'read-no-reply'){
+      setReadState(c.id, mine, 'read-no-reply');
+    }
+    if(roll(c,'cardOfferChance') && mine && mine.text){
+      const t = String(mine.text).trim().slice(0,40);
+      if(t && !(state.settings.customCards||[]).some(x => x.text === t)){
+        state.settings.customCards.push({id:uid(), text:t, cat:'自定义'});
+        xTip(c, 'ta 问「这句能不能收进字卡库」，已经替你收好：' + t);
+        if(currentView === 'cards') renderCards();
+      }
+    }
+    if(roll(c,'patMeChance')) xTip(c, 'ta 拍了拍你');
+    if(roll(c,'contextChance') && c.type === 'group') xEmitCard(c);
+    if(roll(c,'locInviteChance')){
+      X().location.lastInviteTs = Date.now(); save();
+      xTip(c, 'ta 邀请你开启位置共享');
+    }
+    if(roll(c,'musicInviteChance') && cooldownOk(X().music.lastInviteTs, (+c.musicInviteCooldown||0) * 60000)){
+      X().music.lastInviteTs = Date.now(); save();
+      xTip(c, 'ta 邀请你一起听音乐');
+    }
+    if(roll(c,'feedbackChance') && X().steps.ta > 0) xTip(c, '「今天我们都走了好多路。」');
+    /* 资料：换头像 / 改名字，带冷却 */
+    if(cooldownOk(X().cooldowns.avatarTs, (+c.avatarCooldown||0)*60000)){
+      if(roll(c,'avatarSelfChance') || roll(c,'avatarMeChance')){
+        X().cooldowns.avatarTs = Date.now(); save();
+        xTip(c, 'ta 换了一个头像');
+      }
+    }
+    if(cooldownOk(X().cooldowns.nameTs, (+c.nameCooldown||0)*60000)){
+      if(roll(c,'nameSelfChance') || roll(c,'nameMeChance')){
+        X().cooldowns.nameTs = Date.now(); save();
+        xTip(c, 'ta 改了名字');
+      }
+    }
+    /* 购物：ta 送礼物 / 买下 / 收藏 / 许愿 / 给我买下 */
+    marketTaAction(c);
+    /* 音乐播放时的随机动作 */
+    musicTaAction(c);
+  }
+  function cooldownOk(ts, ms){ return !ts || Date.now() - (+ts||0) >= (ms||0); }
+  function marketTaAction(c){
+    const m = X().market, today = new Date().toDateString();
+    m.daily[today] = m.daily[today] || 0;
+    if(m.daily[today] >= (+c.marketDaily||8)) return;
+    const acts = [
+      ['marketGiftChance','gift'], ['marketBuyChance','buy'], ['marketFavChance','fav'],
+      ['marketWishChance','wish'], ['marketBuyForMeChance','buyforme']
+    ];
+    acts.forEach(([key,kind]) => {
+      if(!roll(c,key) || m.daily[today] >= (+c.marketDaily||8)) return;
+      m.daily[today]++;
+      const p = m.products[Math.floor(Math.random()*m.products.length)];
+      const name = p ? p.name : '一样小东西';
+      if(kind === 'gift'){ m.gifts.push({id:uid(), name:name, ts:Date.now(), from:'ta'}); xTip(c, 'ta 送了你「' + name + '」'); }
+      else if(kind === 'buy') xTip(c, 'ta 买下了「' + name + '」');
+      else if(kind === 'fav') xTip(c, 'ta 收藏了「' + name + '」');
+      else if(kind === 'wish'){ m.wishes.push({id:uid(), name:name, ts:Date.now(), status:'pending'}); xTip(c, 'ta 说想要「' + name + '」'); }
+      else xTip(c, 'ta 给你买下了「' + name + '」');
+    });
+    if(m.wishes.length){
+      m.wishes.filter(w => w.status === 'pending').forEach(w => {
+        if(roll(c,'wishAcceptChance')) w.status = 'accepted';
+        else if(roll(c,'wishRejectChance')) w.status = 'rejected';
+      });
+    }
+    save(); if(currentView === 'market') renderMarket();
+  }
+  function musicTaAction(c){
+    const mu = X().music;
+    if(!mu.tracks.length || !mu.playing) return;
+    if(roll(c,'musicSwitchChance')){ musicNext(true); xTip(c, 'ta 切了一首歌'); }
+    if(roll(c,'musicPauseChance')){ musicSetPlaying(false); xTip(c, 'ta 暂停了音乐'); }
+    else if(roll(c,'musicResumeChance')){ musicSetPlaying(true); }
+    const t = mu.tracks[mu.idx];
+    if(t){
+      if(!t.fav && roll(c,'musicFavChance')){ t.fav = true; xTip(c, 'ta 收藏了「' + t.title + '」'); }
+      else if(t.fav && roll(c,'musicUnfavChance')){ t.fav = false; xTip(c, 'ta 取消了收藏「' + t.title + '」'); }
+    }
+    save(); if(currentView === 'music') renderMusic();
+  }
+
+  /* ==================== 新增：更多应用 ==================== */
+  const APP_CATS = [
+    ['life','生活'], ['fun','娱乐'], ['game','游戏']
+  ];
+  const APP_LIST = [
+    {id:'music', name:'音乐', ico:'♫', color:'#f0857d', cat:'life', desc:'内置旋律 / 本地音频 / 直链，顺序·单曲·随机'},
+    {id:'market',name:'购物', ico:'¥', color:'#e5a94f', cat:'life', desc:'同心币、商品、许愿与礼物'},
+    {id:'mail',  name:'信箱', ico:'✉', color:'#7ea6d8', cat:'life', desc:'我和 ta 用字卡互相写信'},
+    {id:'steps', name:'步数', ico:'步', color:'#69b58a', cat:'life', desc:'今日步数、同步与领币'},
+    {id:'clock', name:'时钟', ico:'◷', color:'#8f8fc4', cat:'life', desc:'闹钟 / 世界时间 / 专注计时'},
+    {id:'notes', name:'笔记', ico:'✎', color:'#d9b06a', cat:'life', desc:'随手记与提醒'},
+    {id:'mood',  name:'心情', ico:'☺', color:'#e39ab0', cat:'life', desc:'今天的心情'},
+    {id:'favorites',name:'收藏', ico:'☆', color:'#d4b05a', cat:'life', desc:'收藏的消息与音乐'},
+    {id:'anniv', name:'纪念日', ico:'♡', color:'#d97b8c', cat:'life', desc:'距离那天还有多少天'},
+    {id:'memory',name:'回忆墙', ico:'▣', color:'#8aa8c8', cat:'life', desc:'把图片和一句话留在这儿'},
+    {id:'location',name:'位置', ico:'⌖', color:'#7fbf95', cat:'life', desc:'位置共享与地点清单'},
+    {id:'survey',name:'问卷', ico:'问', color:'#8f9fd0', cat:'life', desc:'写一份小问卷，ta 会来答'},
+    {id:'divine',name:'占卜', ico:'签', color:'#a98bc9', cat:'fun', desc:'抽一张塔罗牌'},
+    {id:'sleep', name:'助眠', ico:'☾', color:'#6f7fa8', cat:'fun', desc:'白噪音陪你入睡'},
+    {id:'quiz',  name:'默契问答', ico:'?', color:'#e0a06a', cat:'fun', desc:'你写答案，ta 来猜'},
+    {id:'songquiz',name:'听音识曲', ico:'♬', color:'#7fb0c9', cat:'fun', desc:'放一段旋律，抢答歌名'},
+    {id:'avatar',name:'头像与名字', ico:'◉', color:'#9b91c4', cat:'fun', desc:'头像池与名字池'},
+    {id:'daily', name:'今日字卡', ico:'日', color:'#c9a06a', cat:'fun', desc:'按当天日期取一张字卡'},
+    {id:'mine',  name:'扫雷', ico:'✹', color:'#7896b8', cat:'game', desc:'双人轮流翻格'},
+    {id:'gomoku',name:'五子棋', ico:'●', color:'#6f8f79', cat:'game', desc:'你执黑先手，ta 执白'},
+    {id:'draw',  name:'你画我猜', ico:'✐', color:'#d0938b', cat:'game', desc:'ta 从四个选项里猜'},
+    {id:'jump',  name:'跳一跳', ico:'▲', color:'#8eb0a0', cat:'game', desc:'蓄力跳到下一块'},
+    {id:'sheep', name:'羊了个羊', ico:'羊', color:'#b09bc4', cat:'game', desc:'三张一样就消掉'}
+  ];
+  let currentApp = '';
+  function renderApps(){
+    X().appCat = X().appCat || 'life';
+    const cat = X().appCat;
+    $('#appsCats').innerHTML = APP_CATS.map(g =>
+      '<button data-c="' + g[0] + '" class="' + (g[0] === cat ? 'on' : '') + '">' + g[1] + '</button>').join('');
+    $$('#appsCats button').forEach(b => b.onclick = () => { X().appCat = b.dataset.c; save(); renderApps(); });
+    $('#appsGrid').innerHTML = APP_LIST.filter(a => a.cat === cat).map(a =>
+      '<div class="apps-item" data-app="' + a.id + '"><div class="apps-ico" style="background:' + a.color + '">' + a.ico + '</div><span>' + a.name + '</span></div>').join('');
+    $$('#appsGrid .apps-item').forEach(el => el.onclick = () => openApp(el.dataset.app));
+  }
+  function openApp(id){
+    currentApp = id;
+    const a = APP_LIST.find(x => x.id === id); if(!a) return;
+    $('#apTitle').textContent = a.name;
+    $('#appsPanel').classList.add('show');
+    renderAppBody();
+  }
+  function closeApp(){ $('#appsPanel').classList.remove('show'); currentApp = ''; }
+  function renderAppBody(){
+    if(!currentApp) return;
+    const a = APP_LIST.find(x => x.id === currentApp);
+    const f = APP_RENDER[currentApp];
+    $('#apBody').innerHTML =
+      '<div class="ap-banner"><div class="ab-ico" style="background:' + a.color + '">' + a.ico + '</div>' +
+      '<div class="ab-txt"><b>' + a.name + '</b><small>' + a.desc + '</small></div></div>' +
+      (f ? f() : '<div class="ap-empty">这个功能还在准备中</div>');
+    if(APP_BIND[currentApp]) APP_BIND[currentApp]();
+  }
+  function appAct(e){
+    const el = e.target.closest('[data-act]'); if(!el || !currentApp) return;
+    const fn = APP_ACT[currentApp]; if(fn) fn(el.dataset.act, el.dataset, el);
+  }
+  function apPrompt(title, desc, cb, kind){
+    openModal({title:title, desc:desc || '', kind:kind || 'input', onOk:v => {
+      const t = (typeof v === 'string') ? v.trim() : '';
+      if(t) cb(t);
+    }});
+  }
+  function apList(items, fn){
+    return items.length ? '<div class="ap-list">' + items.map(fn).join('') + '</div>'
+      : '<div class="ap-empty">还空着呢，点上面的按钮加一条吧。</div>';
+  }
+  function apTime(ts){ const d = new Date(ts || Date.now()); return (d.getMonth()+1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  const APP_RENDER = {}, APP_BIND = {}, APP_ACT = {};
+
+  /* ---------- 音乐 ---------- */
+  const SYNTH_TRACKS = [
+    {id:'synth-breeze', title:'晚风经过', artist:'遇玖内置', src:'synth', notes:[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,293.66], tempo:92},
+    {id:'synth-cloud', title:'云上慢走', artist:'遇玖内置', src:'synth', notes:[329.63,392,493.88,587.33,493.88,392,349.23,440,523.25,659.25,523.25,440,392,493.88,587.33,493.88], tempo:108},
+    {id:'synth-stars', title:'星星很轻', artist:'遇玖内置', src:'synth', notes:[220,261.63,329.63,261.63,196,246.94,293.66,246.94,174.61,220,261.63,329.63,293.66,261.63,246.94,196], tempo:72}
+  ];
+  let au = null, auCtx = null, auTimer = null, auStep = 0;
+  function musicTracks(){ return X().music.tracks; }
+  function musicEnsure(){
+    const mu = X().music;
+    if(!mu.tracks.length){ mu.tracks = SYNTH_TRACKS.map(t => Object.assign({}, t, {fav:false})); mu.idx = 0; save(); }
+    if(mu.idx < 0 || mu.idx >= mu.tracks.length) mu.idx = 0;
+  }
+  function musicStopSynth(){ clearInterval(auTimer); auTimer = null; if(au){ try{ au.pause(); }catch(e){} } }
+  function musicNote(freq, dur){
+    try{
+      auCtx = auCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = auCtx.createOscillator(), g = auCtx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, auCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(Math.max(.02, +X().music.vol || .6) * .28, auCtx.currentTime + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, auCtx.currentTime + dur);
+      o.connect(g); g.connect(auCtx.destination); o.start(); o.stop(auCtx.currentTime + dur + .02);
+    }catch(e){}
+  }
+  function musicPlayCurrent(){
+    const mu = X().music; musicEnsure(); musicStopSynth();
+    const t = mu.tracks[mu.idx]; if(!t) return;
+    if(t.src === 'synth' && t.notes){
+      auStep = 0;
+      const step = () => { if(!mu.playing) return; musicNote(t.notes[auStep % t.notes.length], 60 / (t.tempo || 90) * .9); auStep++; };
+      step(); auTimer = setInterval(step, 60000 / (t.tempo || 90));
+    }else if(t.url){
+      try{
+        au = au || new Audio();
+        au.src = t.url; au.volume = Math.max(0, Math.min(1, +mu.vol || .6));
+        au.onended = () => { if(mu.playing) musicNext(true); };
+        au.play().catch(() => toast('这段音频打不开，换一首吧'));
+      }catch(e){ toast('这段音频打不开'); }
+    }
+    mu.playing = true; save();
+  }
+  function musicSetPlaying(on){
+    const mu = X().music; musicEnsure();
+    mu.playing = !!on; save();
+    if(on) musicPlayCurrent(); else musicStopSynth();
+    if(currentApp === 'music') renderAppBody();
+  }
+  function musicNext(auto){
+    const mu = X().music; musicEnsure();
+    if(!mu.tracks.length) return;
+    if(mu.mode === 'repeat' && auto){ musicPlayCurrent(); return; }
+    if(mu.mode === 'shuffle' && mu.tracks.length > 1){
+      let n = mu.idx; while(n === mu.idx) n = Math.floor(Math.random() * mu.tracks.length); mu.idx = n;
+    }else mu.idx = (mu.idx + 1) % mu.tracks.length;
+    mu.lastSwitchTs = Date.now(); save();
+    if(mu.playing) musicPlayCurrent();
+    if(currentApp === 'music') renderAppBody();
+  }
+  function musicPrev(){
+    const mu = X().music; musicEnsure();
+    mu.idx = (mu.idx - 1 + mu.tracks.length) % mu.tracks.length; save();
+    if(mu.playing) musicPlayCurrent();
+    if(currentApp === 'music') renderAppBody();
+  }
+  function musicTogglePlay(){ musicSetPlaying(!X().music.playing); }
+  APP_RENDER.music = function(){
+    musicEnsure(); const mu = X().music, t = mu.tracks[mu.idx];
+    return '<div class="ap-big"><span class="num">' + (mu.playing ? '♫' : '♪') + '</span><span class="unit">' +
+      (t ? esc(t.title) : '还没有歌') + '<br>' + (t ? esc(t.artist || '未知') : '') + '</span></div>' +
+      '<div class="ap-btns"><span class="ap-btn" data-act="prev">上一首</span>' +
+      '<span class="ap-btn ' + (mu.playing ? 'on' : '') + '" data-act="toggle">' + (mu.playing ? '暂停' : '播放') + '</span>' +
+      '<span class="ap-btn" data-act="next">下一首</span>' +
+      '<span class="ap-btn" data-act="mode">' + ({sequence:'顺序播放',repeat:'单曲循环',shuffle:'随机播放'}[mu.mode] || '顺序播放') + '</span>' +
+      '<span class="ap-btn" data-act="fav">' + (t && t.fav ? '★ 已收藏' : '☆ 收藏') + '</span>' +
+      '<span class="ap-btn" data-act="addurl">＋ 音频直链</span>' +
+      '<span class="ap-btn" data-act="addlocal">＋ 本地音频</span>' +
+      '<span class="ap-btn" data-act="vol">音量 ' + Math.round((+mu.vol || .6) * 100) + '%</span></div>' +
+      '<div class="group-title">歌单 · ' + mu.tracks.length + ' 首</div>' +
+      '<div class="ap-list">' + mu.tracks.map((x,i) =>
+        '<div class="ap-track"><div class="at-av"></div><div class="at-main"><b>' + esc(x.title || '未命名') + (x.fav ? ' ★' : '') + '</b><small>' + esc(x.artist || (x.src === 'synth' ? '内置旋律' : '本地/直链')) + '</small></div>' +
+        '<div class="at-play" data-act="pick" data-i="' + i + '">' + (i === mu.idx && mu.playing ? '❚❚' : '▶') + '</div></div>').join('') + '</div>';
+  };
+  APP_ACT.music = function(act, ds){
+    const mu = X().music; musicEnsure();
+    if(act === 'toggle') musicTogglePlay();
+    else if(act === 'next') musicNext(false);
+    else if(act === 'prev') musicPrev();
+    else if(act === 'pick'){
+      const i = +ds.i;
+      if(i === mu.idx) musicTogglePlay(); else { mu.idx = i; save(); musicSetPlaying(true); }
+    }
+    else if(act === 'mode'){ const o = ['sequence','repeat','shuffle']; mu.mode = o[(o.indexOf(mu.mode)+1)%3]; save(); renderAppBody(); }
+    else if(act === 'fav'){ const t = mu.tracks[mu.idx]; if(t){ t.fav = !t.fav; save(); renderAppBody(); toast(t.fav ? '已收藏' : '已取消收藏'); } }
+    else if(act === 'addurl') apPrompt('添加音频直链','填一个能直接播放的音频地址',u => {
+      mu.tracks.push({id:uid(), title:u.split('/').pop().slice(0,24) || '新歌曲', artist:'音频直链', src:'url', url:u, fav:false});
+      save(); renderAppBody(); toast('已加入歌单');
+    });
+    else if(act === 'addlocal'){ pendingFile = {action:'musicLocal'}; const f = $('#fileInput'); f.value=''; f.accept='audio/*'; f.click(); }
+    else if(act === 'vol'){ mu.vol = Math.round(((+mu.vol || .6) >= 1 ? .2 : (+mu.vol || .6) + .2) * 10) / 10; if(au) au.volume = mu.vol; save(); renderAppBody(); }
+  };
+
+  /* ---------- 新增应用：生活 ---------- */
+  function renderMarket(){ if(currentApp === 'market') renderAppBody(); }
+  function renderFavorites(){ if(currentApp === 'favorites') renderAppBody(); }
+  function renderMusic(){ if(currentApp === 'music') renderAppBody(); }
+  function apItem(title, time, body, acts, id){
+    return '<div class="ap-item"><div class="ai-top"><b>' + esc(title) + '</b><time>' + esc(time || '') + '</time></div>' +
+      (body ? '<p>' + esc(body) + '</p>' : '') +
+      (acts ? '<div class="ai-acts">' + acts + '</div>' : '') + '</div>';
+  }
+  function apDel(list, id){ const i = list.findIndex(x => x.id === id); if(i >= 0) list.splice(i, 1); save(); renderAppBody(); }
+
+  /* 购物 */
+  const MARKET_DEFAULT = [
+    {id:'p1', name:'一杯热可可', price:8, ico:'☕', cat:'小食'},
+    {id:'p2', name:'一束小雏菊', price:16, ico:'🌼', cat:'花'},
+    {id:'p3', name:'晚安明信片', price:6, ico:'💌', cat:'纸品'},
+    {id:'p4', name:'月亮灯', price:36, ico:'🌙', cat:'物件'},
+    {id:'p5', name:'云朵抱枕', price:28, ico:'☁️', cat:'物件'},
+    {id:'p6', name:'一起看的那场电影', price:20, ico:'🎞️', cat:'约会'}
+  ];
+  function marketEnsure(){ const m = X().market; if(!m.products.length){ m.products = MARKET_DEFAULT.map(x => Object.assign({}, x)); save(); } }
+  APP_RENDER.market = function(){
+    marketEnsure(); const m = X().market;
+    return '<div class="ap-big"><span class="num">' + (+m.coins || 0) + '</span><span class="unit">同心币<br>每日零花 ' + (currentConv() ? (+currentConv().dailyAllowance || 0) : 0) + ' 币</span></div>' +
+      '<div class="ap-btns"><span class="ap-btn" data-act="subsidy">领今日零花</span><span class="ap-btn" data-act="add">＋ 上架商品</span>' +
+      '<span class="ap-btn" data-act="wish">许个愿</span><span class="ap-btn" data-act="gift">送 ta 礼物</span></div>' +
+      '<div class="group-title">商品 · ' + m.products.length + ' 件</div>' +
+      apList(m.products, x => apItem(x.ico + ' ' + x.name + ' · ' + x.price + ' 币', x.cat, '',
+        '<span data-act="buy" data-id="' + x.id + '">买下</span><span data-act="favp" data-id="' + x.id + '">收藏</span><span data-act="delp" data-id="' + x.id + '">下架</span>')) +
+      '<div class="group-title">心愿 · ' + m.wishes.length + ' 条</div>' +
+      apList(m.wishes, x => apItem(x.name, apTime(x.ts), x.status === 'accepted' ? 'ta 答应了' : (x.status === 'rejected' ? 'ta 婉拒了' : '还在等着'),
+        '<span data-act="delw" data-id="' + x.id + '">删除</span>')) +
+      '<div class="group-title">礼物 · ' + m.gifts.length + ' 件</div>' +
+      apList(m.gifts, x => apItem(x.name, apTime(x.ts), '来自 ' + (x.from || 'ta'), ''));
+  };
+  APP_ACT.market = function(act, ds){
+    marketEnsure(); const m = X().market, c = currentConv();
+    if(act === 'subsidy'){
+      const today = new Date().toDateString();
+      if(m.lastAllowance === today){ toast('今天的零花已经领过啦'); return; }
+      m.lastAllowance = today; m.coins = (+m.coins||0) + (c ? (+c.dailyAllowance||0) : 30); save(); renderAppBody(); toast('领到零花了');
+    }
+    else if(act === 'add') apPrompt('上架商品','写「名字,价格」，比如：小蛋糕,12',v => {
+      const a = v.split(/[,，]/); m.products.push({id:uid(), name:(a[0]||'新商品').slice(0,20), price:Math.max(0, Math.floor(+a[1]||10)), ico:'🎁', cat:'自定义'});
+      save(); renderAppBody();
+    });
+    else if(act === 'wish') apPrompt('许个愿','写下想要的东西',v => { m.wishes.push({id:uid(), name:v.slice(0,30), ts:Date.now(), status:'pending'}); save(); renderAppBody(); toast('心愿记下了'); });
+    else if(act === 'buy' || act === 'gift'){
+      const x = m.products.find(y => y.id === ds.id); if(!x) return;
+      if((+m.coins||0) < x.price){ toast('同心币不够，先领零花吧'); return; }
+      m.coins -= x.price;
+      if(act === 'gift'){ m.gifts.push({id:uid(), name:x.name, ts:Date.now(), from:myName()}); toast('已送给 ta「' + x.name + '」'); }
+      else toast('买下了「' + x.name + '」');
+      save(); renderAppBody();
+    }
+    else if(act === 'favp'){ const x = m.products.find(y => y.id === ds.id); if(x){ X().favorites.push({id:uid(), text:'商品 · ' + x.name, from:'购物', ts:Date.now()}); save(); toast('已收进收藏'); } }
+    else if(act === 'delp') apDel(m.products, ds.id);
+    else if(act === 'delw') apDel(m.wishes, ds.id);
+  };
+
+  /* 信箱 */
+  APP_RENDER.mail = function(){
+    const list = X().mail, c = currentConv();
+    return '<div class="ap-btns"><span class="ap-btn" data-act="write">＋ 写一封信</span><span class="ap-btn" data-act="tawrite">模拟 ta 来信</span></div>' +
+      '<div class="group-title">信箱 · ' + list.length + ' 封</div>' +
+      apList(list, x => apItem((x.from === 'me' ? '寄给 ta · ' : '来自 ta · ') + (x.replied ? '已回' : '未回'), apTime(x.ts), x.text,
+        '<span data-act="reply" data-id="' + x.id + '">回信</span><span data-act="del" data-id="' + x.id + '">删除</span>'));
+  };
+  APP_ACT.mail = function(act, ds){
+    const list = X().mail, c = currentConv();
+    if(act === 'write') apPrompt('写一封信','一行一句，用字卡攒成一封',v => {
+      const n = (c ? 1 : 1) + Math.floor(Math.random() * (c ? (+c.mailCardMax||3) : 3));
+      const parts = [v]; for(let i=1;i<n;i++) parts.push(xLine());
+      list.unshift({id:uid(), from:'me', text:parts.join('\n'), ts:Date.now(), replied:false});
+      save(); renderAppBody(); toast('信寄出了');
+    }, 'text');
+    else if(act === 'tawrite'){
+      const n = c ? (+c.mailCardMin||1) + Math.floor(Math.random()*Math.max(1,(+c.mailCardMax||3)-(+c.mailCardMin||1)+1)) : 2;
+      const parts = []; for(let i=0;i<n;i++) parts.push(xLine());
+      list.unshift({id:uid(), from:'ta', text:parts.join('\n'), ts:Date.now(), replied:false});
+      save(); renderAppBody(); toast('ta 来信了');
+    }
+    else if(act === 'reply') apPrompt('回信','写一句回给 ta',v => {
+      const x = list.find(y => y.id === ds.id); if(x) x.replied = true;
+      list.unshift({id:uid(), from:'me', text:v, ts:Date.now(), replied:true});
+      save(); renderAppBody(); toast('回信寄出了');
+    }, 'text');
+    else if(act === 'del') apDel(list, ds.id);
+  };
+
+  /* 步数 */
+  APP_RENDER.steps = function(){
+    const s = X().steps, today = new Date().toDateString();
+    return '<div class="ap-big"><span class="num">' + (s.date === today ? s.mine : 0) + '</span><span class="unit">我的今日步数<br>ta 走了 ' + (s.date === today ? s.ta : 0) + ' 步</span></div>' +
+      '<div class="ap-btns"><span class="ap-btn" data-act="add">＋ 记录步数</span><span class="ap-btn" data-act="sync">同步一次</span><span class="ap-btn" data-act="claim">步数换同心币</span></div>' +
+      '<div class="about" style="padding:10px 16px;color:var(--sub);font-size:11.5px">同步后 ta 会根据你的步数回一句反馈；换币按每 1000 步 1 币算</div>';
+  };
+  APP_ACT.steps = function(act){
+    const s = X().steps, today = new Date().toDateString(), c = currentConv();
+    if(s.date !== today){ s.date = today; s.mine = 0; s.ta = 0; s.claimed = false; }
+    if(act === 'add') apPrompt('记录步数','填一个数字（最多 30000）',v => {
+      s.mine = Math.max(0, Math.min(30000, (+s.mine||0) + (Math.floor(+v)||0))); save(); renderAppBody();
+    });
+    else if(act === 'sync'){
+      if(c && roll(c,'stepsChance')) s.ta = Math.min(30000, (+s.ta||0) + 200 + Math.floor(Math.random()*1800));
+      X().market.coins = (+X().market.coins||0) + 1;
+      s.lastTick = Date.now(); save(); renderAppBody();
+      toast('同步好了，ta 那边也有动静');
+      if(c && roll(c,'feedbackChance')) xTip(c, '「今天我们都走了好多路。」');
+    }
+    else if(act === 'claim'){
+      if(s.claimed){ toast('今天已经换过啦'); return; }
+      const n = Math.floor((+s.mine||0)/1000); if(!n){ toast('还差一点，走满 1000 步再来'); return; }
+      s.claimed = true; X().market.coins = (+X().market.coins||0) + n; save(); renderAppBody(); toast('换到 ' + n + ' 枚同心币');
+    }
+  };
+
+  /* 时钟 */
+  APP_RENDER.clock = function(){
+    const k = X().clock;
+    const w = k.world || {offset:0};
+    const now = new Date(Date.now() + (w.offset||0)*60000);
+    return '<div class="ap-big"><span class="num">' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + '</span><span class="unit">次元时钟<br>时差 ' + (w.offset||0) + ' 分钟</span></div>' +
+      '<div class="ap-btns"><span class="ap-btn" data-act="world">生成随机时差</span><span class="ap-btn" data-act="alarm">＋ 加闹钟</span>' +
+      '<span class="ap-btn" data-act="focus">' + (k.focus && k.focus.until > Date.now() ? '专注中 · 结束' : '专注 25 分钟') + '</span></div>' +
+      (k.focus && k.focus.until > Date.now() ? '<div class="about" style="padding:8px 16px;color:var(--sub);font-size:12px">专注还剩 ' + Math.ceil((k.focus.until-Date.now())/60000) + ' 分钟</div>' : '') +
+      '<div class="group-title">闹钟 · ' + k.alarms.length + ' 个</div>' +
+      apList(k.alarms, x => apItem(x.label || '闹钟', x.time, '', '<span data-act="del" data-id="' + x.id + '">删除</span>'));
+  };
+  APP_ACT.clock = function(act, ds){
+    const k = X().clock;
+    if(act === 'world'){ k.world = {offset:Math.floor(Math.random()*181)-90 + Math.floor(Math.random()*10)/10}; save(); renderAppBody(); toast('两个次元差了 ' + k.world.offset + ' 分钟'); }
+    else if(act === 'alarm') apPrompt('加个闹钟','填时间，比如 07:30',v => { k.alarms.push({id:uid(), time:v.slice(0,8), label:'闹钟', ts:Date.now()}); save(); renderAppBody(); });
+    else if(act === 'focus'){
+      if(k.focus && k.focus.until > Date.now()){ k.focus = null; toast('专注结束'); }
+      else { k.focus = {until:Date.now() + 25*60000}; toast('开始专注 25 分钟'); }
+      save(); renderAppBody();
+    }
+    else if(act === 'del') apDel(k.alarms, ds.id);
+  };
+
+  /* 笔记 */
+  APP_RENDER.notes = function(){
+    return '<div class="ap-btns"><span class="ap-btn" data-act="add">＋ 写一条</span></div>' +
+      '<div class="group-title">笔记 · ' + X().notes.length + ' 条</div>' +
+      apList(X().notes, x => apItem(x.title || '随手记', apTime(x.ts), x.text,
+        '<span data-act="del" data-id="' + x.id + '">删除</span>'));
+  };
+  APP_ACT.notes = function(act, ds){
+    if(act === 'add') apPrompt('写一条笔记','第一行是标题，后面的都是正文',v => {
+      const a = v.split('\n'); X().notes.unshift({id:uid(), title:(a[0]||'随手记').slice(0,24), text:a.slice(1).join('\n') || a[0], ts:Date.now()});
+      save(); renderAppBody();
+    }, 'text');
+    else if(act === 'del') apDel(X().notes, ds.id);
+  };
+
+  /* 心情 */
+  const MOODS = ['开心','平静','有点累','想你','低落','被治愈'];
+  APP_RENDER.mood = function(){
+    const c = currentConv();
+    return '<div class="ap-btns">' + MOODS.map(m => '<span class="ap-btn" data-act="pick" data-v="' + m + '">' + m + '</span>').join('') + '</div>' +
+      '<div class="group-title">心情日记 · ' + X().mood.length + ' 条</div>' +
+      apList(X().mood, x => apItem(x.mood, apTime(x.ts), x.note || '', '<span data-act="del" data-id="' + x.id + '">删除</span>'));
+  };
+  APP_ACT.mood = function(act, ds){
+    if(act === 'pick') apPrompt('记下「' + ds.v + '」','想写一句什么？（可以不写）',v => {
+      X().mood.unshift({id:uid(), mood:ds.v, note:v, ts:Date.now()}); save(); renderAppBody(); toast('记下了');
+    }, 'text');
+    else if(act === 'del') apDel(X().mood, ds.id);
+  };
+
+  /* 收藏 */
+  APP_RENDER.favorites = function(){
+    const fav = X().favorites, songs = musicTracks().filter(t => t.fav);
+    return '<div class="group-title">收藏的消息 · ' + fav.length + ' 条</div>' +
+      apList(fav, x => apItem(x.text, apTime(x.ts), '来自 ' + (x.from || '聊天'), '<span data-act="del" data-id="' + x.id + '">删除</span>')) +
+      '<div class="group-title">收藏的音乐 · ' + songs.length + ' 首</div>' +
+      apList(songs, x => apItem(x.title, x.artist || '内置旋律', '', '<span data-act="play" data-id="' + x.id + '">播放</span>'));
+  };
+  APP_ACT.favorites = function(act, ds){
+    if(act === 'del') apDel(X().favorites, ds.id);
+    else if(act === 'play'){ const i = musicTracks().findIndex(t => t.id === ds.id); if(i >= 0){ X().music.idx = i; save(); musicSetPlaying(true); toast('开始播放'); } }
+  };
+
+  /* 纪念日 */
+  function daysTo(date){
+    const t = new Date(), d = new Date(date + 'T00:00:00');
+    if(isNaN(+d)) return null;
+    const a = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    return Math.round((d - a) / 86400000);
+  }
+  APP_RENDER.anniv = function(){
+    return '<div class="ap-btns"><span class="ap-btn" data-act="add">＋ 添加纪念日</span></div>' +
+      '<div class="group-title">纪念日 · ' + X().anniv.length + ' 个</div>' +
+      apList(X().anniv, x => { const d = daysTo(x.date);
+        return apItem(x.name, x.date, d == null ? '' : (d > 0 ? '还有 ' + d + ' 天' : (d === 0 ? '就是今天' : '已经过去 ' + (-d) + ' 天')),
+          '<span data-act="del" data-id="' + x.id + '">删除</span>'); });
+  };
+  APP_ACT.anniv = function(act, ds){
+    if(act === 'add') apPrompt('添加纪念日','写「名字,日期」，比如：认识那天,2026-01-01',v => {
+      const a = v.split(/[,，]/); X().anniv.push({id:uid(), name:(a[0]||'纪念日').slice(0,20), date:(a[1]||'').slice(0,10), ts:Date.now()});
+      save(); renderAppBody();
+    });
+    else if(act === 'del') apDel(X().anniv, ds.id);
+  };
+
+  /* 回忆墙 */
+  APP_RENDER.memory = function(){
+    return '<div class="ap-btns"><span class="ap-btn" data-act="add">＋ 留一段回忆</span></div>' +
+      '<div class="group-title">回忆墙 · ' + X().memory.length + ' 条</div>' +
+      apList(X().memory, x => apItem(x.caption || '一段回忆', apTime(x.ts), x.note || '',
+        (x.img ? '<span data-act="view" data-id="' + x.id + '">看图片</span>' : '') + '<span data-act="del" data-id="' + x.id + '">删除</span>'));
+  };
+  APP_ACT.memory = function(act, ds){
+    if(act === 'add') apPrompt('留一段回忆','写一句说明，再从相册选张图',v => {
+      pendingFile = {action:'apImage', caption:v.slice(0,40)};
+      X().memory.unshift({id:uid(), caption:v.split('\n')[0].slice(0,24), note:v, ts:Date.now(), img:''});
+      save(); renderAppBody();
+      const f = $('#fileInput'); f.value = ''; f.accept = 'image/*'; f.click();
+    }, 'text');
+    else if(act === 'view'){ const x = X().memory.find(y => y.id === ds.id); if(x && x.img){ viewerSrc = x.img; $('#viewerImg').src = x.img; $('#viewer').classList.add('show'); } }
+    else if(act === 'del') apDel(X().memory, ds.id);
+  };
+
+  /* 位置共享 */
+  APP_RENDER.location = function(){
+    const l = X().location;
+    return '<div class="ap-btns"><span class="ap-btn ' + (l.shared ? 'on' : '') + '" data-act="toggle">' + (l.shared ? '已开启共享' : '开启位置共享') + '</span>' +
+      '<span class="ap-btn" data-act="add">＋ 加地点</span></div>' +
+      '<div class="group-title">地点 · ' + l.places.length + ' 个</div>' +
+      apList(l.places, x => apItem(x.name, apTime(x.ts), x.note || '', '<span data-act="del" data-id="' + x.id + '">删除</span>'));
+  };
+  APP_ACT.location = function(act, ds){
+    const l = X().location;
+    if(act === 'toggle'){ l.shared = !l.shared; save(); renderAppBody(); toast(l.shared ? '已开启位置共享' : '已关闭'); }
+    else if(act === 'add') apPrompt('加个地点','写一句地点名或描述',v => { l.places.unshift({id:uid(), name:v.slice(0,24), note:v, ts:Date.now()}); save(); renderAppBody(); });
+    else if(act === 'del') apDel(l.places, ds.id);
+  };
+
+  /* ---------- 新增应用：娱乐 ---------- */
+  /* 问卷 */
+  APP_RENDER.survey = function(){
+    const l = X().survey;
+    return '<div class="ap-btns"><span class="ap-btn" data-act="add">＋ 写一份问卷</span><span class="ap-btn" data-act="taask">模拟 ta 发问卷</span></div>' +
+      '<div class="group-title">问卷 · ' + l.length + ' 份</div>' +
+      apList(l, x => apItem(x.q, apTime(x.ts), (x.options||[]).join(' / ') + (x.answer ? '\nta 答：' + x.answer : '\n还没答'),
+        (!x.answer ? '<span data-act="answer" data-id="' + x.id + '">让 ta 来答</span>' : '') + '<span data-act="del" data-id="' + x.id + '">删除</span>'));
+  };
+  APP_ACT.survey = function(act, ds){
+    const l = X().survey, c = currentConv();
+    const make = q => ({id:uid(), q:q.slice(0,40), options:['好呀','再想想','都可以','下次吧'], ts:Date.now(), answer:''});
+    if(act === 'add') apPrompt('写一份问卷','写下想问 ta 的问题',v => { l.unshift(make(v)); save(); renderAppBody(); });
+    else if(act === 'taask'){ l.unshift(make(xR(['今天想一起听歌吗？','晚饭想吃什么？','要不要出去走走？','现在方便说说话吗？']))); save(); renderAppBody(); toast('ta 发来一份问卷'); }
+    else if(act === 'answer'){ const x = l.find(y => y.id === ds.id); if(x){ x.answer = xR(x.options); save(); renderAppBody(); toast('ta 答了：' + x.answer); if(c) xTip(c, 'ta 答了问卷：' + x.answer); } }
+    else if(act === 'del') apDel(l, ds.id);
+  };
+
+  /* 占卜 */
+  const TAROT = [
+    ['愚者','正位','新的开始，放心往前走'],['愚者','逆位','先停一停，别急着决定'],
+    ['恋人','正位','心意是相通的'],['恋人','逆位','有些话还没说出口'],
+    ['星星','正位','愿望会慢慢亮起来'],['星星','逆位','给自己多一点耐心'],
+    ['月亮','正位','直觉比答案更可靠'],['月亮','逆位','雾会散的'],
+    ['太阳','正位','今天很适合笑一笑'],['太阳','逆位','好消息在路上'],
+    ['命运之轮','正位','转机就在附近'],['命运之轮','逆位','顺着当下就好']
+  ];
+  APP_RENDER.divine = function(){
+    const l = X().divine, cur = l[0];
+    return '<div class="ap-btns"><span class="ap-btn" data-act="draw">抽一张牌</span><span class="ap-btn" data-act="ask">带着问题抽</span></div>' +
+      (cur ? '<div class="ap-big"><span class="num">✧</span><span class="unit">' + esc(cur.card) + ' · ' + esc(cur.pos) + '<br>' + esc(cur.mean) + '</span></div>' +
+        (cur.q ? '<div class="about" style="padding:0 16px 12px;color:var(--sub);font-size:12px">问题：' + esc(cur.q) + '</div>' : '') : '<div class="ap-empty">心里想着一件事，再抽一张吧。</div>') +
+      '<div class="group-title">抽过的牌 · ' + l.length + ' 张</div>' +
+      apList(l.slice(0,20), x => apItem(x.card + ' · ' + x.pos, apTime(x.ts), x.mean + (x.q ? '\n问题：' + x.q : ''), ''));
+  };
+  APP_ACT.divine = function(act){
+    if(act === 'draw' || act === 'ask'){
+      const go = q => { const t = xR(TAROT); X().divine.unshift({id:uid(), card:t[0], pos:t[1], mean:t[2], q:q||'', ts:Date.now()}); save(); renderAppBody(); toast('抽到了 ' + t[0] + ' · ' + t[1]); };
+      if(act === 'ask') apPrompt('带着问题抽','写下你想问的事',go); else go('');
+    }
+  };
+
+  /* 助眠 */
+  APP_RENDER.sleep = function(){
+    const s = X().sleep;
+    return '<div class="ap-big"><span class="num">☾</span><span class="unit">' + (s && s.on ? '正在播放 · ' + s.kind : '还没开始') + '</span></div>' +
+      '<div class="ap-btns">' + ['雨声','风声','海浪','篝火'].map(k => '<span class="ap-btn ' + (s && s.on && s.kind===k ? 'on' : '') + '" data-act="pick" data-v="' + k + '">' + k + '</span>').join('') +
+      '<span class="ap-btn" data-act="stop">停止</span></div>' +
+      '<div class="about" style="padding:10px 16px;color:var(--sub);font-size:11.5px">用很轻的合成音陪你入睡，不联网、不耗流量</div>';
+  };
+  APP_ACT.sleep = function(act, ds){
+    if(act === 'stop'){ X().sleep = null; sleepStop(); save(); renderAppBody(); return; }
+    if(act === 'pick'){ X().sleep = {on:true, kind:ds.v}; save(); sleepPlay(ds.v); renderAppBody(); }
+  };
+  let slCtx = null, slTimer = null;
+  function sleepStop(){ clearInterval(slTimer); slTimer = null; if(slCtx){ try{ slCtx.close(); }catch(e){} slCtx = null; } }
+  function sleepPlay(kind){
+    sleepStop();
+    try{
+      slCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const n = 2048, buf = slCtx.createBuffer(1, n, slCtx.sampleRate), d = buf.getChannelData(0);
+      for(let i=0;i<n;i++) d[i] = (Math.random()*2-1) * (kind === '雨声' ? .5 : kind === '海浪' ? .3 : .22);
+      const src = slCtx.createBufferSource(), g = slCtx.createGain(), f = slCtx.createBiquadFilter();
+      src.buffer = buf; src.loop = true; f.type = 'lowpass';
+      f.frequency.value = kind === '雨声' ? 1800 : kind === '风声' ? 500 : kind === '海浪' ? 340 : 900;
+      g.gain.value = .16; src.connect(f); f.connect(g); g.connect(slCtx.destination); src.start();
+      slTimer = setInterval(() => { g.gain.value = .10 + Math.random()*.10; }, 2600);
+    }catch(e){ toast('这个设备放不了白噪音'); }
+  }
+
+  /* 默契问答 */
+  APP_RENDER.quiz = function(){
+    const g = X().games.quiz;
+    return '<div class="ap-btns"><span class="ap-btn" data-act="new">＋ 出一道题</span>' + (g ? '<span class="ap-btn" data-act="guess">让 ta 来猜</span>' : '') + '</div>' +
+      (g ? '<div class="ap-big"><span class="num">?</span><span class="unit">' + esc(g.q) + '<br>你的答案：' + esc(g.a) + (g.guess ? '\nta 猜：' + esc(g.guess) : '') + '</span></div>' : '<div class="ap-empty">你先写下答案，ta 来猜。</div>') +
+      '<div class="group-title">说明</div><div class="about" style="padding:10px 16px;color:var(--sub);font-size:11.5px">出题后点「让 ta 来猜」，ta 会从几个相近的选项里挑一个。</div>';
+  };
+  APP_ACT.quiz = function(act){
+    if(act === 'new') apPrompt('出一道题','写「问题,你的答案」，比如：最想去哪,海边',v => {
+      const a = v.split(/[,，]/); X().games.quiz = {id:uid(), q:(a[0]||'问题').slice(0,30), a:(a[1]||'答案').slice(0,30), guess:'', ts:Date.now()};
+      save(); renderAppBody();
+    });
+    else if(act === 'guess'){ const g = X().games.quiz; if(g){ const opts = [g.a,'下雨天','明天','随便走走','再等等']; g.guess = Math.random() < .5 ? g.a : xR(opts); save(); renderAppBody(); toast(g.guess === g.a ? 'ta 猜中了！' : 'ta 猜了「' + g.guess + '」'); } }
+  };
+
+  /* 听音识曲 */
+  APP_RENDER.songquiz = function(){
+    const q = X().music.quiz;
+    return '<div class="ap-btns"><span class="ap-btn" data-act="start">放一段旋律</span><span class="ap-btn" data-act="answer">抢答歌名</span></div>' +
+      (q ? '<div class="ap-big"><span class="num">♬</span><span class="unit">' + (q.answered ? '答案：' + esc(q.title) : '正在放 · 猜猜是哪首') + '</span></div>' : '<div class="ap-empty">从音乐里随机放一段，手写歌名和 ta 抢答。</div>');
+  };
+  APP_ACT.songquiz = function(act){
+    const mu = X().music; musicEnsure();
+    if(act === 'start'){
+      const t = xR(mu.tracks); mu.quiz = {id:uid(), title:t.title, answered:false, ts:Date.now()}; save();
+      musicNote(440, .35); setTimeout(() => musicNote(523.25, .35), 380); setTimeout(() => musicNote(659.25, .5), 760);
+      renderAppBody(); toast('听，这段是哪首？');
+    }
+    else if(act === 'answer') apPrompt('抢答歌名','写下你猜的歌名',v => {
+      if(!mu.quiz){ toast('先放一段旋律吧'); return; }
+      mu.quiz.answered = true; mu.quiz.mine = v; save(); renderAppBody();
+      toast(v === mu.quiz.title ? '猜中了！' : '答案是「' + mu.quiz.title + '」');
+    });
+  };
+
+  /* 头像与名字池 */
+  APP_RENDER.avatar = function(){
+    const p = X().pools;
+    return '<div class="ap-btns"><span class="ap-btn" data-act="addname">＋ 存个名字</span><span class="ap-btn" data-act="addav">＋ 存个头像</span><span class="ap-btn" data-act="random">随机换一组</span></div>' +
+      '<div class="group-title">名字 · ' + p.names.length + ' 个</div>' +
+      apList(p.names, x => apItem(x.name, '', '', '<span data-act="deln" data-id="' + x.id + '">删除</span>')) +
+      '<div class="group-title">头像 · ' + p.avatars.length + ' 张</div>' +
+      '<div class="ap-tiles">' + (p.avatars.length ? p.avatars.map(x => '<div style="background-image:url(\'' + x.url + '\');background-size:cover;background-position:center" data-act="delav" data-id="' + x.id + '"></div>').join('') : '<div class="ap-empty" style="grid-column:1/-1">还没有存过头像</div>') + '</div>';
+  };
+  APP_ACT.avatar = function(act, ds){
+    const p = X().pools;
+    if(act === 'addname') apPrompt('存个名字','写下一个名字',v => { p.names.unshift({id:uid(), name:v.slice(0,16)}); save(); renderAppBody(); });
+    else if(act === 'addav'){ pendingFile = {action:'apAvatar'}; const f = $('#fileInput'); f.value=''; f.accept='image/*'; f.click(); }
+    else if(act === 'random'){ toast(p.names.length ? '抽到「' + xR(p.names).name + '」' : '名字池还空着'); }
+    else if(act === 'deln') apDel(p.names, ds.id);
+    else if(act === 'delav'){ p.avatars = p.avatars.filter(x => x.id !== ds.id); save(); renderAppBody(); }
+  };
+
+  /* 今日字卡 */
+  APP_RENDER.daily = function(){
+    const a = xCards(), d = new Date();
+    const key = '' + d.getFullYear() + (d.getMonth()+1) + d.getDate();
+    let hash = 0; for(let i=0;i<key.length;i++) hash = (hash*31 + key.charCodeAt(i)) >>> 0;
+    const card = a.length ? a[hash % a.length] : null;
+    return '<div class="ap-big"><span class="num">日</span><span class="unit">' + (d.getMonth()+1) + '月' + d.getDate() + '日 · 同一天不会变</span></div>' +
+      (card ? '<div class="ap-item" style="text-align:center;font-size:16px;padding:26px 16px">' + esc(card.text) + '</div>' : '<div class="ap-empty">字卡库空空的</div>') +
+      '<div class="ap-btns"><span class="ap-btn" data-act="send">发给 ta</span><span class="ap-btn" data-act="reroll">随便换一张</span></div>';
+  };
+  APP_ACT.daily = function(act){
+    const c = currentConv();
+    if(act === 'send'){ const t = $('#apBody .ap-item'); if(t && c){ pushMessageTo(c.id, {from:'me', type:'card', text:t.textContent, cat:'今日字卡'}); toast('已发给 ta'); showView('chat'); } }
+    else if(act === 'reroll'){ toast('今日字卡按日期固定，明天会换新的'); }
+  };
+
+  /* ---------- 新增应用：游戏 ---------- */
+  /* 扫雷：9×9，你一下 ta 一下 */
+  APP_RENDER.mine = function(){
+    const g = X().games.mine;
+    if(!g) return '<div class="ap-btns"><span class="ap-btn" data-act="new">开一局</span></div><div class="ap-empty">双人轮流翻格，踩到雷的人输。</div>';
+    return '<div class="ap-btns"><span class="ap-btn" data-act="new">重开一局</span></div>' +
+      '<div class="about" style="padding:8px 16px;color:var(--sub);font-size:12px">' + (g.over ? g.msg : (g.turn === 'me' ? '轮到你' : '轮到 ta')) + '</div>' +
+      '<div class="ap-grid9">' + g.cells.map((x,i) => '<i data-act="cell" data-i="' + i + '">' + (x.open ? (x.mine ? '✹' : (x.n || '')) : '·') + '</i>').join('') + '</div>';
+  };
+  APP_ACT.mine = function(act, ds){
+    const G = X().games;
+    if(act === 'new'){
+      const cells = []; for(let i=0;i<81;i++) cells.push({mine:Math.random()<.14, open:false, n:0});
+      cells.forEach((x,i) => { if(x.mine) return; const r=Math.floor(i/9), c=i%9; let n=0;
+        for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const rr=r+a, cc=c+b; if(rr>=0&&rr<9&&cc>=0&&cc<9&&cells[rr*9+cc].mine) n++; } x.n=n; });
+      G.mine = {cells:cells, turn:'me', over:false, msg:''}; save(); renderAppBody(); return;
+    }
+    const g = G.mine; if(!g || g.over || act !== 'cell' || g.turn !== 'me') return;
+    const i = +ds.i; if(g.cells[i].open) return;
+    g.cells[i].open = true;
+    if(g.cells[i].mine){ g.over = true; g.msg = '你踩到雷了，ta 赢'; }
+    else { g.turn = 'ta'; save(); renderAppBody();
+      setTimeout(() => {
+        const free = g.cells.map((x,j)=>({x:x,j:j})).filter(o => !o.x.open);
+        if(!free.length || g.over) return;
+        const pick = free[Math.floor(Math.random()*free.length)];
+        pick.x.open = true;
+        if(pick.x.mine){ g.over = true; g.msg = 'ta 踩到雷了，你赢'; }
+        else g.turn = 'me';
+        save(); if(currentApp === 'mine') renderAppBody();
+      }, 550);
+      return;
+    }
+    save(); renderAppBody();
+  };
+
+  /* 五子棋：15×15 */
+  function gomokuWin(bd, who){
+    const D = [[1,0],[0,1],[1,1],[1,-1]];
+    for(let r=0;r<15;r++) for(let c=0;c<15;c++){
+      if(bd[r*15+c] !== who) continue;
+      for(const [dr,dc] of D){ let n=1;
+        for(let k=1;k<5;k++){ const rr=r+dr*k, cc=c+dc*k; if(rr<0||rr>14||cc<0||cc>14||bd[rr*15+cc]!==who) break; n++; }
+        if(n>=5) return true; }
+    } return false;
+  }
+  APP_RENDER.gomoku = function(){
+    const g = X().games.gomoku;
+    if(!g) return '<div class="ap-btns"><span class="ap-btn" data-act="new">开一局</span></div><div class="ap-empty">你执黑先手，ta 执白，五子连成一线即胜。</div>';
+    return '<div class="ap-btns"><span class="ap-btn" data-act="new">重开一局</span></div>' +
+      '<div class="about" style="padding:8px 16px;color:var(--sub);font-size:12px">' + (g.over ? g.msg : (g.turn === 'me' ? '轮到你（黑）' : '轮到 ta（白）')) + '</div>' +
+      '<div class="ap-grid15">' + g.bd.map((x,i) => '<i data-act="cell" data-i="' + i + '">' + (x==='me'?'●':x==='ta'?'○':'') + '</i>').join('') + '</div>';
+  };
+  APP_ACT.gomoku = function(act, ds){
+    const G = X().games;
+    if(act === 'new'){ G.gomoku = {bd:Array(225).fill(''), turn:'me', over:false, msg:''}; save(); renderAppBody(); return; }
+    const g = G.gomoku; if(!g || g.over || act !== 'cell' || g.turn !== 'me') return;
+    const i = +ds.i; if(g.bd[i]) return;
+    g.bd[i] = 'me';
+    if(gomokuWin(g.bd,'me')){ g.over = true; g.msg = '五子连成，你赢了'; save(); renderAppBody(); return; }
+    g.turn = 'ta'; save(); renderAppBody();
+    setTimeout(() => {
+      const free = []; g.bd.forEach((x,j)=>{ if(!x) free.push(j); });
+      if(!free.length || g.over) return;
+      /* 优先堵自己的连珠，否则随机落在已落子附近 */
+      let pick = free[Math.floor(Math.random()*free.length)];
+      const near = free.filter(j => { const r=Math.floor(j/15), c=j%15; return g.bd.some((x,k)=>{ if(!x) return false; const rr=Math.floor(k/15), cc=k%15; return Math.abs(rr-r)<=1&&Math.abs(cc-c)<=1; }); });
+      if(near.length) pick = near[Math.floor(Math.random()*near.length)];
+      g.bd[pick] = 'ta';
+      if(gomokuWin(g.bd,'ta')){ g.over = true; g.msg = 'ta 连成五子了'; }
+      else g.turn = 'me';
+      save(); if(currentApp === 'gomoku') renderAppBody();
+    }, 480);
+  };
+
+  /* 你画我猜 */
+  APP_RENDER.draw = function(){
+    const g = X().games.draw;
+    return '<div class="ap-btns"><span class="ap-btn" data-act="new">＋ 出个词</span>' + (g ? '<span class="ap-btn" data-act="guess">让 ta 猜</span>' : '') + '</div>' +
+      (g ? '<div class="ap-big"><span class="num">' + esc(g.emo || '✐') + '</span><span class="unit">你要画的词：' + esc(g.word) + (g.guess ? '\nta 猜：' + esc(g.guess) : '') + '</span></div>' : '<div class="ap-empty">写个词，ta 从四个同类选项里猜。</div>');
+  };
+  APP_ACT.draw = function(act){
+    if(act === 'new') apPrompt('出个词','写下一个词，比如：小兔子',v => { X().games.draw = {id:uid(), word:v.slice(0,16), emo:'✐', guess:'', ts:Date.now()}; save(); renderAppBody(); });
+    else if(act === 'guess'){ const g = X().games.draw; if(g){ const opts=[g.word,'小猫咪','一朵云','热可可']; g.guess = Math.random()<.6 ? g.word : xR(opts); save(); renderAppBody(); toast(g.guess === g.word ? 'ta 猜中了' : 'ta 猜了「' + g.guess + '」'); } }
+  };
+
+  /* 跳一跳 */
+  APP_RENDER.jump = function(){
+    const n = +X().games.jump || 0;
+    return '<div class="ap-big"><span class="num">' + n + '</span><span class="unit">当前分数</span></div>' +
+      '<div class="ap-btns"><span class="ap-btn" data-act="jump">蓄力跳一下</span><span class="ap-btn" data-act="reset">重新开始</span></div>' +
+      '<div class="ap-empty">每跳一次，力道随机，落在下一块上就得分。</div>';
+  };
+  APP_ACT.jump = function(act){
+    if(act === 'reset'){ X().games.jump = 0; save(); renderAppBody(); return; }
+    const ok = Math.random() < .72;
+    if(ok){ X().games.jump = (+X().games.jump||0) + 1 + Math.floor(Math.random()*3); toast('稳稳落下 +' + 1); }
+    else { X().games.jump = 0; toast('没踩稳，从头再来'); }
+    save(); renderAppBody();
+  };
+
+  /* 羊了个羊：三张一样就消掉 */
+  APP_RENDER.sheep = function(){
+    const g = X().games.sheep && X().games.sheep.tiles ? X().games.sheep : null;
+    if(!g) return '<div class="ap-btns"><span class="ap-btn" data-act="new">开一局</span></div><div class="ap-empty">点三张一样的就消掉，槽位满 7 张就重来。</div>';
+    return '<div class="ap-btns"><span class="ap-btn" data-act="new">重开一局</span></div>' +
+      '<div class="about" style="padding:8px 16px;color:var(--sub);font-size:12px">待消槽：' + g.slot.map(x=>x.v).join(' ') + '（' + g.slot.length + '/7）· 剩 ' + g.tiles.length + ' 张</div>' +
+      '<div class="ap-tiles">' + g.tiles.map((x,i) => '<div data-act="tile" data-i="' + i + '">' + x.v + '</div>').join('') + '</div>';
+  };
+  APP_ACT.sheep = function(act, ds){
+    const G = X().games;
+    if(act === 'new'){
+      const vs = ['🐑','🌙','☁️','🍃','🌼','🐰'];
+      const tiles = []; for(let k=0;k<6;k++) for(let j=0;j<3;j++) tiles.push({id:uid(), v:vs[k]});
+      tiles.sort(() => Math.random()-.5);
+      G.sheep = {tiles:tiles, slot:[]}; save(); renderAppBody(); return;
+    }
+    const g = G.sheep; if(!g || act !== 'tile') return;
+    const i = +ds.i, t = g.tiles[i]; if(!t) return;
+    g.tiles.splice(i,1); g.slot.push(t);
+    const cnt = g.slot.filter(x=>x.v===t.v).length;
+    if(cnt >= 3) g.slot = g.slot.filter(x=>x.v!==t.v);
+    if(g.slot.length >= 7){ toast('槽位满了，重开一局'); G.sheep = null; }
+    else if(!g.tiles.length) toast('全消完啦！');
+    save(); renderAppBody();
+  };
   /* ---------- 启动 ---------- */
   function tick(){
     const d = new Date(), hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -5141,3 +6111,4 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </script>
 </body>
 </html>
+
