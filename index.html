@@ -858,6 +858,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .cs-tabs button.on{background:#07c160;color:#fff}
   .cs-input{flex:1;min-width:0;padding:7px 10px;border-radius:16px;background:var(--panel);font-size:12.5px}
   .cs-clear{width:26px;height:26px;flex:0 0 26px;border-radius:50%;font-size:16px;color:var(--sub);display:flex;align-items:center;justify-content:center}
+  /* 字卡库「拍一拍」分组的专属设置 */
+  .pat-settings{background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto}
+  .pat-settings .cells{border-top:none;border-bottom:none}
+  .pat-settings .row{min-height:44px;font-size:14px}
+  .pat-note{font-size:11px;color:var(--sub);line-height:1.7;padding:8px 16px 10px;background:var(--panel)}
+  .pat-settings .row .val{font-size:12px;color:var(--sub);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .card-backup-bar{display:flex;gap:8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
   .card-backup-bar .ct-btn{flex:1;text-align:center}
   .ct-btn.danger{color:#e64340;font-size:12px;line-height:1.25}
@@ -1128,6 +1134,22 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .tr-amt{font-size:18px;font-weight:600}
   .tr-sub{font-size:11px;opacity:.9;margin-top:2px}
   .tr-foot{border-top:1px solid rgba(255,255,255,.35);padding:5px 12px;font-size:10px}
+  /* ta 想换一个拍一拍：通知卡片 */
+  .pr-card{width:214px;background:#6f8fb8;color:#fff;border-radius:12px;overflow:hidden}
+  .msg-row.me .bubble.pr,.msg-row.ta .bubble.pr{background:#6f8fb8;padding:0}
+  .msg-row.me .bubble.pr::before{border-left-color:#6f8fb8}
+  .msg-row.ta .bubble.pr::before{border-right-color:#6f8fb8}
+  .pr-main{display:flex;align-items:center;gap:10px;padding:13px 12px}
+  .pr-ico{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 34px}
+  .pr-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .pr-body b{font-size:13px;font-weight:600}
+  .pr-body span{font-size:12px;line-height:1.5;white-space:normal}
+  .pr-body small{font-size:10.5px;opacity:.9}
+  .pr-foot{border-top:1px solid rgba(255,255,255,.3);padding:5px 12px;font-size:10px}
+  .pr-card.done{background:#a9a29a}
+  .msg-row.me .bubble.pr:has(.done),.msg-row.ta .bubble.pr:has(.done){background:#a9a29a}
+  .msg-row.me .bubble.pr:has(.done)::before{border-left-color:#a9a29a}
+  .msg-row.ta .bubble.pr:has(.done)::before{border-right-color:#a9a29a}
   .typing{display:flex;gap:4px;padding:13px 14px;align-items:center}
   .typing i{width:6px;height:6px;border-radius:50%;background:#b9b9b9;animation:blink 1.1s infinite}
   .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
@@ -1591,6 +1613,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <span class="ct-count" id="cardsCount"></span>
       </div>
       <div class="card-groups" id="cardGroups"></div>
+      <div class="pat-settings" id="patSettings" style="display:none">
+        <div class="group-title">拍一拍设置</div>
+        <div class="cells">
+          <div class="row"><span class="lab" style="flex:1">我拍他 · 随机选择</span><span class="switch" id="patRandomMineSwitch"><i></i></span></div>
+          <div class="row"><span class="lab" style="flex:1">他拍我 · 随机选择</span><span class="switch" id="patRandomTaSwitch"><i></i></span></div>
+          <div class="row" id="rowPatFixedMine"><span class="lab" style="flex:1">我拍他 · 固定</span><span class="val" id="patFixedMineVal"></span><span class="arrow">›</span></div>
+          <div class="row" id="rowPatFixedTa"><span class="lab" style="flex:1">他拍我 · 固定</span><span class="val" id="patFixedTaVal"></span><span class="arrow">›</span></div>
+        </div>
+        <div class="pat-note">开随机就从拍一拍库里随便挑；关掉就用下面选好的固定那条。轻点字卡库里任意一条，也会把它设成「我拍他」的固定。</div>
+      </div>
       <div class="cats" id="cats"></div>
       <div class="card-list" id="cardList"></div>
       <div class="card-add" id="cardAdd">
@@ -1918,6 +1950,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   const defaultSettings = () => ({
     myName:'我', myAvatar:'', autoReply:true, redpacketChance:30, customCards:[], deletedCardIds:[], patCards:[], deletedPatIds:[], cardEdits:{}, cardCats:[],
+    patRandomMine:false, patRandomTa:false, patFixedMine:'', patFixedTa:'',
     dark:false, fontScale:1, bg:0, moments:[]
   });
   const defaultGeo = () => ({enabled:false, lat:null, lon:null, city:'', ts:0});
@@ -2092,7 +2125,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           {id:uid(), from:k1, type:'card', cat:'问候', text:'我在这儿。', ts:t+1000}
         ],
         pinned:false, muted:false, unread:0, hidden:false, autoReply:true, notice:'', minDelay:10, maxDelay:30,
-        patChance:20, transferChance:20, momentChance:50, specialChance:20,
+        patChance:20, transferChance:20, momentChance:50, specialChance:20, patRequestChance:20,
         momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5, callChance:15
       }],
       activeConvId:'c1'
@@ -2121,9 +2154,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
       state.settings = Object.assign(defaultSettings(), snap.settings || {});
       ['customCards','moments','deletedCardIds','patCards','deletedPatIds','cardCats'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
       if(!state.settings.cardEdits || typeof state.settings.cardEdits !== 'object') state.settings.cardEdits = {};
+      ['patRandomMine','patRandomTa'].forEach(k => { state.settings[k] = !!state.settings[k]; });
+      ['patFixedMine','patFixedTa'].forEach(k => { if(typeof state.settings[k] !== 'string') state.settings[k] = ''; });
       migrateCardCats();
       state.contacts = Array.isArray(snap.contacts) ? snap.contacts : [];
       state.convs = (snap.convs || []).map(c => toMeta(c, null));
+      state.convs.forEach(c => { if(typeof c.patRequestChance !== 'number') c.patRequestChance = 20; });
       state.activeConvId = snap.activeConvId || '';
       state.geo = Object.assign(defaultGeo(), snap.geo || {});
       state.weather = Object.assign(defaultWeather(), snap.weather || {});
@@ -2140,6 +2176,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       state.settings = Object.assign(defaultSettings(), legacy.settings || {});
       ['customCards','moments','deletedCardIds','patCards','deletedPatIds','cardCats'].forEach(k=>{ if(!Array.isArray(state.settings[k])) state.settings[k]=[]; });
       if(!state.settings.cardEdits || typeof state.settings.cardEdits !== 'object') state.settings.cardEdits = {};
+      ['patRandomMine','patRandomTa'].forEach(k => { state.settings[k] = !!state.settings[k]; });
+      ['patFixedMine','patFixedTa'].forEach(k => { if(typeof state.settings[k] !== 'string') state.settings[k] = ''; });
       migrateCardCats();
       state.desktop = Object.assign(defaultDesktop(), legacy.desktop || {});
       state.contacts = Array.isArray(legacy.contacts) ? legacy.contacts : [];
@@ -2241,6 +2279,29 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return pool[Math.floor(Math.random() * pool.length)];
   }
   const allPatCards = () => cardsInGroup('pat');
+  /* ---------- 拍一拍：逐方向随机 / 固定 ---------- */
+  function patRandom(which){ return !!(which === 'mine' ? state.settings.patRandomMine : state.settings.patRandomTa); }
+  function patFixedId(which){ return which === 'mine' ? (state.settings.patFixedMine || '') : (state.settings.patFixedTa || ''); }
+  function patCardById(id){ return allPatCards().find(x => x.id === id) || null; }
+  /* 开随机：从拍一拍库随机挑一条；关随机：用固定那条，没设过就用第一条 */
+  function patPhrase(which){
+    const pool = allPatCards();
+    if(!pool.length) return '肩膀';
+    if(patRandom(which)) return pool[Math.floor(Math.random() * pool.length)].text;
+    const fixed = patCardById(patFixedId(which));
+    return (fixed || pool[0]).text;
+  }
+  function setPatFixed(which, id){
+    if(which === 'mine') state.settings.patFixedMine = id;
+    else state.settings.patFixedTa = id;
+    saveNow();
+  }
+  function patFixedLabel(which){
+    const c = patCardById(patFixedId(which));
+    return c ? c.text : (allPatCards()[0] ? allPatCards()[0].text + '（默认）' : '暂无拍一拍');
+  }
+  function patRequestChance(c){ return Math.max(0, Math.min(100, +c.patRequestChance || 0)); }
+
   function chatCats(){
     const extra = Array.isArray(state.settings.cardCats) ? state.settings.cardCats : [];
     const out = BASE_CHAT_CATS.slice();
@@ -2467,6 +2528,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
         '<div class="rp-foot">红包</div>';
       c.onclick = e => { e.stopPropagation(); openRedpacket(m); };
       bubble.appendChild(c);
+    }else if(t === 'patRequest'){
+      bubble.classList.add('pr');
+      const st = m.reqStatus || 'pending';
+      const label = st === 'pending' ? '点开看看 · 等你决定' : (st === 'accepted' ? '已同意，之后都用这条' : '已忽略');
+      const c = document.createElement('div');
+      c.className = 'pr-card' + (st !== 'pending' ? ' done' : '');
+      c.innerHTML = '<div class="pr-main"><div class="pr-ico">👋</div><div class="pr-body">' +
+        '<b>ta 想换一个拍一拍</b><span>拍了拍你的' + esc(m.reqText || '') + '</span><small>' + label +
+        '</small></div></div><div class="pr-foot">拍一拍 · 更换申请</div>';
+      c.onclick = e => { e.stopPropagation(); openPatRequest(m); };
+      bubble.appendChild(c);
     }else if(t === 'transfer'){
       bubble.classList.add('tr');
       const mine = m.from === 'me';
@@ -2523,7 +2595,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     const bubble = document.createElement('div');
     bubble.className = 'bubble'; bubble.dataset.id = m.id;
-    if(['image','location','file','redpacket','transfer'].indexOf(m.type) >= 0){
+    if(['image','location','file','redpacket','transfer','patRequest'].indexOf(m.type) >= 0){
       specialBubble(m, bubble);
     }else{
       if(m.quote){
@@ -3910,8 +3982,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function transferChance(c){ return Math.max(0, Math.min(100, +c.transferChance || 0)); }
   function momentChance(c){ return Math.max(0, Math.min(100, +c.momentChance || 0)); }
   function taPat(c){
-    const pool = allPatCards();
-    const phrase = pool.length ? pool[Math.floor(Math.random()*pool.length)].text : '肩膀';
+    const phrase = patPhrase('ta');
     const k = contact(randomSender(c));
     const name = k ? k.name : convName(c);
     pushMessageTo(c.id, {from:'sys', type:'pat', text:'「' + name + '」拍了拍你的' + phrase});
@@ -3963,9 +4034,46 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   /* 每次开口的条数上限：最多 3，改成 1 就只发一条 */
   function burstMax(c){ return Math.max(1, Math.min(3, Math.floor(+c.burstMax || 3))); }
+  /* ta 自己挑一条拍一拍，发来更换申请（30 秒内不重复打扰） */
+  function taPatRequest(c){
+    const pool = allPatCards();
+    if(!pool.length) return false;
+    if(Date.now() - (+c.lastPatReqTs || 0) < 30000) return false;
+    const card = pool[Math.floor(Math.random() * pool.length)];
+    const sender = randomSender(c), k = contact(sender);
+    const name = k ? k.name : convName(c);
+    c.lastPatReqTs = Date.now(); save();
+    pushMessageTo(c.id, {from:sender, type:'patRequest',
+      text:'想让你以后用「拍了拍你的' + card.text + '」拍我',
+      reqId:card.id, reqText:card.text, reqStatus:'pending'});
+    toast('「' + name + '」想换一个拍一拍');
+    return true;
+  }
+  function openPatRequest(m){
+    const c = currentConv(); if(!c) return;
+    const st = m.reqStatus || 'pending';
+    if(st !== 'pending'){ toast(st === 'accepted' ? '已经同意过啦' : '已经忽略过啦'); return; }
+    openModal({title:'ta 想换一个拍一拍',
+      desc:'同意后，你拍 ta 会一直显示「拍了拍你的' + (m.reqText || '') + '」，并自动关掉「我拍他随机」',
+      kind:'options', list:[{name:'同意，换成这一条'}, {name:'先不用，忽略'}],
+      onOk:i => {
+        m.reqStatus = i === 0 ? 'accepted' : 'rejected';
+        msgPut(c.id, m).catch(()=>{});
+        save();
+        if(i === 0){
+          setPatFixed('mine', m.reqId || '');
+          state.settings.patRandomMine = false; saveNow();
+          pushMessageTo(c.id, {from:'sys', type:'tip', text:'已把固定拍一拍换成「拍了拍你的' + (m.reqText || '') + '」'});
+          toast('已换成「' + (m.reqText || '') + '」，之后拍 ta 都显示这条');
+        }else toast('已忽略这次更换');
+        renderCards();
+        if(c.id === state.activeConvId && currentView === 'chat') renderAll(); else renderConvList();
+      }});
+  }
   /* 单条投掷：拍一拍 → 红包(全局) → 转账 → 朋友圈 → 字卡 */
   function taEmitOne(c){
     if(Math.random() * 100 < patChance(c)){ taPat(c); return; }
+    if(Math.random() * 100 < patRequestChance(c) && taPatRequest(c)) return;
     const rp = Math.max(0, Math.min(100, +state.settings.redpacketChance || 0));
     if(Math.random() * 100 < rp){
       pushMessageTo(c.id, {from:randomSender(c), type:'redpacket',
@@ -4229,7 +4337,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return {
       customCards:s.customCards || [], patCards:s.patCards || [],
       deletedCardIds:s.deletedCardIds || [], deletedPatIds:s.deletedPatIds || [],
-      cardEdits:s.cardEdits || {}, cardCats:s.cardCats || []
+      cardEdits:s.cardEdits || {}, cardCats:s.cardCats || [],
+      patRandomMine:!!s.patRandomMine, patRandomTa:!!s.patRandomTa, patFixedMine:s.patFixedMine || '', patFixedTa:s.patFixedTa || ''
     };
   }
   function exportCards(){
@@ -4244,6 +4353,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if(Array.isArray(c[k])) state.settings[k] = c[k];
     });
     if(c.cardEdits && typeof c.cardEdits === 'object') state.settings.cardEdits = c.cardEdits;
+    state.settings.patRandomMine = !!c.patRandomMine; state.settings.patRandomTa = !!c.patRandomTa;
+    state.settings.patFixedMine = String(c.patFixedMine || ''); state.settings.patFixedTa = String(c.patFixedTa || '');
     if(Array.isArray(c.cardCats)) state.settings.cardCats = c.cardCats;
     migrateCardCats();
     saveNow(); renderCards(); renderMain();
@@ -4324,9 +4435,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
     $('#btnCardsEdit').textContent = cardMode === 'manage' ? '完成' : '管理';
     $('#cardHint').textContent = cardMode === 'manage'
       ? (isPatGroup() ? '一条一行 · 拍一拍专用 · 可去重、单条删除、多选删除、新增' : '一条一行 · 可去重、单条删除、多选删除、新增')
-      : (isPatGroup() ? '轻点一条，就会拍一拍 ta · ta 也会按概率拍回来' : '轻点一张字卡，就能把它发给 ta · 分类后的 ⚙ 可改这一张');
+      : (isPatGroup() ? '轻点一条就会拍一拍 ta · 随机与固定可在下面设置' : '轻点一张字卡，就能把它发给 ta · 分类后的 ⚙ 可改这一张');
     $('#cardAdd').classList.toggle('show', cardAddOpen);
     $('#cardBackupBar').style.display = cardMode === 'manage' ? 'none' : 'flex';
+    $('#patSettings').style.display = isPatGroup() ? 'block' : 'none';
+    $('#patRandomMineSwitch').classList.toggle('on', !!state.settings.patRandomMine);
+    $('#patRandomTaSwitch').classList.toggle('on', !!state.settings.patRandomTa);
+    $('#patFixedMineVal').textContent = patFixedLabel('mine');
+    $('#patFixedTaVal').textContent = patFixedLabel('ta');
     $$('#cardSearchTabs button').forEach(b => b.classList.toggle('on', b.dataset.st === cardSearchMode));
     $('#cardSearchInput').placeholder = cardSearchMode === 'trigger' ? '搜触发词' : '搜字卡内容';
     if($('#cardSearchInput').value !== cardSearchText) $('#cardSearchInput').value = cardSearchText;
@@ -4551,7 +4667,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     state.contacts.push(k);
     const c = {id:uid(), type:'single', contactId:k.id, name:'', members:[], messages:[], _loaded:true, lastMsg:null,
       pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30,
-        patChance:20, transferChance:20, momentChance:50, specialChance:20,
+        patChance:20, transferChance:20, momentChance:50, specialChance:20, patRequestChance:20,
         momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5, callChance:15};
     unloadConv(currentConv());
     state.convs.push(c);
@@ -4593,7 +4709,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function createGroup(ids, name){
     const c = {id:uid(), type:'group', contactId:'', name:name || '遇玖小群', members:ids.slice(),
       messages:[], _loaded:true, lastMsg:null, pinned:false, muted:false, unread:0, hidden:false, autoReply:!!state.settings.autoReply, notice:'', minDelay:10, maxDelay:30,
-        patChance:20, transferChance:20, momentChance:50, specialChance:20,
+        patChance:20, transferChance:20, momentChance:50, specialChance:20, patRequestChance:20,
         momentCooldown:60, momentCards:1, lastMomentTs:0, burstMax:3, proactiveMin:5, callChance:15};
     unloadConv(currentConv());
     state.convs.push(c); state.activeConvId = c.id;
@@ -4638,6 +4754,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         '<div class="prob-row"><span class="lab">最短时间</span><input id="minDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最短时间秒数"><span class="unit">秒</span></div>' +
         '<div class="prob-row"><span class="lab">最长时间</span><input id="maxDelayInput" type="number" inputmode="numeric" min="0" step="1" aria-label="最长时间秒数"><span class="unit">秒</span></div>' +
         '<div class="prob-row"><span class="lab">ta 拍一拍的概率</span><input id="patChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 拍一拍的概率百分比"><span class="unit">%</span></div>' +
+        '<div class="prob-row"><span class="lab">ta 申请换拍一拍的概率</span><input id="patRequestChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 申请换拍一拍的概率百分比"><span class="unit">%</span></div>' +
         '<div class="prob-row"><span class="lab">ta 发转账的概率</span><input id="transferChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 发转账的概率百分比"><span class="unit">%</span></div>' +
         '<div class="prob-row"><span class="lab">ta 发朋友圈的概率</span><input id="momentChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 发朋友圈的概率百分比"><span class="unit">%</span></div>' +
         '<div class="prob-row"><span class="lab">特殊数字总概率</span><input id="specialChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="特殊数字总概率百分比"><span class="unit">%</span></div>' +
@@ -4646,8 +4763,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         '<div class="prob-row"><span class="lab">ta 每次连发上限</span><input id="burstMaxInput" type="number" inputmode="numeric" min="1" max="3" step="1" aria-label="ta 每次连发上限"><span class="unit">条</span></div>' +
         '<div class="prob-row"><span class="lab">ta 主动发消息</span><input id="proactiveMinInput" type="number" inputmode="numeric" min="0" step="1" aria-label="ta 主动发消息间隔分钟数"><span class="unit">分钟</span></div>' +
         '<div class="prob-row"><span class="lab">ta 主动打电话的概率</span><input id="callChanceInput" type="number" inputmode="numeric" min="0" max="100" step="1" aria-label="ta 主动打电话的概率百分比"><span class="unit">%</span></div>' +
-        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会发 1~「连发上限」条（最多 3，改成 1 就永远只发一条）：每一条都在最短~最长之间各自随机挑一个秒数，不会超过最长时间，改完立即按新范围重新计时，每条各自独立投掷。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。另外每隔「ta 主动发消息」的分钟数，ta 会不依赖你开口主动找你：先按「ta 主动打电话的概率」掷一次，命中就打来一通语音电话（这一轮不再发字卡），没命中就从字卡库随机挑字卡发来 1~连发上限 条；分钟数填 0 则两者都关闭，概率填 0 就只发字卡，改完立即按新数字生效。</div>' +
-        '<div class="about">默认：10~30 秒 · 拍一拍 20% · 转账 20% · 朋友圈 50% · 特殊数字 20% · 冷却 60 秒 · 1 张字卡 · 连发上限 3 条 · 主动发消息 5 分钟 · 主动打电话 15%<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
+        '<div class="prob-due" id="probDesc">所有概率填 0% 就完全不触发。ta 每次开口会发 1~「连发上限」条（最多 3，改成 1 就永远只发一条）：每一条都在最短~最长之间各自随机挑一个秒数，不会超过最长时间，改完立即按新范围重新计时，每条各自独立投掷；ta 也会按「申请换拍一拍的概率」从拍一拍库里挑一条发来更换申请，你同意后才换成固定那条。金额先掷一次「特殊数字总概率」：命中后 520 / 1314 / 5200 / 5201314 / 1314520 各 20% 再抽一个；没命中就是 1~8 位随机整数。朋友圈要等冷却过了，才按上面的概率投一次「发 / 不发」，命中就连发 N 张字卡（各一条动态）。另外每隔「ta 主动发消息」的分钟数，ta 会不依赖你开口主动找你：先按「ta 主动打电话的概率」掷一次，命中就打来一通语音电话（这一轮不再发字卡），没命中就从字卡库随机挑字卡发来 1~连发上限 条；分钟数填 0 则两者都关闭，概率填 0 就只发字卡，改完立即按新数字生效。</div>' +
+        '<div class="about">默认：10~30 秒 · 拍一拍 20% · 申请换拍一拍 20% · 转账 20% · 朋友圈 50% · 特殊数字 20% · 冷却 60 秒 · 1 张字卡 · 连发上限 3 条 · 主动发消息 5 分钟 · 主动打电话 15%<br>以上都只对「' + esc(convName(c)) + '」生效；ta 发红包的百分比在遇玖底部导航「设置」里改</div>' +
       '</div>';
     box.innerHTML = html;
     if(c.type === 'group'){
@@ -4731,6 +4848,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     ma.onchange = () => { ma.value = c.maxDelay; };
     /* 三个概率：直接填数字，0~100，0% 完全不触发，仅对当前会话生效 */
     [['#transferChanceInput','transferChance','ta 发转账'],
+     ['#patRequestChanceInput','patRequestChance','ta 申请换拍一拍的概率'],
      ['#momentChanceInput','momentChance','ta 发朋友圈'],
      ['#specialChanceInput','specialChance','特殊数字总概率']].forEach(([sel,key,label]) => {
       const el = $(sel); if(!el) return;
@@ -4949,6 +5067,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function pat(who, phrase){
     const c = currentConv(); if(!c) return;
     const name = who === 'me' ? myName() : (contact(who) ? contact(who).name : convName(c));
+    /* 双击头像没带短语时，按「我拍他」的随机/固定设置取一条 */
+    if(phrase === undefined || phrase === null || phrase === '') phrase = patPhrase('mine');
     pushMessage({from:'sys', type:'pat', text:'你拍了拍「' + name + '」' + (phrase ? '的' + phrase : '')});
     toast('拍了拍 ' + name);
     if(c.autoReply) scheduleTa(c.id, 'pat');
@@ -4957,7 +5077,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function sendPatCard(card){
     cancelTa();
     const c = currentConv(); if(!c){ toast('先去通讯录添加一个角色吧'); return; }
-    pat(randomSender(c), card.text);
+    let phrase;
+    if(state.settings.patRandomMine){
+      phrase = patPhrase('mine');            /* 开了随机：忽略点的那一条，随机挑 */
+    }else{
+      setPatFixed('mine', card.id);          /* 关随机：轻点哪条就把哪条设为固定 */
+      phrase = card.text;
+    }
+    pat(randomSender(c), phrase);
     if(currentView === 'cards') showView(cardFrom === 'chat' ? 'chat' : 'list');
   }
 
@@ -5386,6 +5513,25 @@ svg.leaflet-image-layer.leaflet-interactive path {
       $('#cardBatch').value = '';
       toast(n ? '已收进 ' + n + ' 张字卡' : '没有可新增的字卡（空行或重复会被跳过）');
     };
+    /* 拍一拍：两个随机开关 + 两个固定选择 */
+    bindSwitch('#patRandomMineSwitch', () => !!state.settings.patRandomMine,
+      v => { state.settings.patRandomMine = v; }, '我拍他改为随机', '我拍他改为固定', renderCards);
+    bindSwitch('#patRandomTaSwitch', () => !!state.settings.patRandomTa,
+      v => { state.settings.patRandomTa = v; }, '他拍我改为随机', '他拍我改为固定', renderCards);
+    const pickPatFixed = which => {
+      const pool = allPatCards();
+      if(!pool.length){ toast('拍一拍库里还没有条目'); return; }
+      openModal({title: which === 'mine' ? '我拍他 · 固定' : '他拍我 · 固定',
+        desc:'选一条固定拍一拍，关闭随机后一直用它', kind:'options',
+        list:pool.map(c => ({name:'拍了拍你的' + c.text})),
+        onOk:i => {
+          const c = pool[i]; if(!c) return;
+          setPatFixed(which, c.id); renderCards();
+          toast('固定拍一拍已换成「' + c.text + '」');
+        }});
+    };
+    $('#rowPatFixedMine').onclick = () => pickPatFixed('mine');
+    $('#rowPatFixedTa').onclick = () => pickPatFixed('ta');
     /* 搜索：字卡 / 触发词 */
     $('#cardSearchTabs').onclick = e => {
       const b = e.target.closest('button[data-st]'); if(!b) return;
